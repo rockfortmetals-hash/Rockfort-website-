@@ -1,6 +1,9 @@
 import { alreadySentNote, assistantReply, deliveryNote } from "./assistant.js";
 import { rewriteHtml } from "./html.js";
 import { buildLeadEmail, cleanPage, fingerprint, normalizeMessages } from "./lead.js";
+import { normalizePhotos } from "./photos.js";
+
+const MAX_BODY = 6_500_000;
 
 let lastCaptured = null;
 
@@ -79,13 +82,16 @@ async function deliver(email, env, request) {
     return { ok: false };
   }
   try {
-    await env.EMAIL.send({
+    const message = {
       to: env.LEAD_EMAIL,
       from: { email: env.LEAD_FROM, name: "Rockfort Front Desk" },
       replyTo: email.replyTo,
       subject: email.subject,
       text: email.text,
-    });
+      html: email.html,
+    };
+    if (email.attachments && email.attachments.length) message.attachments = email.attachments;
+    await env.EMAIL.send(message);
     return { ok: true };
   } catch (error) {
     const code = error && error.code ? error.code : "send-failed";
@@ -105,7 +111,7 @@ async function handleChat(request, env) {
   } catch {
     return json({ error: "The message could not be read." }, 400);
   }
-  if (raw.length > 80000) return json({ error: "That message is too large." }, 413);
+  if (raw.length > MAX_BODY) return json({ error: "That message is too large." }, 413);
   let body;
   try {
     body = JSON.parse(raw);
@@ -116,8 +122,11 @@ async function handleChat(request, env) {
   if (parsed.error) return json({ error: parsed.error }, 400);
   const turnstile = await verifyTurnstile(request, env, body.turnstileToken);
   if (!turnstile.ok) return json({ error: turnstile.error }, turnstile.status);
+  const photos = normalizePhotos(body.photos);
+  if (photos.error) return json({ error: photos.error }, 400);
   const preference = body.language === "en" || body.language === "ms" ? body.language : "auto";
   const result = await assistantReply(parsed.messages, preference, env);
+  result.lead.photos = photos.photos;
   const fp = fingerprint(result.lead);
   let emailSent = false;
   let notifiedFingerprint = typeof body.notifiedFingerprint === "string" ? body.notifiedFingerprint.slice(0, 40) : "";
@@ -137,7 +146,7 @@ async function handleChat(request, env) {
     const sent = await deliver(email, env, request);
     emailSent = sent.ok;
     if (emailSent) notifiedFingerprint = fp;
-    result.reply = `${result.reply}\n\n${deliveryNote(result.language, emailSent)}`;
+    else result.reply = deliveryNote(result.language, false);
   }
   return json({
     reply: result.reply,
@@ -145,6 +154,7 @@ async function handleChat(request, env) {
     leadComplete: result.leadComplete,
     emailSent,
     notifiedFingerprint,
+    choices: Array.isArray(result.choices) ? result.choices : [],
   });
 }
 

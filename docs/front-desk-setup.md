@@ -4,6 +4,51 @@ The chat widget and `/api/chat` are in this repo. Merging to `main` lets Cloudfl
 
 Nothing in this list belongs in git.
 
+## What the visitor is asked
+
+The panel opens with a short welcome in English or Bahasa Malaysia. A camera button on the message box opens the phone camera or the photo gallery (`accept="image/*"`, no forced camera capture). Up to 3 photos. Photos are optional.
+
+The first question is one tap: **Repair**, **Fabricate**, or **Service**. In Bahasa Malaysia the buttons are **Baiki**, **Fabrikasi**, and **Servis**. The visitor can type instead of tapping. A typed "repair", "fabricate", "service", or the Bahasa word is saved as the same three types.
+
+Then:
+
+1. The part or problem, in one line. This is skipped when the visitor already described it.
+2. Name and company, in one question. The company is required.
+3. A phone number or an email address.
+
+Location and how soon the job is needed are saved only when the visitor mentions them. The chat does not ask for those, and it never asks anyone to describe a photo in words.
+
+As soon as the type, the problem, the company, the name, and a phone or email are known, the Worker emails the lead and the visitor sees "Thanks, we'll contact you shortly." The subject and the body both show Repair, Fabricate, or Service. Service answers stay within 2 or 3 sentences.
+
+A message that contains `[TEST]` is still delivered. The subject starts with `[TEST]` so a practice lead is easy to spot.
+
+Every page load starts a new chat. The script does not read or write the conversation, the lead, or the photos in `sessionStorage` or `localStorage`. Opening the page deletes any chat left there by an older version. The header has a New chat button that clears the current conversation and its photos.
+
+## How photos reach the email
+
+The browser draws each photo onto a canvas, limits the long edge to about 1,280 pixels, and encodes JPEG at quality 0.7 before upload. That also drops camera metadata. The Worker then checks the bytes: JPEG, PNG, GIF, or WebP only, at most 3 photos, about 1.2 MB each and about 3 MB together. Anything else is refused.
+
+Photos travel inside `POST /api/chat`, so the same Turnstile check and the same `CHAT_RATE_LIMIT` cover them. They are not saved to the website, R2, KV, or any public URL. Nothing is added to `wrangler.jsonc` for this.
+
+Cloudflare Email Sending accepts file attachments on the `EMAIL` binding (`send_email` in `wrangler.jsonc`). When the lead is complete, the Worker calls `env.EMAIL.send` with those photos in `attachments` (`disposition: "attachment"`, base64 content). The message also has a plain-text body and an HTML body. Both show the type (Repair, Fabricate, or Service), company, name, phone, email, and problem. The private inbox is still the secret `LEAD_EMAIL`. The local capture sink keeps that same message, including the attachments, in memory only at `http://127.0.0.1:8787/api/dev/lead-preview`.
+
+A completed lead looks like this (`To` here is the local stand-in, not the private inbox):
+
+```
+Subject: Quote request: Repair — Worn pump shaft — Delta Pumps Sdn Bhd
+
+READY TO QUOTE
+Type: Repair
+Company: Delta Pumps Sdn Bhd
+Name: Amir
+Phone: 012-345 6789
+Email: not provided
+Problem: Worn pump shaft, need metal spray
+Photos: 1 attached
+```
+
+The photo is a real email attachment named `part-1.jpg`, not a public link.
+
 ## 1. Private lead inbox
 
 The address that receives quote emails is the secret `LEAD_EMAIL`. It is the private inbox named in the project brief. Do not write it into HTML, client JavaScript, `wrangler.jsonc`, or any file the site serves.
