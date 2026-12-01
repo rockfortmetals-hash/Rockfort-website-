@@ -12,6 +12,7 @@
     notifiedFingerprint: "",
     photos: [],
     sentPhotos: [],
+    choices: ["Repair", "Fabricate", "Service"],
     sitekey: "",
     widgetId: null,
     sending: false,
@@ -19,9 +20,14 @@
 
   function greeting(language) {
     if (language === "ms") {
-      return "Helo. Ambil atau lampirkan gambar komponen, kemudian tulis masalah dalam satu baris.";
+      return "Helo. Ambil atau lampirkan gambar jika ada. Apa yang anda perlukan?";
     }
-    return "Hello. Snap or attach a photo of the part, then describe the problem in one line.";
+    return "Hello. Snap or attach a photo if you like. What do you need?";
+  }
+
+  function typeChoices(language) {
+    if (language === "ms") return ["Baiki", "Fabrikasi", "Servis"];
+    return ["Repair", "Fabricate", "Service"];
   }
 
   function chromeText(language) {
@@ -29,7 +35,8 @@
       return {
         fresh: "Sembang baru",
         attach: "Ambil atau lampirkan gambar",
-        placeholder: "Masalah dalam satu baris",
+        orType: "Atau taip",
+        problem: "Komponen, dalam satu baris",
         limit: "Maksimum 3 gambar.",
         notImage: "Sila pilih gambar.",
         tooLarge: "Gambar itu terlalu besar.",
@@ -39,7 +46,8 @@
     return {
       fresh: "New chat",
       attach: "Snap or attach a photo",
-      placeholder: "The problem, in one line",
+      orType: "Or type it",
+      problem: "Part or problem, in one line",
       limit: "Up to 3 photos.",
       notImage: "Please choose a photo.",
       tooLarge: "That photo is too large.",
@@ -132,6 +140,34 @@
     });
   }
 
+  function renderChoices() {
+    var box = document.querySelector(".rf-choices");
+    if (!box) return;
+    box.replaceChildren();
+    var choices = state.choices || [];
+    if (!choices.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    choices.forEach(function (label) {
+      var button = el("button", "", label);
+      button.type = "button";
+      button.addEventListener("click", function () {
+        if (state.sending) return;
+        sendMessage(label);
+      });
+      box.appendChild(button);
+    });
+  }
+
+  function syncPlaceholder() {
+    var field = document.querySelector(".rf-form textarea");
+    if (!field) return;
+    var labels = chromeText(state.language);
+    field.placeholder = state.choices && state.choices.length ? labels.orType : labels.problem;
+  }
+
   function setLanguage(language) {
     state.language = language;
     document.querySelectorAll(".rf-lang button").forEach(function (button) {
@@ -142,13 +178,14 @@
     if (fresh) fresh.textContent = labels.fresh;
     var attach = document.querySelector(".rf-attach");
     if (attach) attach.setAttribute("aria-label", labels.attach);
-    var field = document.querySelector(".rf-form textarea");
-    if (field) field.placeholder = labels.placeholder;
     var hasUser = state.messages.some(function (message) { return message.role === "user"; });
     if (!hasUser) {
+      state.choices = typeChoices(language === "ms" ? "ms" : "en");
       state.messages = [{ role: "assistant", content: greeting(language === "ms" ? "ms" : "en") }];
       renderMessages();
+      renderChoices();
     }
+    syncPlaceholder();
   }
 
   function resetChat() {
@@ -162,12 +199,15 @@
     });
     state.photos = [];
     state.sentPhotos = [];
+    state.choices = typeChoices(uiLanguage());
     state.notifiedFingerprint = "";
     state.messages = [{ role: "assistant", content: greeting(uiLanguage()) }];
     forgetStoredChat();
     var field = document.querySelector(".rf-form textarea");
     if (field) field.value = "";
     renderPhotos();
+    renderChoices();
+    syncPlaceholder();
     renderMessages();
     if (field) field.focus();
   }
@@ -394,11 +434,14 @@
         return;
       }
       state.messages.push({ role: "assistant", content: payload.reply });
+      state.choices = Array.isArray(payload.choices) ? payload.choices : [];
       if (payload.notifiedFingerprint) state.notifiedFingerprint = payload.notifiedFingerprint;
       state.sentPhotos = state.sentPhotos.concat(state.photos);
       state.photos = [];
       if (payload.emailSent) forgetStoredChat();
       renderPhotos();
+      renderChoices();
+      syncPlaceholder();
       renderMessages();
     } catch (error) {
       typing.remove();
@@ -446,13 +489,14 @@
       "</div>",
       '<div class="rf-log" aria-live="polite"></div>',
       '<div class="rf-turnstile"></div>',
+      '<div class="rf-choices" role="group" aria-label="What do you need?"></div>',
       '<div class="rf-photos" hidden></div>',
       '<form class="rf-form">',
       '<button type="button" class="rf-attach" aria-label="Snap or attach a photo">',
       '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 3.5 10.4 5h3.2L15 3.5h3.2A1.8 1.8 0 0 1 20 5.3v12.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 17.7V5.3A1.8 1.8 0 0 1 5.8 3.5H9Zm3 4.2a4.1 4.1 0 1 0 4.1 4.1A4.1 4.1 0 0 0 12 7.7Zm0 1.7a2.4 2.4 0 1 1-2.4 2.4A2.4 2.4 0 0 1 12 9.4Z"/></svg>',
       "</button>",
       '<input class="rf-file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">',
-      '<textarea maxlength="1500" rows="1" placeholder="The problem, in one line" aria-label="Message"></textarea>',
+      '<textarea maxlength="1500" rows="1" placeholder="Or type it" aria-label="Message"></textarea>',
       '<button type="submit" class="rf-send" aria-label="Send message">➤</button>',
       "</form>",
       '<p class="rf-privacy">Protected by <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>',

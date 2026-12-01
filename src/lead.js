@@ -11,6 +11,7 @@ export function emptyLead() {
     company: "",
     phone: "",
     email: "",
+    jobType: "",
     problem: "",
     location: "",
     urgency: "",
@@ -20,7 +21,7 @@ export function emptyLead() {
 }
 
 export function leadComplete(lead) {
-  return REQUIRED.every((key) => lead[key] && String(lead[key]).trim()) && Boolean(lead.phone || lead.email);
+  return REQUIRED.every((key) => lead[key] && String(lead[key]).trim()) && Boolean(lead.jobType) && Boolean(lead.phone || lead.email);
 }
 
 function photoKey(lead) {
@@ -30,7 +31,7 @@ function photoKey(lead) {
 }
 
 export function fingerprint(lead) {
-  const raw = [lead.name, lead.company, lead.phone, lead.email, lead.problem, lead.location, lead.urgency, lead.notes, photoKey(lead)]
+  const raw = [lead.jobType, lead.name, lead.company, lead.phone, lead.email, lead.problem, lead.location, lead.urgency, lead.notes, photoKey(lead)]
     .map((value) => String(value || "").trim().toLowerCase())
     .join("|");
   let hash = 5381;
@@ -105,6 +106,7 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
     `Language: ${language === "ms" ? "Bahasa Malaysia" : "English"}`,
     "",
     "READY TO QUOTE",
+    `Type: ${lead.jobType || "—"}`,
     `Company: ${lead.company || "—"}`,
     `Name: ${lead.name || "—"}`,
     `Phone: ${phoneLine}`,
@@ -123,12 +125,14 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
   }
   lines.push("Prices were not quoted in this chat. The team should price the job.");
   const text = lines.join("\n");
+  const jobType = oneLine(String(lead.jobType || "").replace(/\[TEST\]/gi, " ")) || "Job";
   const problem = oneLine(String(lead.problem || "").replace(/\[TEST\]/gi, " ")) || "job not described";
   const company = oneLine(String(lead.company || "").replace(/\[TEST\]/gi, " ")) || "company not named";
   const testPrefix = isTestLead(lead, transcript) ? "[TEST] " : "";
   const html = [
     "<!DOCTYPE html><html><body>",
     "<p><strong>READY TO QUOTE</strong></p>",
+    `<p><strong>Type:</strong> ${escapeHtml(lead.jobType || "—")}</p>`,
     `<p><strong>Company:</strong> ${escapeHtml(lead.company || "—")}</p>`,
     `<p><strong>Name:</strong> ${escapeHtml(lead.name || "—")}</p>`,
     `<p><strong>Phone:</strong> ${escapeHtml(phoneLine)}</p>`,
@@ -151,7 +155,7 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
     to,
     from,
     replyTo: "connect@rockfortindustries.com",
-    subject: `${testPrefix}Quote request: ${problem} — ${company}`,
+    subject: `${testPrefix}Quote request: ${jobType} — ${problem} — ${company}`,
     text,
     html,
     attachments,

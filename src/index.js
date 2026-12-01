@@ -154,6 +154,7 @@ async function handleChat(request, env) {
     leadComplete: result.leadComplete,
     emailSent,
     notifiedFingerprint,
+    choices: Array.isArray(result.choices) ? result.choices : [],
   });
 }
 

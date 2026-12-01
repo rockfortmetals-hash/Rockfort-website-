@@ -73,10 +73,11 @@ function tinyJpeg() {
   return Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
 }
 
-const WELCOME = "Hello. Snap or attach a photo of the part, then describe the problem in one line.";
+const WELCOME = "Hello. Snap or attach a photo if you like. What do you need?";
 
-test("a quote is ready after at most three answers, with no photo question", () => {
+test("a quote collects the job type, then the problem, name, and contact", () => {
   const turns = [
+    "Repair",
     "Worn pump shaft in Port Klang, shutdown this Friday. How much does it cost?",
     "Amir, Delta Pumps Sdn Bhd",
     "012-345 6789",
@@ -94,9 +95,9 @@ test("a quote is ready after at most three answers, with no photo question", () 
     }
     messages.push({ role: "assistant", content: result.reply });
   }
-  assert.ok(questions <= 3);
   assert.equal(result.leadComplete, true);
-  assert.equal(turns.length <= 3, true);
+  assert.equal(result.lead.jobType, "Repair");
+  assert.deepEqual(result.choices, []);
   assert.equal(result.lead.name, "Amir");
   assert.equal(result.lead.company, "Delta Pumps Sdn Bhd");
   assert.match(result.lead.phone, /012-345 6789/);
@@ -123,9 +124,13 @@ test("a quote is ready after at most three answers, with no photo question", () 
   });
   assert.equal(email.to, "lead-inbox@example.test");
   assert.equal(email.replyTo, "connect@rockfortindustries.com");
+  assert.match(email.subject, /^Quote request: Repair — /);
   assert.match(email.subject, /Worn pump shaft/);
   assert.match(email.subject, /Delta Pumps/);
   assert.match(email.text, /READY TO QUOTE/);
+  assert.match(email.text, /Type: Repair/);
+  assert.match(email.html, /Type:/);
+  assert.match(email.html, /Repair/);
   assert.match(email.text, /Company: Delta Pumps Sdn Bhd/);
   assert.match(email.text, /Name: Amir/);
   assert.match(email.text, /Phone: 012-345 6789/);
@@ -155,7 +160,8 @@ test("Bahasa Malaysia is detected and hard chrome is not claimed", () => {
   assert.equal(result.language, "ms");
   assert.match(result.reply, /tidak|tiada/i);
   assert.doesNotMatch(result.reply, /kami buat krom keras|we do hard chrome/i);
-  assert.match(result.reply, /Nama dan syarikat/);
+  assert.match(result.reply, /Apa yang anda perlukan/);
+  assert.deepEqual(result.choices, ["Baiki", "Fabrikasi", "Servis"]);
   assert.ok(words(result.question) <= 10);
   const answer = result.reply.split("\n\n")[0];
   assert.ok(sentences(answer) >= 2 && sentences(answer) <= 3, answer);
@@ -180,23 +186,50 @@ test("service answers stay within two or three sentences", () => {
 
 test("each lead question is short in English and Bahasa Malaysia", () => {
   const cases = [
-    ["en", "hello", /problem/i],
-    ["ms", "hello", /masalah/i],
+    ["en", "hello", "What do you need?", ["Repair", "Fabricate", "Service"]],
+    ["ms", "hello", "Apa yang anda perlukan?", ["Baiki", "Fabrikasi", "Servis"]],
   ];
-  for (const [language, text, pattern] of cases) {
+  for (const [language, text, question, choices] of cases) {
     const result = scriptedReply([
       { role: "assistant", content: WELCOME },
       { role: "user", content: text },
     ], language);
-    assert.match(result.question, pattern);
+    assert.equal(result.question, question);
+    assert.deepEqual(result.choices, choices);
     assert.ok(words(result.question) <= 10, result.question);
+  }
+});
+
+test("free text and Bahasa labels choose the job type, and a described part is not asked again", () => {
+  const made = scriptedReply([
+    { role: "assistant", content: WELCOME },
+    { role: "user", content: "Fabricate a new impeller" },
+  ], "en");
+  assert.equal(made.lead.jobType, "Fabricate");
+  assert.match(made.lead.problem, /impeller/i);
+  assert.match(made.question, /name and company/i);
+  assert.deepEqual(made.choices, []);
+
+  const labels = [
+    ["Baiki", "Repair"],
+    ["Fabrikasi", "Fabricate"],
+    ["Servis", "Service"],
+  ];
+  for (const [label, type] of labels) {
+    const result = scriptedReply([
+      { role: "assistant", content: "Helo. Ambil atau lampirkan gambar jika ada. Apa yang anda perlukan?" },
+      { role: "user", content: label },
+    ], "ms");
+    assert.equal(result.lead.jobType, type, label);
+    assert.match(result.question, /Komponen, dalam satu baris/);
+    assert.ok(words(result.question) <= 10);
   }
 });
 
 test("an email address is enough contact, and a test lead is still delivered", () => {
   const messages = [
     { role: "assistant", content: WELCOME },
-    { role: "user", content: "[TEST] Worn pump shaft, need metal spray" },
+    { role: "user", content: "[TEST] Repair a worn pump shaft, need metal spray" },
     { role: "assistant", content: "Your name and company?" },
     { role: "user", content: "Amir from Delta Pumps" },
     { role: "assistant", content: "Phone or email?" },
@@ -216,7 +249,8 @@ test("an email address is enough contact, and a test lead is still delivered", (
     language: "en",
     receivedAt: "2026-12-01T00:00:00.000Z",
   });
-  assert.match(email.subject, /^\[TEST\] Quote request:/);
+  assert.match(email.subject, /^\[TEST\] Quote request: Repair — /);
+  assert.equal(result.lead.jobType, "Repair");
   assert.match(email.subject, /Delta Pumps/);
   assert.match(email.text, /Email: amir@delta.test/);
   assert.match(email.text, /Photos: none/);
@@ -274,6 +308,8 @@ test("the handler delivers a lead with the photo attached after three answers", 
   };
   const messages = [{ role: "assistant", content: WELCOME }];
   const turns = [
+    "hello",
+    "Repair",
     "Worn pump shaft, need metal spray",
     "Amir, Delta Pumps Sdn Bhd",
     "012-345 6789",
@@ -293,6 +329,11 @@ test("the handler delivers a lead with the photo attached after three answers", 
     }), env);
     last = await response.json();
     assert.equal(response.status, 200, JSON.stringify(last));
+    if (turn === "hello") assert.deepEqual(last.choices, ["Repair", "Fabricate", "Service"]);
+    if (turn === "Repair") {
+      assert.deepEqual(last.choices, []);
+      assert.match(last.reply, /Part or problem, in one line/);
+    }
     messages.push({ role: "assistant", content: last.reply });
     notified = last.notifiedFingerprint || "";
   }
@@ -301,6 +342,8 @@ test("the handler delivers a lead with the photo attached after three answers", 
   assert.match(last.reply, /contact you shortly/i);
   assert.doesNotMatch(messages.map((message) => message.content).join("\n"), /if you have a photo|say skip/i);
   assert.equal(sends.length, 1);
+  assert.match(sends[0].subject, /Quote request: Repair — /);
+  assert.match(sends[0].text, /Type: Repair/);
   assert.match(sends[0].subject, /Delta Pumps Sdn Bhd/);
   assert.match(sends[0].text, /Company: Delta Pumps Sdn Bhd/);
   assert.match(sends[0].text, /Name: Amir/);
@@ -329,7 +372,7 @@ test("a [TEST] lead is still emailed", async () => {
   };
   const messages = [
     { role: "assistant", content: WELCOME },
-    { role: "user", content: "[TEST] Worn pump shaft" },
+    { role: "user", content: "[TEST] Service a worn pump shaft" },
     { role: "assistant", content: "Your name and company?" },
     { role: "user", content: "Amir, Delta Pumps Sdn Bhd" },
     { role: "assistant", content: "Phone or email?" },
@@ -344,7 +387,7 @@ test("a [TEST] lead is still emailed", async () => {
   assert.equal(response.status, 200, JSON.stringify(payload));
   assert.equal(payload.emailSent, true);
   assert.equal(sends.length, 1);
-  assert.match(sends[0].subject, /^\[TEST\] /);
+  assert.match(sends[0].subject, /^\[TEST\] Quote request: Service — /);
 });
 
 test("chat gates still reject bad photos, other sites, and extra traffic", async () => {
@@ -398,6 +441,13 @@ test("the widget starts clean, offers New chat, and attaches photos from the pho
   assert.match(source, /1280/);
   assert.match(source, /0\.7/);
   assert.match(source, /image\/jpeg/);
+  assert.match(source, /rf-choices/);
+  assert.match(source, /Repair/);
+  assert.match(source, /Fabricate/);
+  assert.match(source, /Service/);
+  assert.match(source, /Baiki/);
+  assert.match(source, /Fabrikasi/);
+  assert.match(source, /Servis/);
 });
 
 test("a made-up price from the model is replaced", () => {

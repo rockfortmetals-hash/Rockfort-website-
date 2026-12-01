@@ -8,14 +8,21 @@ const PRICE = /\b(rm|myr|usd|sgd)\s*\d|\b\d[\d,]*\s*(rm|ringgit|myr)\b|\$\s*\d|\
 const JOB = /shaft|pump|impeller|rotor|bearing|journal|housing|\bfan\b|turbine|weld|\baci\b|\bpam\b|kipas|galas|haus|rosak|worn|scor(?:e|ed)|crack|rebuild|repair|babbitt|coupling|flange|strainer|kimpal/i;
 
 const ASK = [
-  ["problem", /what'?s the problem\??|apa masalahnya\??/i],
+  ["type", /what do you need\??|apa yang anda perlukan\??/i],
+  ["problem", /part or problem, in one line\??|komponen, dalam satu baris\??|what'?s the problem\??|apa masalahnya\??/i],
   ["identity", /your name and company\??|nama dan syarikat\??/i],
   ["contact", /phone or email\??|telefon atau e-mel\??/i],
 ];
 
+const CHOICES = {
+  en: ["Repair", "Fabricate", "Service"],
+  ms: ["Baiki", "Fabrikasi", "Servis"],
+};
+
 const COPY = {
   en: {
-    problem: "What's the problem?",
+    type: "What do you need?",
+    problem: "Part or problem, in one line?",
     identity: "Your name and company?",
     contact: "Phone or email?",
     thanks: "Thanks, we'll contact you shortly.",
@@ -25,7 +32,8 @@ const COPY = {
     mailFail: `The workshop inbox could not take this automatically. Please email ${PUBLIC_EMAIL}.`,
   },
   ms: {
-    problem: "Apa masalahnya?",
+    type: "Apa yang anda perlukan?",
+    problem: "Komponen, dalam satu baris?",
     identity: "Nama dan syarikat?",
     contact: "Telefon atau e-mel?",
     thanks: "Terima kasih. Kami akan hubungi anda sebentar lagi.",
@@ -277,6 +285,41 @@ function applyContact(lead, text) {
   if (phone) lead.phone = phone;
 }
 
+function jobTypeFromText(text) {
+  const trimmed = String(text || "").trim();
+  const exact = {
+    repair: "Repair",
+    baiki: "Repair",
+    fabricate: "Fabricate",
+    fabrication: "Fabricate",
+    fabrikasi: "Fabricate",
+    service: "Service",
+    servis: "Service",
+  }[trimmed.toLowerCase()];
+  if (exact) return exact;
+  const rules = [
+    ["Fabricate", /\b(fabricat\w*|fabrikasi|machining|kimpalan)\b/i],
+    ["Service", /\b(services?|servis|balancing|pengimbangan)\b/i],
+    ["Repair", /\b(repairs?|baiki|rebuild)\b/i],
+  ];
+  let found = "";
+  let at = Number.POSITIVE_INFINITY;
+  for (const [type, pattern] of rules) {
+    const match = trimmed.match(pattern);
+    if (match && match.index < at) {
+      at = match.index;
+      found = type;
+    }
+  }
+  return found;
+}
+
+function applyJobType(lead, text) {
+  if (lead.jobType) return;
+  const type = jobTypeFromText(text);
+  if (type) lead.jobType = type;
+}
+
 function applyProblem(lead, text) {
   if (isPhotoOnly(text)) return;
   const cleaned = clip(stripPriceTail(text), 300);
@@ -333,6 +376,7 @@ export function reconstructLead(messages) {
       continue;
     }
     const wasComplete = leadComplete(lead);
+    applyJobType(lead, text);
     if (pending === "identity") applyIdentity(lead, text);
     else if (pending === "contact") applyContact(lead, text);
     else if (pending === "problem" || !lead.problem) applyProblem(lead, text);
@@ -349,6 +393,7 @@ export function reconstructLead(messages) {
 
 function nextQuestion(lead, lang) {
   const text = copy(lang);
+  if (!lead.jobType) return text.type;
   if (!lead.problem) return text.problem;
   if (!lead.name || !lead.company) return text.identity;
   if (!lead.phone && !lead.email) return text.contact;
@@ -372,6 +417,7 @@ export function scriptedReply(messages, preference) {
   return {
     reply: parts.filter(Boolean).join("\n\n"),
     question,
+    choices: question === copy(language).type ? (CHOICES[language] || CHOICES.en) : [],
     lead,
     leadComplete: done,
     language,

@@ -8,15 +8,17 @@ Nothing in this list belongs in git.
 
 The panel opens with a short welcome in English or Bahasa Malaysia. A camera button on the message box opens the phone camera or the photo gallery (`accept="image/*"`, no forced camera capture). Up to 3 photos. Photos are optional.
 
-After that, the text questions are only:
+The first question is one tap: **Repair**, **Fabricate**, or **Service**. In Bahasa Malaysia the buttons are **Baiki**, **Fabrikasi**, and **Servis**. The visitor can type instead of tapping. A typed "repair", "fabricate", "service", or the Bahasa word is saved as the same three types.
 
-1. The problem, in one line. The welcome already invites this, so a visitor who describes the job is not asked again.
+Then:
+
+1. The part or problem, in one line. This is skipped when the visitor already described it.
 2. Name and company, in one question. The company is required.
 3. A phone number or an email address.
 
-Location and how soon the job is needed are saved only when the visitor mentions them. The chat does not ask for those, and it never asks anyone to describe a photo in words. There is no attach step in the script because the button is already on the message box.
+Location and how soon the job is needed are saved only when the visitor mentions them. The chat does not ask for those, and it never asks anyone to describe a photo in words.
 
-As soon as the company, the name, a phone or email, and the problem are known, the Worker emails the lead and the visitor sees "Thanks, we'll contact you shortly." Service answers stay within 2 or 3 sentences.
+As soon as the type, the problem, the company, the name, and a phone or email are known, the Worker emails the lead and the visitor sees "Thanks, we'll contact you shortly." The subject and the body both show Repair, Fabricate, or Service. Service answers stay within 2 or 3 sentences.
 
 A message that contains `[TEST]` is still delivered. The subject starts with `[TEST]` so a practice lead is easy to spot.
 
@@ -28,14 +30,15 @@ The browser draws each photo onto a canvas, limits the long edge to about 1,280 
 
 Photos travel inside `POST /api/chat`, so the same Turnstile check and the same `CHAT_RATE_LIMIT` cover them. They are not saved to the website, R2, KV, or any public URL. Nothing is added to `wrangler.jsonc` for this.
 
-Cloudflare Email Sending accepts file attachments on the `EMAIL` binding (`send_email` in `wrangler.jsonc`). When the lead is complete, the Worker calls `env.EMAIL.send` with those photos in `attachments` (`disposition: "attachment"`, base64 content). The message also has a plain-text body and an HTML body. Both show the company, name, phone, email, and problem. The private inbox is still the secret `LEAD_EMAIL`. The local capture sink keeps that same message, including the attachments, in memory only at `http://127.0.0.1:8787/api/dev/lead-preview`.
+Cloudflare Email Sending accepts file attachments on the `EMAIL` binding (`send_email` in `wrangler.jsonc`). When the lead is complete, the Worker calls `env.EMAIL.send` with those photos in `attachments` (`disposition: "attachment"`, base64 content). The message also has a plain-text body and an HTML body. Both show the type (Repair, Fabricate, or Service), company, name, phone, email, and problem. The private inbox is still the secret `LEAD_EMAIL`. The local capture sink keeps that same message, including the attachments, in memory only at `http://127.0.0.1:8787/api/dev/lead-preview`.
 
 A completed lead looks like this (`To` here is the local stand-in, not the private inbox):
 
 ```
-Subject: Quote request: Worn pump shaft — Delta Pumps Sdn Bhd
+Subject: Quote request: Repair — Worn pump shaft — Delta Pumps Sdn Bhd
 
 READY TO QUOTE
+Type: Repair
 Company: Delta Pumps Sdn Bhd
 Name: Amir
 Phone: 012-345 6789

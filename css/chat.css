@@ -17,7 +17,7 @@
   transition: transform 0.2s ease;
 }
 .rf-launcher:hover, .rf-launcher:focus-visible { transform: scale(1.06); }
-.rf-launcher:focus-visible, .rf-send:focus-visible, .rf-attach:focus-visible, .rf-icon-btn:focus-visible, .rf-text-btn:focus-visible, .rf-lang button:focus-visible, .rf-photo button:focus-visible {
+.rf-launcher:focus-visible, .rf-send:focus-visible, .rf-attach:focus-visible, .rf-icon-btn:focus-visible, .rf-text-btn:focus-visible, .rf-lang button:focus-visible, .rf-photo button:focus-visible, .rf-choices button:focus-visible {
   outline: 2px solid #99f6e4;
   outline-offset: 3px;
 }
@@ -111,6 +111,22 @@
 .rf-bubble.error { align-self: stretch; background: transparent; color: #fca5a5; font-size: 0.85rem; padding: 0.2rem 0.1rem; }
 .rf-typing { align-self: flex-start; color: #9ca3af; font-size: 0.85rem; }
 
+.rf-choices { display: flex; gap: 0.4rem; padding: 0.55rem 0.75rem 0; background: #111827; }
+.rf-choices[hidden] { display: none !important; }
+.rf-choices button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid rgba(20, 184, 166, 0.55);
+  background: transparent;
+  color: #ecfdf5;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rf-choices button:hover { background: #14b8a6; color: #042f2e; }
+.rf-choices button:disabled { opacity: 0.55; cursor: default; }
 .rf-photos { display: flex; gap: 0.45rem; padding: 0.55rem 0.75rem 0; background: #111827; }
 .rf-photos[hidden] { display: none !important; }
 .rf-photo { position: relative; width: 52px; height: 52px; }
