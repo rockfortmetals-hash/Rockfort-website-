@@ -4,7 +4,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { scriptedReply, sanitizeReply } from "../src/assistant.js";
 import { prepareHtml } from "../src/html.js";
+import worker from "../src/index.js";
 import { buildLeadEmail, fingerprint, normalizeMessages } from "../src/lead.js";
+import { normalizePhotos, PHOTO_LIMITS } from "../src/photos.js";
 
 const root = join(import.meta.dirname, "..");
 const personalIntl = "+60" + "16" + "205" + "3556";
@@ -59,39 +61,57 @@ test("html rewrite keeps the office landline in JSON-LD", () => {
   assert.match(clean, /\/js\/front-desk\.js/);
 });
 
-test("a quote conversation collects a lead and the email is ready to quote", () => {
+function words(text) {
+  return String(text || "").replace(/[?!.]/g, "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function sentences(text) {
+  return (String(text || "").match(/[^.!?]+[.!?]+/g) || []).length;
+}
+
+function tinyJpeg() {
+  return Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
+}
+
+const WELCOME = "Hello. Snap or attach a photo of the part, then describe the problem in one line.";
+
+test("a quote is ready after at most three answers, with no photo question", () => {
   const turns = [
-    "Hi, can you thermal spray a worn pump shaft?",
-    "Amir",
-    "Delta Pumps Sdn Bhd",
+    "Worn pump shaft in Port Klang, shutdown this Friday. How much does it cost?",
+    "Amir, Delta Pumps Sdn Bhd",
     "012-345 6789",
-    "skip",
-    "Pump shaft, about 80mm journal, scored",
-    "Journal is worn. Need metal spray and grinding. How much does it cost?",
-    "Port Klang",
-    "Shutdown this Friday",
-    "skip",
   ];
-  const messages = [{ role: "assistant", content: "Hello. I am the Rockfort front desk." }];
+  const messages = [{ role: "assistant", content: WELCOME }];
   let result;
+  let questions = 0;
   for (const turn of turns) {
     messages.push({ role: "user", content: turn });
     result = scriptedReply(messages, "en");
+    if (result.question) {
+      questions += 1;
+      assert.ok(words(result.question) <= 10, result.question);
+      assert.doesNotMatch(result.question, /photo|gambar|skip|where is|how urgent/i);
+    }
     messages.push({ role: "assistant", content: result.reply });
   }
+  assert.ok(questions <= 3);
   assert.equal(result.leadComplete, true);
+  assert.equal(turns.length <= 3, true);
   assert.equal(result.lead.name, "Amir");
   assert.equal(result.lead.company, "Delta Pumps Sdn Bhd");
   assert.match(result.lead.phone, /012-345 6789/);
   assert.equal(result.lead.email, "");
-  assert.match(result.lead.part, /Pump shaft/);
-  assert.match(result.lead.problem, /Journal is worn/);
+  assert.match(result.lead.problem, /Worn pump shaft/);
   assert.equal(result.lead.location, "Port Klang");
-  assert.match(result.lead.urgency, /Friday/);
-  assert.equal(result.lead.photoDeclined, true);
+  assert.match(result.lead.urgency, /shutdown/i);
+  assert.match(result.reply, /contact you shortly/i);
   assert.match(messages.map((message) => message.content).join("\n"), /do not publish prices/i);
   assert.doesNotMatch(messages.map((message) => message.content).join("\n"), /\bRM\s*\d/);
+  assert.doesNotMatch(result.reply, /if you have a photo|say skip|describe it/i);
 
+  const photos = normalizePhotos([{ data: tinyJpeg(), type: "image/jpeg" }]);
+  assert.equal(photos.error, undefined);
+  result.lead.photos = photos.photos;
   const email = buildLeadEmail({
     to: "lead-inbox@example.test",
     from: "quotes@rockfortindustries.com",
@@ -103,33 +123,281 @@ test("a quote conversation collects a lead and the email is ready to quote", () 
   });
   assert.equal(email.to, "lead-inbox@example.test");
   assert.equal(email.replyTo, "connect@rockfortindustries.com");
-  assert.match(email.subject, /Pump shaft/);
+  assert.match(email.subject, /Worn pump shaft/);
   assert.match(email.subject, /Delta Pumps/);
   assert.match(email.text, /READY TO QUOTE/);
-  assert.match(email.text, /Name: Amir/);
   assert.match(email.text, /Company: Delta Pumps Sdn Bhd/);
+  assert.match(email.text, /Name: Amir/);
   assert.match(email.text, /Phone: 012-345 6789/);
   assert.match(email.text, /Email: not provided/);
+  assert.match(email.text, /Problem: Worn pump shaft/);
   assert.match(email.text, /Location: Port Klang/);
-  assert.match(email.text, /Urgency: Shutdown this Friday/);
-  assert.match(email.text, /Photo description: none/);
-  assert.match(email.text, /Visitor: Amir/);
+  assert.match(email.text, /Urgency: shutdown this Friday/);
+  assert.match(email.text, /Photos: 1 attached/);
   assert.match(email.text, /Prices were not quoted/);
+  assert.equal(email.attachments.length, 1);
+  assert.equal(email.attachments[0].disposition, "attachment");
+  assert.equal(email.attachments[0].type, "image/jpeg");
+  assert.equal(email.attachments[0].filename, "part-1.jpg");
   assert.equal(email.text.includes(privateInbox), false);
+  assert.match(email.html, /Company:/);
+  assert.doesNotMatch(email.html, /<script/i);
   assert.equal(fingerprint(result.lead), fingerprint(result.lead));
   console.log("\n--- sample lead email ---\n" + email.text + "\n--- end sample lead email ---\n");
 });
 
 test("Bahasa Malaysia is detected and hard chrome is not claimed", () => {
   const messages = [
-    { role: "assistant", content: "Helo." },
+    { role: "assistant", content: "Helo. Ambil atau lampirkan gambar komponen, kemudian tulis masalah dalam satu baris." },
     { role: "user", content: "Boleh buat hard chrome untuk aci pam saya?" },
   ];
   const result = scriptedReply(messages, "auto");
   assert.equal(result.language, "ms");
   assert.match(result.reply, /tidak|tiada/i);
   assert.doesNotMatch(result.reply, /kami buat krom keras|we do hard chrome/i);
-  assert.match(result.reply, /Boleh saya tahu nama anda/);
+  assert.match(result.reply, /Nama dan syarikat/);
+  assert.ok(words(result.question) <= 10);
+  const answer = result.reply.split("\n\n")[0];
+  assert.ok(sentences(answer) >= 2 && sentences(answer) <= 3, answer);
+});
+
+test("service answers stay within two or three sentences", () => {
+  const prompts = [
+    "Do you do thermal spray?",
+    "Can you dynamic balance a rotor?",
+    "How much does coating cost?",
+  ];
+  for (const prompt of prompts) {
+    const result = scriptedReply([
+      { role: "assistant", content: WELCOME },
+      { role: "user", content: prompt },
+    ], "en");
+    const answer = result.reply.split("\n\n")[0];
+    assert.ok(sentences(answer) >= 2 && sentences(answer) <= 3, `${prompt} -> ${answer}`);
+    assert.doesNotMatch(answer, /\bRM\s*\d/);
+  }
+});
+
+test("each lead question is short in English and Bahasa Malaysia", () => {
+  const cases = [
+    ["en", "hello", /problem/i],
+    ["ms", "hello", /masalah/i],
+  ];
+  for (const [language, text, pattern] of cases) {
+    const result = scriptedReply([
+      { role: "assistant", content: WELCOME },
+      { role: "user", content: text },
+    ], language);
+    assert.match(result.question, pattern);
+    assert.ok(words(result.question) <= 10, result.question);
+  }
+});
+
+test("an email address is enough contact, and a test lead is still delivered", () => {
+  const messages = [
+    { role: "assistant", content: WELCOME },
+    { role: "user", content: "[TEST] Worn pump shaft, need metal spray" },
+    { role: "assistant", content: "Your name and company?" },
+    { role: "user", content: "Amir from Delta Pumps" },
+    { role: "assistant", content: "Phone or email?" },
+    { role: "user", content: "amir@delta.test" },
+  ];
+  const result = scriptedReply(messages, "en");
+  assert.equal(result.leadComplete, true);
+  assert.equal(result.lead.name, "Amir");
+  assert.equal(result.lead.company, "Delta Pumps");
+  assert.equal(result.lead.email, "amir@delta.test");
+  const email = buildLeadEmail({
+    to: "lead-inbox@example.test",
+    from: "quotes@rockfortindustries.com",
+    lead: result.lead,
+    transcript: messages,
+    page: "/",
+    language: "en",
+    receivedAt: "2026-12-01T00:00:00.000Z",
+  });
+  assert.match(email.subject, /^\[TEST\] Quote request:/);
+  assert.match(email.subject, /Delta Pumps/);
+  assert.match(email.text, /Email: amir@delta.test/);
+  assert.match(email.text, /Photos: none/);
+  assert.equal(email.attachments.length, 0);
+});
+
+test("photos are checked on the server and company names are escaped", () => {
+  const good = normalizePhotos([{ data: `data:image/jpeg;base64,${tinyJpeg()}`, type: "image/jpeg" }]);
+  assert.equal(good.photos.length, 1);
+  assert.equal(good.photos[0].type, "image/jpeg");
+  const svg = Buffer.from("<svg></svg>").toString("base64");
+  assert.equal(typeof normalizePhotos([{ data: svg, type: "image/svg+xml" }]).error, "string");
+  assert.equal(typeof normalizePhotos([{ data: svg, type: "image/jpeg" }]).error, "string");
+  assert.equal(typeof normalizePhotos([tinyJpeg(), tinyJpeg(), tinyJpeg(), tinyJpeg()]).error, "string");
+  assert.equal(typeof normalizePhotos("nope").error, "string");
+  const big = Buffer.alloc(PHOTO_LIMITS.bytes + 1);
+  big[0] = 0xff;
+  big[1] = 0xd8;
+  big[2] = 0xff;
+  assert.match(normalizePhotos([{ data: big.toString("base64"), type: "image/jpeg" }]).error, /too large/i);
+  const email = buildLeadEmail({
+    to: "lead-inbox@example.test",
+    from: "quotes@rockfortindustries.com",
+    lead: {
+      name: "Amir",
+      company: "Delta <Pumps>",
+      phone: "012-345 6789",
+      email: "",
+      problem: "Worn shaft",
+      photos: good.photos,
+    },
+    transcript: [],
+    page: "/",
+    language: "en",
+    receivedAt: "2026-12-01T00:00:00.000Z",
+  });
+  assert.match(email.html, /Delta &lt;Pumps&gt;/);
+  assert.doesNotMatch(email.html, /Delta <Pumps>/);
+});
+
+function chatRequest(url, body, headers) {
+  return new Request(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(headers || {}) },
+    body: JSON.stringify(body),
+  });
+}
+
+test("the handler delivers a lead with the photo attached after three answers", async () => {
+  const sends = [];
+  const env = {
+    LEAD_EMAIL: "lead-inbox@example.test",
+    LEAD_FROM: "quotes@rockfortindustries.com",
+    EMAIL: { send: async (payload) => { sends.push(payload); } },
+  };
+  const messages = [{ role: "assistant", content: WELCOME }];
+  const turns = [
+    "Worn pump shaft, need metal spray",
+    "Amir, Delta Pumps Sdn Bhd",
+    "012-345 6789",
+  ];
+  const photos = [{ data: tinyJpeg(), type: "image/jpeg" }];
+  let notified = "";
+  let last;
+  for (const turn of turns) {
+    messages.push({ role: "user", content: turn });
+    const response = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", {
+      messages,
+      language: "en",
+      turnstileToken: "",
+      notifiedFingerprint: notified,
+      page: "/contact",
+      photos,
+    }), env);
+    last = await response.json();
+    assert.equal(response.status, 200, JSON.stringify(last));
+    messages.push({ role: "assistant", content: last.reply });
+    notified = last.notifiedFingerprint || "";
+  }
+  assert.equal(last.leadComplete, true);
+  assert.equal(last.emailSent, true);
+  assert.match(last.reply, /contact you shortly/i);
+  assert.doesNotMatch(messages.map((message) => message.content).join("\n"), /if you have a photo|say skip/i);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0].subject, /Delta Pumps Sdn Bhd/);
+  assert.match(sends[0].text, /Company: Delta Pumps Sdn Bhd/);
+  assert.match(sends[0].text, /Name: Amir/);
+  assert.match(sends[0].text, /Phone: 012-345 6789/);
+  assert.match(sends[0].text, /Problem: Worn pump shaft/);
+  assert.equal(sends[0].attachments.length, 1);
+  assert.equal(sends[0].attachments[0].disposition, "attachment");
+  const again = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", {
+    messages,
+    language: "en",
+    turnstileToken: "",
+    notifiedFingerprint: notified,
+    page: "/contact",
+    photos,
+  }), env);
+  assert.equal(again.status, 200);
+  assert.equal(sends.length, 1);
+});
+
+test("a [TEST] lead is still emailed", async () => {
+  const sends = [];
+  const env = {
+    LEAD_EMAIL: "lead-inbox@example.test",
+    LEAD_FROM: "quotes@rockfortindustries.com",
+    EMAIL: { send: async (payload) => { sends.push(payload); } },
+  };
+  const messages = [
+    { role: "assistant", content: WELCOME },
+    { role: "user", content: "[TEST] Worn pump shaft" },
+    { role: "assistant", content: "Your name and company?" },
+    { role: "user", content: "Amir, Delta Pumps Sdn Bhd" },
+    { role: "assistant", content: "Phone or email?" },
+    { role: "user", content: "012-345 6789" },
+  ];
+  const response = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", {
+    messages,
+    language: "en",
+    page: "/",
+  }), env);
+  const payload = await response.json();
+  assert.equal(response.status, 200, JSON.stringify(payload));
+  assert.equal(payload.emailSent, true);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0].subject, /^\[TEST\] /);
+});
+
+test("chat gates still reject bad photos, other sites, and extra traffic", async () => {
+  const sends = [];
+  const env = {
+    LEAD_EMAIL: "lead-inbox@example.test",
+    LEAD_FROM: "quotes@rockfortindustries.com",
+    EMAIL: { send: async (payload) => { sends.push(payload); } },
+  };
+  const messages = [
+    { role: "assistant", content: WELCOME },
+    { role: "user", content: "Worn pump shaft" },
+    { role: "assistant", content: "Your name and company?" },
+    { role: "user", content: "Amir, Delta Pumps" },
+    { role: "assistant", content: "Phone or email?" },
+    { role: "user", content: "012-345 6789" },
+  ];
+  const badPhoto = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", {
+    messages,
+    photos: [{ data: Buffer.from("hello").toString("base64"), type: "text/plain" }],
+  }), env);
+  assert.equal(badPhoto.status, 400);
+  assert.equal(sends.length, 0);
+
+  const blocked = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", { messages: [{ role: "user", content: "hello" }] }, {
+    Origin: "https://evil.example",
+  }), env);
+  assert.equal(blocked.status, 403);
+
+  const limited = await worker.fetch(chatRequest("http://127.0.0.1/api/chat", {
+    messages: [{ role: "user", content: "hello" }],
+  }), {
+    CHAT_RATE_LIMIT: { limit: async () => ({ success: false }) },
+  });
+  assert.equal(limited.status, 429);
+
+  const unconfigured = await worker.fetch(chatRequest("https://rockfortindustries.com/api/chat", {
+    messages: [{ role: "user", content: "hello" }],
+  }), {});
+  assert.equal(unconfigured.status, 503);
+});
+
+test("the widget starts clean, offers New chat, and attaches photos from the phone", () => {
+  const source = readFileSync(join(root, "js/front-desk.js"), "utf8");
+  assert.equal(/sessionStorage\.getItem|sessionStorage\.setItem|localStorage\.setItem|localStorage\.getItem/.test(source), false);
+  assert.match(source, /removeItem\(STORAGE_KEY\)/);
+  assert.match(source, /data-new-chat/);
+  assert.match(source, /accept="image\/\*"/);
+  assert.match(source, /type="file"/);
+  assert.doesNotMatch(source, /capture\s*=/);
+  assert.match(source, /1280/);
+  assert.match(source, /0\.7/);
+  assert.match(source, /image\/jpeg/);
 });
 
 test("a made-up price from the model is replaced", () => {

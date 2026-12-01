@@ -3,10 +3,15 @@
   window.__rockfortFrontDesk = true;
 
   var STORAGE_KEY = "rockfort-front-desk-v1";
+  var MAX_EDGE = 1280;
+  var JPEG_QUALITY = 0.7;
+  var MAX_PHOTOS = 3;
   var state = {
     messages: [],
     language: "auto",
     notifiedFingerprint: "",
+    photos: [],
+    sentPhotos: [],
     sitekey: "",
     widgetId: null,
     sending: false,
@@ -14,36 +19,51 @@
 
   function greeting(language) {
     if (language === "ms") {
-      return "Helo. Saya kaunter hadapan Rockfort. Saya boleh jawab soalan tentang bengkel di Klang dan ambil permintaan sebut harga. Apa yang anda perlukan?";
+      return "Helo. Ambil atau lampirkan gambar komponen, kemudian tulis masalah dalam satu baris.";
     }
-    return "Hello. I am the Rockfort front desk. I can answer questions about the Klang workshop and take a quote request. What do you need help with?";
+    return "Hello. Snap or attach a photo of the part, then describe the problem in one line.";
   }
 
-  function loadState() {
-    try {
-      var saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && Array.isArray(saved.messages) && saved.messages.length) {
-        state.messages = saved.messages.slice(-30);
-        state.language = saved.language || "auto";
-        state.notifiedFingerprint = saved.notifiedFingerprint || "";
-        return;
-      }
-    } catch (error) {
-      /* keep the default greeting */
+  function chromeText(language) {
+    if (language === "ms") {
+      return {
+        fresh: "Sembang baru",
+        attach: "Ambil atau lampirkan gambar",
+        placeholder: "Masalah dalam satu baris",
+        limit: "Maksimum 3 gambar.",
+        notImage: "Sila pilih gambar.",
+        tooLarge: "Gambar itu terlalu besar.",
+        failed: "Gambar itu tidak dapat ditambah.",
+      };
     }
-    state.messages = [{ role: "assistant", content: greeting("en") }];
+    return {
+      fresh: "New chat",
+      attach: "Snap or attach a photo",
+      placeholder: "The problem, in one line",
+      limit: "Up to 3 photos.",
+      notImage: "Please choose a photo.",
+      tooLarge: "That photo is too large.",
+      failed: "That photo could not be added.",
+    };
   }
 
-  function saveState() {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-        messages: state.messages.slice(-30),
-        language: state.language,
-        notifiedFingerprint: state.notifiedFingerprint,
-      }));
-    } catch (error) {
-      /* session storage can be unavailable */
+  function uiLanguage() {
+    return state.language === "ms" ? "ms" : "en";
+  }
+
+  function forgetStoredChat() {
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch (error) { /* storage can be unavailable */ }
+    try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* storage can be unavailable */ }
+  }
+
+  function revokePhoto(photo) {
+    if (photo && photo.preview) {
+      try { URL.revokeObjectURL(photo.preview); } catch (error) { /* ignore */ }
     }
+  }
+
+  function photoCount() {
+    return state.photos.length + state.sentPhotos.length;
   }
 
   function ensureStyles() {
@@ -67,9 +87,49 @@
     if (!log) return;
     log.replaceChildren();
     state.messages.forEach(function (message) {
-      log.appendChild(el("div", "rf-bubble " + (message.role === "user" ? "user" : "assistant"), message.content));
+      var bubble = el("div", "rf-bubble " + (message.role === "user" ? "user" : "assistant"));
+      if (message.previews && message.previews.length) {
+        var row = el("div", "rf-bubble-photos");
+        message.previews.forEach(function (src) {
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = uiLanguage() === "ms" ? "Gambar dilampirkan" : "Attached photo";
+          row.appendChild(img);
+        });
+        bubble.appendChild(row);
+      }
+      if (message.content && message.content !== "[photo]") bubble.appendChild(document.createTextNode(message.content));
+      log.appendChild(bubble);
     });
     log.scrollTop = log.scrollHeight;
+  }
+
+  function renderPhotos() {
+    var strip = document.querySelector(".rf-photos");
+    if (!strip) return;
+    strip.replaceChildren();
+    if (!state.photos.length) {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+    state.photos.forEach(function (photo, index) {
+      var item = el("div", "rf-photo");
+      var img = document.createElement("img");
+      img.src = photo.preview;
+      img.alt = "";
+      var remove = el("button", "", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", uiLanguage() === "ms" ? "Buang gambar" : "Remove photo");
+      remove.addEventListener("click", function () {
+        revokePhoto(state.photos[index]);
+        state.photos.splice(index, 1);
+        renderPhotos();
+      });
+      item.appendChild(img);
+      item.appendChild(remove);
+      strip.appendChild(item);
+    });
   }
 
   function setLanguage(language) {
@@ -77,12 +137,39 @@
     document.querySelectorAll(".rf-lang button").forEach(function (button) {
       button.setAttribute("aria-pressed", button.getAttribute("data-lang") === language ? "true" : "false");
     });
+    var labels = chromeText(language);
+    var fresh = document.querySelector("[data-new-chat]");
+    if (fresh) fresh.textContent = labels.fresh;
+    var attach = document.querySelector(".rf-attach");
+    if (attach) attach.setAttribute("aria-label", labels.attach);
+    var field = document.querySelector(".rf-form textarea");
+    if (field) field.placeholder = labels.placeholder;
     var hasUser = state.messages.some(function (message) { return message.role === "user"; });
     if (!hasUser) {
       state.messages = [{ role: "assistant", content: greeting(language === "ms" ? "ms" : "en") }];
       renderMessages();
     }
-    saveState();
+  }
+
+  function resetChat() {
+    if (state.sending) return;
+    state.photos.forEach(revokePhoto);
+    state.sentPhotos.forEach(revokePhoto);
+    state.messages.forEach(function (message) {
+      (message.previews || []).forEach(function (url) {
+        try { URL.revokeObjectURL(url); } catch (error) { /* ignore */ }
+      });
+    });
+    state.photos = [];
+    state.sentPhotos = [];
+    state.notifiedFingerprint = "";
+    state.messages = [{ role: "assistant", content: greeting(uiLanguage()) }];
+    forgetStoredChat();
+    var field = document.querySelector(".rf-form textarea");
+    if (field) field.value = "";
+    renderPhotos();
+    renderMessages();
+    if (field) field.focus();
   }
 
   function openPanel() {
@@ -166,12 +253,115 @@
     document.head.appendChild(script);
   }
 
+  function readBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || "")); };
+      reader.onerror = function () { reject(new Error("compress")); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function compressFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//i.test(file.type || "")) {
+        reject(new Error("images"));
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        reject(new Error("large"));
+        return;
+      }
+      var url = URL.createObjectURL(file);
+      var image = new Image();
+      image.onload = function () {
+        var edge = Math.max(image.width, image.height) || 1;
+        var scale = Math.min(1, MAX_EDGE / edge);
+        var width = Math.max(1, Math.round(image.width * scale));
+        var height = Math.max(1, Math.round(image.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        var context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            reject(new Error("compress"));
+            return;
+          }
+          if (blob.size > 1200000) {
+            reject(new Error("large"));
+            return;
+          }
+          readBlob(blob).then(function (dataUrl) {
+            var base64 = dataUrl.split(",")[1] || "";
+            resolve({
+              data: base64,
+              type: "image/jpeg",
+              preview: URL.createObjectURL(blob),
+            });
+          }).catch(function () { reject(new Error("compress")); });
+        }, "image/jpeg", JPEG_QUALITY);
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("images"));
+      };
+      image.src = url;
+    });
+  }
+
+  function addFiles(fileList) {
+    var labels = chromeText(state.language);
+    var incoming = Array.prototype.slice.call(fileList || []);
+    var room = MAX_PHOTOS - photoCount();
+    if (room <= 0) {
+      showError(labels.limit);
+      return Promise.resolve();
+    }
+    if (incoming.length > room) showError(labels.limit);
+    var queue = incoming.slice(0, room);
+    var attach = document.querySelector(".rf-attach");
+    var sendButton = document.querySelector(".rf-send");
+    if (attach) attach.disabled = true;
+    if (sendButton) sendButton.disabled = true;
+    return queue.reduce(function (chain, file) {
+      return chain.then(function () {
+        return compressFile(file).then(function (photo) {
+          state.photos.push(photo);
+          renderPhotos();
+        }).catch(function (error) {
+          var reason = error && error.message;
+          if (reason === "large") showError(labels.tooLarge);
+          else if (reason === "images") showError(labels.notImage);
+          else showError(labels.failed);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (attach) attach.disabled = false;
+      if (sendButton) sendButton.disabled = state.sending;
+    });
+  }
+
+  function payloadPhotos() {
+    return state.sentPhotos.concat(state.photos).map(function (photo) {
+      return { data: photo.data, type: photo.type || "image/jpeg" };
+    }).filter(function (photo) { return photo.data; });
+  }
+
   async function sendMessage(text) {
-    if (state.sending || !text) return;
+    var outgoing = state.photos.slice();
+    var content = text || (outgoing.length ? "[photo]" : "");
+    if (state.sending || !content) return;
     state.sending = true;
     var sendButton = document.querySelector(".rf-send");
     sendButton.disabled = true;
-    state.messages.push({ role: "user", content: text });
+    state.messages.push({
+      role: "user",
+      content: content,
+      previews: outgoing.map(function (photo) { return photo.preview; }),
+    });
     renderMessages();
     var log = document.querySelector(".rf-log");
     var typing = el("div", "rf-typing", "…");
@@ -179,16 +369,21 @@
     try {
       await waitForWidget();
       var turnstileToken = await token();
+      var body = {
+        messages: state.messages.map(function (message) {
+          return { role: message.role, content: message.content };
+        }),
+        language: state.language,
+        turnstileToken: turnstileToken,
+        notifiedFingerprint: state.notifiedFingerprint,
+        page: window.location.pathname,
+      };
+      var photos = payloadPhotos();
+      if (photos.length) body.photos = photos;
       var response = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          messages: state.messages,
-          language: state.language,
-          turnstileToken: turnstileToken,
-          notifiedFingerprint: state.notifiedFingerprint,
-          page: window.location.pathname,
-        }),
+        body: JSON.stringify(body),
       });
       var payload = await response.json();
       typing.remove();
@@ -200,8 +395,11 @@
       }
       state.messages.push({ role: "assistant", content: payload.reply });
       if (payload.notifiedFingerprint) state.notifiedFingerprint = payload.notifiedFingerprint;
+      state.sentPhotos = state.sentPhotos.concat(state.photos);
+      state.photos = [];
+      if (payload.emailSent) forgetStoredChat();
+      renderPhotos();
       renderMessages();
-      saveState();
     } catch (error) {
       typing.remove();
       state.messages.pop();
@@ -215,7 +413,8 @@
 
   function build() {
     ensureStyles();
-    loadState();
+    forgetStoredChat();
+    state.messages = [{ role: "assistant", content: greeting("en") }];
     var root = el("div", "");
     root.id = "rf-front-desk";
 
@@ -236,7 +435,10 @@
       '<header class="rf-header">',
       '<img src="/images/logo.webp" alt="" width="48" height="27">',
       '<div class="rf-header-text"><h2>Rockfort front desk</h2><p>Questions and quotations</p></div>',
+      '<div class="rf-header-actions">',
+      '<button type="button" class="rf-text-btn" data-new-chat>New chat</button>',
       '<button type="button" class="rf-icon-btn" data-close-chat aria-label="Close chat">&times;</button>',
+      "</div>",
       "</header>",
       '<div class="rf-lang" role="group" aria-label="Language">',
       '<button type="button" data-lang="en" aria-pressed="true">EN</button>',
@@ -244,8 +446,13 @@
       "</div>",
       '<div class="rf-log" aria-live="polite"></div>',
       '<div class="rf-turnstile"></div>',
+      '<div class="rf-photos" hidden></div>',
       '<form class="rf-form">',
-      '<textarea maxlength="1500" rows="1" placeholder="Describe the job" aria-label="Message"></textarea>',
+      '<button type="button" class="rf-attach" aria-label="Snap or attach a photo">',
+      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 3.5 10.4 5h3.2L15 3.5h3.2A1.8 1.8 0 0 1 20 5.3v12.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 17.7V5.3A1.8 1.8 0 0 1 5.8 3.5H9Zm3 4.2a4.1 4.1 0 1 0 4.1 4.1A4.1 4.1 0 0 0 12 7.7Zm0 1.7a2.4 2.4 0 1 1-2.4 2.4A2.4 2.4 0 0 1 12 9.4Z"/></svg>',
+      "</button>",
+      '<input class="rf-file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">',
+      '<textarea maxlength="1500" rows="1" placeholder="The problem, in one line" aria-label="Message"></textarea>',
       '<button type="submit" class="rf-send" aria-label="Send message">➤</button>',
       "</form>",
       '<p class="rf-privacy">Protected by <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Cloudflare Turnstile</a>.</p>',
@@ -262,15 +469,29 @@
       else closePanel();
     });
     panel.querySelector("[data-close-chat]").addEventListener("click", closePanel);
+    panel.querySelector("[data-new-chat]").addEventListener("click", resetChat);
     panel.querySelectorAll(".rf-lang button").forEach(function (button) {
       button.addEventListener("click", function () { setLanguage(button.getAttribute("data-lang")); });
     });
     var form = panel.querySelector("form");
     var field = form.querySelector("textarea");
+    var fileInput = form.querySelector(".rf-file");
+    form.querySelector(".rf-attach").addEventListener("click", function () {
+      if (photoCount() >= MAX_PHOTOS) {
+        showError(chromeText(state.language).limit);
+        return;
+      }
+      fileInput.click();
+    });
+    fileInput.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(fileInput.files || []);
+      fileInput.value = "";
+      addFiles(files);
+    });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var text = field.value.trim();
-      if (!text) return;
+      if (!text && !state.photos.length) return;
       field.value = "";
       sendMessage(text);
     });

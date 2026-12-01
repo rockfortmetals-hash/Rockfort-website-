@@ -1,4 +1,4 @@
-const REQUIRED = ["name", "company", "phone", "part", "problem", "location", "urgency"];
+const REQUIRED = ["name", "company", "problem"];
 
 export function clip(value, max) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
@@ -11,24 +11,27 @@ export function emptyLead() {
     company: "",
     phone: "",
     email: "",
-    emailDeclined: false,
-    part: "",
     problem: "",
     location: "",
     urgency: "",
-    photoDescription: "",
-    photoDeclined: false,
     notes: "",
+    photos: [],
   };
 }
 
 export function leadComplete(lead) {
-  return REQUIRED.every((key) => lead[key] && String(lead[key]).trim()) && (lead.photoDescription || lead.photoDeclined);
+  return REQUIRED.every((key) => lead[key] && String(lead[key]).trim()) && Boolean(lead.phone || lead.email);
+}
+
+function photoKey(lead) {
+  return (lead.photos || [])
+    .map((photo) => `${photo.type || ""}:${photo.bytes || 0}:${String(photo.base64 || "").slice(0, 48)}`)
+    .join(",");
 }
 
 export function fingerprint(lead) {
-  const raw = [...REQUIRED.map((key) => lead[key] || ""), lead.notes || ""]
-    .map((value) => String(value).trim().toLowerCase())
+  const raw = [lead.name, lead.company, lead.phone, lead.email, lead.problem, lead.location, lead.urgency, lead.notes, photoKey(lead)]
+    .map((value) => String(value || "").trim().toLowerCase())
     .join("|");
   let hash = 5381;
   for (let i = 0; i < raw.length; i += 1) {
@@ -70,9 +73,31 @@ function oneLine(value) {
   return clip(String(value || "").replace(/[\r\n\t]+/g, " "), 140);
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function extension(type) {
+  if (type === "image/png") return "png";
+  if (type === "image/webp") return "webp";
+  if (type === "image/gif") return "gif";
+  return "jpg";
+}
+
+function isTestLead(lead, transcript) {
+  const parts = [lead.name, lead.company, lead.problem, lead.notes, lead.phone, lead.email];
+  for (const message of transcript || []) parts.push(message && message.content);
+  return /\[TEST\]/i.test(parts.join("\n"));
+}
+
 export function buildLeadEmail({ to, from, lead, transcript, page, language, receivedAt }) {
+  const photos = Array.isArray(lead.photos) ? lead.photos : [];
   const emailLine = lead.email ? lead.email : "not provided";
-  const photoLine = lead.photoDescription ? lead.photoDescription : "none";
+  const phoneLine = lead.phone ? lead.phone : "not provided";
   const lines = [
     "New quote request — Rockfort Metal Coating",
     `Received: ${receivedAt}`,
@@ -80,30 +105,55 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
     `Language: ${language === "ms" ? "Bahasa Malaysia" : "English"}`,
     "",
     "READY TO QUOTE",
-    `Name: ${lead.name || "—"}`,
     `Company: ${lead.company || "—"}`,
-    `Phone: ${lead.phone || "—"}`,
+    `Name: ${lead.name || "—"}`,
+    `Phone: ${phoneLine}`,
     `Email: ${emailLine}`,
-    `Part / equipment: ${lead.part || "—"}`,
-    `Problem / service: ${lead.problem || "—"}`,
-    `Location: ${lead.location || "—"}`,
-    `Urgency: ${lead.urgency || "—"}`,
-    `Photo description: ${photoLine}`,
+    `Problem: ${lead.problem || "—"}`,
   ];
+  if (lead.location) lines.push(`Location: ${lead.location}`);
+  if (lead.urgency) lines.push(`Urgency: ${lead.urgency}`);
+  lines.push(`Photos: ${photos.length ? `${photos.length} attached` : "none"}`);
   if (lead.notes) lines.push(`Later notes: ${lead.notes}`);
   lines.push("", "TRANSCRIPT");
-  for (const message of transcript) {
+  for (const message of transcript || []) {
     const who = message.role === "user" ? "Visitor" : "Front desk";
-    lines.push(`${who}: ${message.content}`, "");
+    const content = message.content === "[photo]" ? "(photo attached)" : message.content;
+    lines.push(`${who}: ${content}`, "");
   }
   lines.push("Prices were not quoted in this chat. The team should price the job.");
-  const part = oneLine(lead.part) || "part not named";
-  const company = oneLine(lead.company) || "company not named";
+  const text = lines.join("\n");
+  const problem = oneLine(String(lead.problem || "").replace(/\[TEST\]/gi, " ")) || "job not described";
+  const company = oneLine(String(lead.company || "").replace(/\[TEST\]/gi, " ")) || "company not named";
+  const testPrefix = isTestLead(lead, transcript) ? "[TEST] " : "";
+  const html = [
+    "<!DOCTYPE html><html><body>",
+    "<p><strong>READY TO QUOTE</strong></p>",
+    `<p><strong>Company:</strong> ${escapeHtml(lead.company || "—")}</p>`,
+    `<p><strong>Name:</strong> ${escapeHtml(lead.name || "—")}</p>`,
+    `<p><strong>Phone:</strong> ${escapeHtml(phoneLine)}</p>`,
+    `<p><strong>Email:</strong> ${escapeHtml(emailLine)}</p>`,
+    `<p><strong>Problem:</strong> ${escapeHtml(lead.problem || "—")}</p>`,
+    lead.location ? `<p><strong>Location:</strong> ${escapeHtml(lead.location)}</p>` : "",
+    lead.urgency ? `<p><strong>Urgency:</strong> ${escapeHtml(lead.urgency)}</p>` : "",
+    `<p><strong>Photos:</strong> ${photos.length ? `${photos.length} attached` : "none"}</p>`,
+    "<pre>",
+    escapeHtml(text),
+    "</pre></body></html>",
+  ].join("");
+  const attachments = photos.map((photo, index) => ({
+    content: photo.base64,
+    filename: `part-${index + 1}.${extension(photo.type)}`,
+    type: photo.type || "image/jpeg",
+    disposition: "attachment",
+  }));
   return {
     to,
     from,
     replyTo: "connect@rockfortindustries.com",
-    subject: `Quote request: ${part} — ${company}`,
-    text: lines.join("\n"),
+    subject: `${testPrefix}Quote request: ${problem} — ${company}`,
+    text,
+    html,
+    attachments,
   };
 }
