@@ -448,6 +448,73 @@ test("the widget starts clean, offers New chat, and attaches photos from the pho
   assert.match(source, /Baiki/);
   assert.match(source, /Fabrikasi/);
   assert.match(source, /Servis/);
+  assert.match(source, /appearance: "always"/);
+  assert.match(source, /"rf-retry", "Retry"/);
+  assert.match(source, /return obtainToken\(\)/);
+  assert.doesNotMatch(source, /interaction-only/);
+  assert.doesNotMatch(source, /turnstile\.reset/);
+});
+
+test("turnstile failures name the reason and keep the secret out of the response", async () => {
+  const original = globalThis.fetch;
+  const logs = [];
+  const originalLog = console.log;
+  console.log = (...args) => {
+    logs.push(args.map((part) => String(part)).join(" "));
+  };
+  const secret = "super-secret-value";
+  const sitekey = "site-key-value";
+  const token = "dummy-token-value";
+  function chat(body) {
+    return worker.fetch(new Request("https://rockfortindustries.com/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        messages: [{ role: "user", content: "hello" }],
+        ...body,
+      }),
+    }), {
+      TURNSTILE_SECRET: secret,
+      TURNSTILE_SITEKEY: sitekey,
+      TURNSTILE_HOSTNAMES: "rockfortindustries.com",
+    });
+  }
+  try {
+    const missing = await (await chat({ turnstileToken: "" })).json();
+    assert.equal(missing.reason, "missing-token");
+    assert.match(missing.error, /retry/i);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["timeout-or-duplicate"],
+      hostname: "rockfortindustries.com",
+    }));
+    const rejected = await (await chat({ turnstileToken: token })).json();
+    assert.equal(rejected.reason, "siteverify-rejected:timeout-or-duplicate");
+    assert.match(rejected.error, /retry/i);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: true,
+      hostname: "preview.example",
+    }));
+    const mismatch = await (await chat({ turnstileToken: token })).json();
+    assert.equal(mismatch.reason, "hostname-mismatch");
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: true,
+      hostname: "rockfortindustries.com",
+    }));
+    const accepted = await chat({ turnstileToken: token });
+    assert.equal(accepted.status, 200);
+
+    const dumped = JSON.stringify({ missing, rejected, mismatch }) + logs.join("\n");
+    assert.equal(dumped.includes(secret), false);
+    assert.equal(dumped.includes(sitekey), false);
+    assert.equal(dumped.includes(token), false);
+  } finally {
+    globalThis.fetch = original;
+    console.log = originalLog;
+  }
 });
 
 test("a made-up price from the model is replaced", () => {

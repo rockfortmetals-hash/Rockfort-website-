@@ -39,13 +39,21 @@ async function rateLimit(request, env) {
   return Boolean(result && result.success);
 }
 
+function turnstileCodes(result) {
+  const codes = result && Array.isArray(result["error-codes"]) ? result["error-codes"] : [];
+  return codes.map((code) => String(code).slice(0, 80)).filter(Boolean).slice(0, 8);
+}
+
 async function verifyTurnstile(request, env, token) {
   const secret = env.TURNSTILE_SECRET || "";
   if (!secret) {
-    return isLocal(request) ? { ok: true } : { ok: false, status: 503, error: "Chat is not configured yet. Please email connect@rockfortindustries.com." };
+    return isLocal(request)
+      ? { ok: true }
+      : { ok: false, status: 503, error: "Chat is not configured yet. Please email connect@rockfortindustries.com.", reason: "not-configured" };
   }
   if (typeof token !== "string" || !token.trim() || token.length > 2048) {
-    return { ok: false, status: 403, error: "Verification failed. Please try again." };
+    console.log("turnstile missing-token");
+    return { ok: false, status: 403, error: "The check didn't finish. Please retry.", reason: "missing-token" };
   }
   try {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -59,17 +67,24 @@ async function verifyTurnstile(request, env, token) {
       signal: AbortSignal.timeout(10000),
     });
     const result = await response.json();
-    if (!result.success) return { ok: false, status: 403, error: "Verification failed. Please try again." };
+    if (!result.success) {
+      const codes = turnstileCodes(result);
+      const reason = codes.length ? `siteverify-rejected:${codes.join(",")}` : "siteverify-rejected";
+      console.log("turnstile", reason);
+      return { ok: false, status: 403, error: "The check was rejected. Please retry.", reason };
+    }
     const allowed = String(env.TURNSTILE_HOSTNAMES || "")
       .split(",")
       .map((host) => host.trim())
       .filter(Boolean);
     if (allowed.length && result.hostname && !allowed.includes(result.hostname)) {
-      return { ok: false, status: 403, error: "Verification failed. Please try again." };
+      console.log("turnstile hostname-mismatch");
+      return { ok: false, status: 403, error: "This page couldn't be verified. Please retry.", reason: "hostname-mismatch" };
     }
     return { ok: true };
   } catch {
-    return { ok: false, status: 403, error: "Verification could not be checked. Please try again." };
+    console.log("turnstile siteverify-unreachable");
+    return { ok: false, status: 403, error: "Verification could not be checked. Please retry.", reason: "siteverify-unreachable" };
   }
 }
 
@@ -121,7 +136,11 @@ async function handleChat(request, env) {
   const parsed = normalizeMessages(body.messages);
   if (parsed.error) return json({ error: parsed.error }, 400);
   const turnstile = await verifyTurnstile(request, env, body.turnstileToken);
-  if (!turnstile.ok) return json({ error: turnstile.error }, turnstile.status);
+  if (!turnstile.ok) {
+    const failure = { error: turnstile.error };
+    if (turnstile.reason) failure.reason = turnstile.reason;
+    return json(failure, turnstile.status);
+  }
   const photos = normalizePhotos(body.photos);
   if (photos.error) return json({ error: photos.error }, 400);
   const preference = body.language === "en" || body.language === "ms" ? body.language : "auto";
