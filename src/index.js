@@ -177,6 +177,22 @@ async function handleChat(request, env) {
   });
 }
 
+function permanentRedirect(location) {
+  return new Response(null, {
+    status: 301,
+    headers: { location },
+  });
+}
+
+function redirectTarget(url) {
+  const path = url.pathname;
+  const search = url.search;
+  if (path === "/about-us" || path === "/about-us/") return `/about${search}`;
+  if (path === "/projects" || path === "/projects/") return `/gallery${search}`;
+  if (path.length > 1 && path.endsWith("/")) return `${path.replace(/\/+$/, "")}${search}`;
+  return "";
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -189,6 +205,10 @@ export default {
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return handleChat(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+    if (request.method === "GET" || request.method === "HEAD") {
+      const target = redirectTarget(url);
+      if (target) return permanentRedirect(target);
+    }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Not found", { status: 404 });
     if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return new Response("Not found", { status: 404 });
     const asset = await env.ASSETS.fetch(request);
