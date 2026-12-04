@@ -5,118 +5,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sample 3D preview | Rockfort Metal Coating Klang</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Sample cinematic preview of the Rockfort Metal Coating homepage. Thermal spray, dynamic balancing, machining and fabrication in Klang.">
+  <meta name="description" content="One-page sample of Rockfort Metal Coating in Klang: thermal spray, dynamic balancing, machining and fabrication.">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/preview-3d.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/">
+    <div class="brand">
       <img src="/images/logo.webp" alt="" width="72" height="40">
       <span>Rockfort <em>Metal Coating</em></span>
-    </a>
-    <p class="sample">Sample redesign</p>
-    <nav aria-label="Site">
-      <a href="/services">Services</a>
-      <a href="/gallery">Gallery</a>
-      <a href="/about">About</a>
-      <a href="/contact">Contact</a>
-    </nav>
+    </div>
+    <p class="sample">Sample · one page</p>
   </header>
 
-  <section class="hero" aria-label="Introduction">
-    <img class="hero-fallback" src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Mirror-finish shaft journal rebuilt by metal spray and precision grinding in Klang." width="1400" height="933">
-    <canvas id="rf-scene" aria-hidden="true"></canvas>
-    <div class="hero-shade"></div>
-    <div class="hero-copy">
-      <p class="eyebrow">Klang, Selangor · Since 2003</p>
-      <h1>Rockfort Metal Coating</h1>
-      <p class="lead">Repair and fabricate industrial components.<br>Save cost. Reduce downtime.</p>
-      <div class="actions">
+  <section class="stage hero" data-scene="intro">
+    <div class="stage-sticky">
+      <img class="stage-fallback" src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Shaft journal rebuilt by metal spray and precision grinding in Klang." width="1400" height="933">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="stage-shade"></div>
+      <div class="stage-copy">
+        <p class="eyebrow">Klang, Selangor · Since 2003</p>
+        <h1>Rockfort Metal Coating</h1>
+        <p class="lead">Repair and fabricate industrial components. Save cost. Reduce downtime.</p>
         <button type="button" class="primary" data-open-chat>Get a quote</button>
-        <a class="ghost" href="/services">See the work</a>
+      </div>
+      <p class="scroll-cue">Scroll the jobs</p>
+    </div>
+  </section>
+
+  <section class="stage" data-scene="spray">
+    <div class="stage-sticky">
+      <img class="stage-fallback" src="/images/projects/shaft-journal-worn-before.webp" alt="Worn shaft journal before metal spray." width="1400" height="933" loading="lazy" decoding="async">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="stage-shade"></div>
+      <div class="stage-copy">
+        <p class="eyebrow">01 · Thermal spray</p>
+        <h2>Metal spray builds the journal back up.</h2>
+        <p>A scored shaft takes a glowing coat of metal spray, then goes to the lathe for a precision grind. Pumps, motors and industrial shafts are typical work.</p>
       </div>
     </div>
-    <p class="scroll-cue">Scroll</p>
+  </section>
+
+  <section class="stage" data-scene="balance">
+    <div class="stage-sticky">
+      <img class="stage-fallback" src="/images/projects/custom-impeller-fan-rotor.webp" alt="Fabricated impeller fan rotor, the kind of part balanced in Klang." width="1400" height="933" loading="lazy" decoding="async">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="stage-shade"></div>
+      <div class="stage-copy">
+        <p class="eyebrow">02 · Dynamic balancing</p>
+        <h2>The impeller spins true, up to 4,000 RPM.</h2>
+        <p>Rotors, impellers, motor and pump shafts, and ID fans. Balancing steadies the run, lifts performance, and extends service life.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" data-scene="lathe">
+    <div class="stage-sticky">
+      <img class="stage-fallback" src="/images/projects/pump-housing-machined-after.webp" alt="Pump housing after precision machining." width="1400" height="933" loading="lazy" decoding="async">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="stage-shade"></div>
+      <div class="stage-copy">
+        <p class="eyebrow">03 · Machining</p>
+        <h2>The lathe cuts, and the sparks fly.</h2>
+        <p>In-house turning and milling from a drawing or a sample. Shafts, bores, frames and custom parts, finished in the same Klang workshop.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" data-scene="fabricate">
+    <div class="stage-sticky">
+      <img class="stage-fallback" src="/images/projects/rare-bearing-fabrication-before-after.webp" alt="A worn sample bearing beside a newly fabricated bearing." width="1400" height="933" loading="lazy" decoding="async">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <div class="stage-shade"></div>
+      <div class="stage-copy">
+        <p class="eyebrow">04 · Fabrication</p>
+        <h2>Pieces come together into the part.</h2>
+        <p>Frames, jigs, fan rotors and one-off components, welded with MIG, TIG and ARC. Repairing the part is the alternative to replacing it.</p>
+      </div>
+    </div>
   </section>
 
   <section class="stats" aria-label="Workshop facts">
     <article class="reveal"><strong>20+</strong><span>Years in Klang</span></article>
     <article class="reveal"><strong>2003</strong><span>Founded in Sungai Rasau</span></article>
-    <article class="reveal"><strong>4,000</strong><span>RPM dynamic balancing</span></article>
-    <article class="reveal"><strong>300+</strong><span>Clients on the site</span></article>
+    <article class="reveal"><strong>300+</strong><span>Clients</span></article>
+    <article class="reveal"><strong>4,000</strong><span>RPM balancing</span></article>
   </section>
 
-  <section class="services" id="services">
-    <div class="section-head reveal">
-      <p class="eyebrow">The workshop</p>
-      <h2>Thermal spray, balancing, machining and repair.</h2>
-    </div>
-    <div class="service-list">
-      <article class="service reveal">
-        <img src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Shaft journal rebuilt by metal spray and precision grinding." width="1400" height="933" loading="lazy" decoding="async">
-        <div>
-          <h3>Thermal spray</h3>
-          <p>Metal spray restores a worn part toward OEM specification or lays on a protective surface. Shaft journals are rebuilt, then precision-ground on the lathe.</p>
-          <a href="/thermal-spray-selangor">Thermal spray in Selangor</a>
-        </div>
-      </article>
-      <article class="service reveal">
-        <img src="/images/projects/custom-impeller-fan-rotor.webp" alt="Custom fabricated and welded impeller fan rotor." width="1400" height="933" loading="lazy" decoding="async">
-        <div>
-          <h3>Dynamic balancing</h3>
-          <p>Rotating parts up to 4,000 RPM, including rotors, impellers, shafts and ID fans. Smoother running, better performance, longer service life.</p>
-          <a href="/dynamic-balancing-klang">Balancing in Klang</a>
-        </div>
-      </article>
-      <article class="service reveal">
-        <img src="/images/cropped/fab_3.jpg" alt="Fabricated metal impeller in the workshop." width="934" height="570" loading="lazy" decoding="async">
-        <div>
-          <h3>Machining and fabrication</h3>
-          <p>In-house lathe and milling from drawings or samples. Shafts, frames, jigs, panels and custom parts. Welding includes MIG, TIG and ARC.</p>
-          <a href="/services">All services</a>
-        </div>
-      </article>
-      <article class="service reveal">
-        <img src="/images/projects/pump-impeller-coated-after.webp" alt="Pump impeller finished with a protective coating." width="1400" height="933" loading="lazy" decoding="async">
-        <div>
-          <h3>Repair and coating</h3>
-          <p>Industrial coating rebuilds and protects parts against erosion and corrosion. Typical jobs are impellers, pump casings and internal pipes.</p>
-          <a href="/gallery">Before and after</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="proof">
-    <figure class="reveal">
-      <img src="/images/projects/shaft-journal-worn-before.webp" alt="Before: scored and worn shaft journal." width="1400" height="933" loading="lazy" decoding="async">
-      <figcaption>Before · worn journal</figcaption>
-    </figure>
-    <figure class="reveal">
-      <img src="/images/projects/shaft-journal-rebuilt-after.webp" alt="After: shaft journal rebuilt by metal spray and precision ground." width="1400" height="933" loading="lazy" decoding="async">
-      <figcaption>After · metal spray and grind</figcaption>
-    </figure>
-    <div class="proof-copy reveal">
-      <p class="eyebrow">One workshop</p>
-      <h2>From a scored shaft to a ground journal, without leaving Klang.</h2>
-      <p>Rockfort Metal Coating Sdn Bhd is a mechanical workshop of about 20 people, founded in 2003 at Sungai Rasau Industrial Park. Repair, rebuild, balancing and coating stay under one roof.</p>
-      <a href="/gallery">Open the gallery</a>
-    </div>
-  </section>
-
-  <section class="close">
+  <section class="close" id="quote">
     <div class="reveal">
       <p class="eyebrow">41300 Klang</p>
       <h2>Tell us the part. We will quote it.</h2>
-      <p>No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, Klang, Selangor. Monday to Saturday, 08:00–17:30.</p>
-      <button type="button" class="primary" data-open-chat>Talk to the front desk</button>
+      <p>No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge. Monday to Saturday, 08:00–17:30. The front desk takes the job from here.</p>
+      <button type="button" class="primary" data-open-chat>Open the front desk</button>
       <a class="mail" href="mailto:connect@rockfortindustries.com">connect@rockfortindustries.com</a>
     </div>
   </section>
 
   <footer>
-    <p>Sample 3D preview. The live site remains at <a href="/">rockfortindustries.com</a>.</p>
+    <p>Sample preview. The live homepage is unchanged.</p>
   </footer>
 
   <script src="/js/front-desk.js" defer></script>
