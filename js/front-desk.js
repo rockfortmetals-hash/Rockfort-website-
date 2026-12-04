@@ -227,24 +227,43 @@
     panel.hidden = true;
   }
 
-  function showError(text) {
+  function showError(text, retryText) {
     var log = document.querySelector(".rf-log");
-    log.appendChild(el("div", "rf-bubble error", text));
+    var bubble = el("div", "rf-bubble error");
+    bubble.appendChild(document.createTextNode(text));
+    if (retryText) {
+      bubble.appendChild(document.createTextNode(" "));
+      var button = el("button", "rf-retry", "Retry");
+      button.type = "button";
+      button.addEventListener("click", function () {
+        bubble.remove();
+        sendMessage(retryText);
+      });
+      bubble.appendChild(button);
+    }
+    log.appendChild(bubble);
     log.scrollTop = log.scrollHeight;
   }
 
-  function waitForWidget() {
+  function friendlyError(payload) {
+    var reason = payload && typeof payload.reason === "string" ? payload.reason : "";
+    if (reason === "missing-token") return "The check didn't finish. Tap Retry.";
+    if (reason.indexOf("hostname-mismatch") === 0) return "This page couldn't be verified. Tap Retry.";
+    if (reason.indexOf("siteverify-rejected") === 0) return "The check was rejected. Tap Retry.";
+    return (payload && payload.error) || "The front desk could not reply. Please email connect@rockfortindustries.com.";
+  }
+
+  function waitForTurnstile() {
     return new Promise(function (resolve) {
       var started = Date.now();
       (function poll() {
-        if ((state.sitekey && state.widgetId !== null) || Date.now() - started > 4000) resolve();
+        if (!state.sitekey || window.turnstile || Date.now() - started > 8000) resolve();
         else setTimeout(poll, 100);
       })();
     });
   }
 
-  function token() {
-    if (!state.sitekey || !window.turnstile || state.widgetId === null) return Promise.resolve("");
+  function obtainToken() {
     return new Promise(function (resolve) {
       var settled = false;
       function finish(value) {
@@ -252,44 +271,58 @@
         settled = true;
         resolve(value || "");
       }
+      if (!state.sitekey || !window.turnstile) {
+        finish("");
+        return;
+      }
       var timer = setTimeout(function () { finish(""); }, 15000);
-      state.onToken = function (value) {
+      function done(value) {
         clearTimeout(timer);
         finish(value);
-      };
+      }
       try {
-        window.turnstile.reset(state.widgetId);
+        var slot = document.querySelector(".rf-turnstile");
+        if (!slot) {
+          done("");
+          return;
+        }
+        if (state.widgetId !== null) {
+          try { window.turnstile.remove(state.widgetId); } catch (ignore) { /* replaced below */ }
+          state.widgetId = null;
+        }
+        slot.replaceChildren();
+        state.widgetId = window.turnstile.render(slot, {
+          sitekey: state.sitekey,
+          theme: "dark",
+          appearance: "always",
+          execution: "execute",
+          callback: function (value) { done(value); },
+          "error-callback": function () { done(""); },
+          "expired-callback": function () { done(""); },
+        });
         window.turnstile.execute(state.widgetId);
       } catch (error) {
-        clearTimeout(timer);
-        finish("");
+        done("");
       }
+    });
+  }
+
+  function token() {
+    return waitForTurnstile().then(function () {
+      if (!state.sitekey || !window.turnstile) return "";
+      return obtainToken().then(function (value) {
+        if (value) return value;
+        return obtainToken();
+      });
     });
   }
 
   function mountTurnstile(sitekey) {
     state.sitekey = sitekey || "";
-    if (!state.sitekey) return;
-    function render() {
-      if (!window.turnstile) return;
-      var slot = document.querySelector(".rf-turnstile");
-      state.widgetId = window.turnstile.render(slot, {
-        sitekey: state.sitekey,
-        theme: "dark",
-        appearance: "interaction-only",
-        execution: "execute",
-        callback: function (value) { if (state.onToken) state.onToken(value); },
-        "error-callback": function () { if (state.onToken) state.onToken(""); },
-      });
-    }
-    if (window.turnstile) {
-      render();
-      return;
-    }
+    if (!state.sitekey || window.turnstile) return;
     var script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
-    script.onload = render;
     document.head.appendChild(script);
   }
 
@@ -407,7 +440,6 @@
     var typing = el("div", "rf-typing", "…");
     log.appendChild(typing);
     try {
-      await waitForWidget();
       var turnstileToken = await token();
       var body = {
         messages: state.messages.map(function (message) {
@@ -430,7 +462,7 @@
       if (!response.ok) {
         state.messages.pop();
         renderMessages();
-        showError(payload.error || "The front desk could not reply. Please email connect@rockfortindustries.com.");
+        showError(friendlyError(payload), content);
         return;
       }
       state.messages.push({ role: "assistant", content: payload.reply });
@@ -447,7 +479,7 @@
       typing.remove();
       state.messages.pop();
       renderMessages();
-      showError("The front desk could not be reached. Please email connect@rockfortindustries.com.");
+      showError("The front desk could not be reached. Please email connect@rockfortindustries.com.", content);
     } finally {
       state.sending = false;
       sendButton.disabled = false;
