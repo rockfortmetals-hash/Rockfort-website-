@@ -18,70 +18,25 @@
     <p class="sample">Sample · one page</p>
   </header>
 
-  <section class="stage hero" data-scene="intro">
-    <div class="stage-sticky">
-      <img class="stage-fallback" src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Shaft journal rebuilt by metal spray and precision grinding in Klang." width="1400" height="933">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-shade"></div>
-      <div class="stage-copy">
+  <section class="hero" id="hero">
+    <div class="hero-sticky">
+      <img class="hero-fallback" src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Finished shaft journal rebuilt by metal spray and precision grinding in Klang." width="1400" height="933">
+      <canvas id="rf-scene" aria-hidden="true"></canvas>
+      <div class="hero-shade"></div>
+      <div id="rf-loader" class="loader" role="status">Preparing the workshop</div>
+      <div class="hero-copy">
         <p class="eyebrow">Klang, Selangor · Since 2003</p>
         <h1>Rockfort Metal Coating</h1>
-        <p class="lead">Repair and fabricate industrial components. Save cost. Reduce downtime.</p>
+        <p class="lead" id="rf-story">A worn rotor journal, scored from service.</p>
         <button type="button" class="primary" data-open-chat>Get a quote</button>
       </div>
-      <p class="scroll-cue">Scroll the jobs</p>
-    </div>
-  </section>
-
-  <section class="stage" data-scene="spray">
-    <div class="stage-sticky">
-      <img class="stage-fallback" src="/images/projects/shaft-journal-worn-before.webp" alt="Worn shaft journal before metal spray." width="1400" height="933" loading="lazy" decoding="async">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-shade"></div>
-      <div class="stage-copy">
-        <p class="eyebrow">01 · Thermal spray</p>
-        <h2>Metal spray builds the journal back up.</h2>
-        <p>A scored shaft takes a glowing coat of metal spray, then goes to the lathe for a precision grind. Pumps, motors and industrial shafts are typical work.</p>
+      <div id="rf-readout" class="readout" hidden>
+        <p id="rf-kicker">Thermal Arc Spray</p>
+        <b id="rf-figure">0</b>
+        <span id="rf-unit">RPM</span>
+        <p id="rf-lines"></p>
       </div>
-    </div>
-  </section>
-
-  <section class="stage" data-scene="balance">
-    <div class="stage-sticky">
-      <img class="stage-fallback" src="/images/projects/custom-impeller-fan-rotor.webp" alt="Fabricated impeller fan rotor, the kind of part balanced in Klang." width="1400" height="933" loading="lazy" decoding="async">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-shade"></div>
-      <div class="stage-copy">
-        <p class="eyebrow">02 · Dynamic balancing</p>
-        <h2>The impeller spins true, up to 4,000 RPM.</h2>
-        <p>Rotors, impellers, motor and pump shafts, and ID fans. Balancing steadies the run, lifts performance, and extends service life.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="stage" data-scene="lathe">
-    <div class="stage-sticky">
-      <img class="stage-fallback" src="/images/projects/pump-housing-machined-after.webp" alt="Pump housing after precision machining." width="1400" height="933" loading="lazy" decoding="async">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-shade"></div>
-      <div class="stage-copy">
-        <p class="eyebrow">03 · Machining</p>
-        <h2>The lathe cuts, and the sparks fly.</h2>
-        <p>In-house turning and milling from a drawing or a sample. Shafts, bores, frames and custom parts, finished in the same Klang workshop.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="stage" data-scene="fabricate">
-    <div class="stage-sticky">
-      <img class="stage-fallback" src="/images/projects/rare-bearing-fabrication-before-after.webp" alt="A worn sample bearing beside a newly fabricated bearing." width="1400" height="933" loading="lazy" decoding="async">
-      <canvas class="stage-canvas" aria-hidden="true"></canvas>
-      <div class="stage-shade"></div>
-      <div class="stage-copy">
-        <p class="eyebrow">04 · Fabrication</p>
-        <h2>Pieces come together into the part.</h2>
-        <p>Frames, jigs, fan rotors and one-off components, welded with MIG, TIG and ARC. Repairing the part is the alternative to replacing it.</p>
-      </div>
+      <p class="scroll-cue">Scroll the job</p>
     </div>
   </section>
 
@@ -94,9 +49,9 @@
 
   <section class="close" id="quote">
     <div class="reveal">
-      <p class="eyebrow">41300 Klang</p>
+      <p class="eyebrow">Thermal spray · machining · balancing</p>
       <h2>Tell us the part. We will quote it.</h2>
-      <p>No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge. Monday to Saturday, 08:00–17:30. The front desk takes the job from here.</p>
+      <p>The same Klang workshop sprays the metal, turns it smooth, and balances it. No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge. Monday to Saturday, 08:00–17:30.</p>
       <button type="button" class="primary" data-open-chat>Open the front desk</button>
       <a class="mail" href="mailto:connect@rockfortindustries.com">connect@rockfortindustries.com</a>
     </div>
@@ -107,6 +62,6 @@
   </footer>
 
   <script src="/js/front-desk.js" defer></script>
-  <script src="/js/preview-3d.js" defer></script>
+  <script type="module" src="/js/preview-3d.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -51,42 +51,87 @@ button { -webkit-tap-highlight-color: transparent; }
   text-transform: uppercase;
 }
 
-.stage { position: relative; height: 185vh; background: #05070a; }
-.stage.hero { height: 100svh; }
-.stage-sticky {
+.hero { position: relative; height: 460vh; background: #05070a; }
+.hero-sticky {
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
-  display: grid;
-  align-items: end;
   background: #05070a;
 }
-.stage-canvas, .stage-fallback {
+.hero-fallback, #rf-scene {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
-.stage-canvas { display: block; }
-.stage-fallback { filter: saturate(0.65) brightness(0.38); }
-html.scene-on .stage:has(.is-live) .stage-fallback { visibility: hidden; }
-html.reduced .stage-canvas { display: none; }
-.stage-shade {
+#rf-scene { pointer-events: none; touch-action: pan-y; }
+.hero-fallback { filter: saturate(0.65) brightness(0.38); }
+html.scene-on .hero-fallback { visibility: hidden; }
+html.reduced #rf-scene, html.reduced .loader { display: none; }
+.hero-shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, rgba(5, 7, 10, 0.82) 0%, rgba(5, 7, 10, 0.35) 46%, rgba(5, 7, 10, 0.15) 100%),
-    linear-gradient(to top, #07090d 0%, transparent 32%);
+    linear-gradient(to right, rgba(5, 7, 10, 0.78) 0%, rgba(5, 7, 10, 0.2) 48%, rgba(5, 7, 10, 0.08) 100%),
+    linear-gradient(to top, rgba(7, 9, 13, 0.85), transparent 34%);
   pointer-events: none;
 }
-.stage-copy {
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: #07090d;
+  color: #d5dee6;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  transition: opacity 0.45s ease;
+}
+.loader.is-done { opacity: 0; pointer-events: none; }
+.hero-copy {
   position: relative;
   z-index: 2;
-  padding: 18vh 8vw 10vh;
-  max-width: 760px;
+  padding: 20vh 8vw 12vh;
+  max-width: 820px;
 }
+.lead { min-height: 5.4em; }
+.readout {
+  position: absolute;
+  z-index: 2;
+  right: 8vw;
+  top: 22vh;
+  min-width: 9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 12, 16, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+.readout p { margin: 0; }
+#rf-kicker {
+  color: var(--teal);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.readout b { display: block; font-size: 2rem; letter-spacing: -0.04em; }
+.readout span { color: var(--teal); letter-spacing: 0.16em; font-size: 0.72rem; }
+#rf-lines {
+  margin-top: 0.4rem;
+  white-space: pre;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #d5dee6;
+}
+.readout.is-label b,
+.readout.is-label #rf-unit,
+.readout.is-label #rf-lines { display: none; }
 .eyebrow {
   margin: 0 0 0.75rem;
   color: var(--teal);
@@ -158,22 +203,21 @@ html.motion .reveal {
 html.motion .reveal.in { opacity: 1; transform: none; }
 
 @media (max-width: 800px) {
-  .stage { height: 160vh; }
-  .stage.hero { height: 100svh; }
-  .stage-copy { padding: 22vh 1.25rem 4.5rem; }
+  .hero { height: 380vh; }
+  .hero-copy { padding: 18vh 1.25rem 3.5rem; }
+  .readout { left: 1rem; right: auto; top: auto; bottom: 5.2rem; max-width: calc(100% - 2rem); }
   .stats { grid-template-columns: 1fr 1fr; }
   .close, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
   .mail { display: block; margin: 1rem 0 0; }
   .scroll-cue { display: none; }
-  .stage-shade {
-    background:
-      linear-gradient(to top, rgba(5, 7, 10, 0.92) 18%, rgba(5, 7, 10, 0.25) 58%, rgba(5, 7, 10, 0.35) 100%);
+  .hero-shade {
+    background: linear-gradient(to top, rgba(5, 7, 10, 0.92) 22%, rgba(5, 7, 10, 0.2) 62%, rgba(5, 7, 10, 0.35) 100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scroll-cue { display: none; }
-  .stage { height: auto; }
-  .stage-sticky { position: relative; height: auto; min-height: 80svh; }
-  .stage-canvas { display: none; }
+  .hero { height: auto; }
+  .hero-sticky { position: relative; height: auto; min-height: 82svh; }
+  #rf-scene, .loader, .readout { display: none; }
 }
