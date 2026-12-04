@@ -28,8 +28,9 @@
   right: 20px;
   bottom: 84px;
   z-index: 1400;
-  width: min(400px, calc(100vw - 32px));
-  height: min(760px, calc(100vh - 108px));
+  width: min(400px, calc(100dvw - 48px));
+  max-width: calc(100dvw - 48px);
+  height: min(760px, calc(100dvh - 108px));
   display: flex;
   flex-direction: column;
   background: #0f172a;

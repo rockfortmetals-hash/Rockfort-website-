@@ -21,7 +21,17 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(scene, /MeshStandardMaterial/);
   assert.match(scene, /PMREMGenerator/);
   assert.match(scene, /compile\(scene, camera\)/);
+  assert.match(preview, /width=device-width, initial-scale=1, viewport-fit=cover/);
+  assert.match(preview, /plants across Malaysia/);
+  assert.match(css, /overflow-x:\s*clip/);
+  assert.match(scene, /visualViewport/);
+  assert.match(scene, /orientationchange/);
+  assert.match(scene, /clientWidth/);
   assert.match(scene, /Thermal Arc Spray/);
+  assert.match(scene, /Finishing/);
+  assert.match(scene, /Bearing housing/);
+  assert.match(scene, /Oil pump bush/);
+  assert.doesNotMatch(preview + scene, /Siemens|Perintis|Alfa Man/);
   assert.match(scene, /Horizontal balancer/);
   assert.match(scene, /correction/);
   assert.match(scene, /Math\.exp\(-7\.5 \* dt\)/);
