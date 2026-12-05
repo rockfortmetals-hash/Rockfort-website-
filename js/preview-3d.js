@@ -5,6 +5,8 @@ const narrow = window.matchMedia("(max-width: 800px)").matches;
 const saveData = navigator.connection && navigator.connection.saveData;
 const loader = document.getElementById("rf-loader");
 const story = document.getElementById("rf-story");
+const stepTitle = document.getElementById("rf-step");
+const stepDots = document.getElementById("rf-dots");
 const readout = document.getElementById("rf-readout");
 const hero = document.querySelector(".hero");
 const canvas = document.getElementById("rf-scene");
@@ -16,7 +18,13 @@ const STORIES = [
   [0.36, "Horizontal balancing. A correction weight brings it true."],
   [0.5, "A shiny repaired shaft, ready to run."],
 ];
-const SHOW_T = 0.58;
+const SHOW_T = 0.76;
+const STEP_COPY = [
+  [0, 1, "Step 1 — Worn bearing seat", "A scored bearing seat, before any repair."],
+  [0.18, 2, "Step 2 — Thermal Arc Spray", "Molten metal builds a rough coating on the seat."],
+  [0.38, 3, "Step 3 — Machined back to size", "Finishing pass. The coating is turned smooth and bright."],
+  [0.58, 4, "Step 4 — Dynamic balancing", "A correction weight brings the spinning shaft true."],
+];
 
 if (reduce || !canvas || !hero) {
   document.documentElement.classList.add("reduced");
@@ -478,12 +486,15 @@ function startScene() {
   quadScene.add(quad);
 
   const cams = [
-    { t: 0, p: [1.4, 0.72, 2.6], l: [0.05, 0.02, 0], hx: 2.15, hy: 0.8 },
-    { t: 0.16, p: [0.6, 0.85, 2.4], l: [-0.35, 0.12, 0], hx: 2.25, hy: 1.05 },
-    { t: 0.3, p: [0.7, 0.62, 2.4], l: [-0.2, 0.04, 0], hx: 2.15, hy: 0.8 },
-    { t: 0.44, p: [0.45, 0.7, 2.6], l: [0.0, 0.0, 0], hx: 2.25, hy: 0.9 },
-    { t: 0.54, p: [1.2, 0.6, 2.3], l: [0.1, 0.02, 0], hx: 2.1, hy: 0.75 },
-    { t: 1, p: [1.1, 0.5, 2.1], l: [0, 0, 0], hx: 1.15, hy: 0.7 },
+    { t: 0, p: [0.35, 0.42, 1], l: [0, 0.04, 0], hx: 1.85, hy: 0.65 },
+    { t: 0.17, p: [0.35, 0.42, 1], l: [0, 0.04, 0], hx: 1.85, hy: 0.65 },
+    { t: 0.2, p: [-0.15, 0.38, 1], l: [-0.45, 0.08, 0], hx: 1.55, hy: 0.7 },
+    { t: 0.36, p: [-0.15, 0.38, 1], l: [-0.45, 0.08, 0], hx: 1.55, hy: 0.7 },
+    { t: 0.4, p: [0.05, 0.36, 1], l: [-0.3, 0.05, 0], hx: 1.7, hy: 0.65 },
+    { t: 0.56, p: [0.05, 0.36, 1], l: [-0.3, 0.05, 0], hx: 1.7, hy: 0.65 },
+    { t: 0.6, p: [0.15, 0.48, 1], l: [0, 0.02, 0], hx: 2.05, hy: 0.8 },
+    { t: 0.74, p: [0.15, 0.48, 1], l: [0, 0.02, 0], hx: 2.05, hy: 0.8 },
+    { t: 1, p: [0.9, 0.4, 1.1], l: [0, 0.02, 0], hx: 1.15, hy: 0.7 },
   ];
   const fitOffset = new THREE.Vector3();
   const camRight = new THREE.Vector3();
@@ -556,16 +567,6 @@ function startScene() {
     const dist = fitDistance(fitX, fitY);
     fitOffset.normalize();
     camTarget.copy(lookTarget).addScaledVector(fitOffset, dist);
-    if (camera.aspect < 0.92) {
-      lookTarget.y += dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 0.18;
-    } else {
-      camRight.crossVectors(worldUp, fitOffset);
-      if (camRight.lengthSq() > 1e-6) {
-        camRight.normalize();
-        const shift = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.aspect * 0.2;
-        lookTarget.addScaledVector(camRight, -shift);
-      }
-    }
   }
 
   function fitDistance(halfW, halfH) {
@@ -573,7 +574,7 @@ function startScene() {
     const horizontal = 2 * Math.atan(Math.tan(vertical * 0.5) * Math.max(0.35, camera.aspect));
     const portrait = camera.aspect < 0.92;
     const distW = (halfW * (portrait ? 1.18 : 1.28)) / Math.max(0.08, Math.tan(horizontal * 0.5));
-    const share = portrait ? 0.62 : 0.85;
+    const share = 0.92;
     const distH = (halfH * (portrait ? 1.12 : 1.15)) / Math.max(0.08, Math.tan(vertical * 0.5) * share);
     return Math.max(distW, distH, 2.4);
   }
@@ -618,14 +619,16 @@ function startScene() {
 
   function apply(t) {
     window.__rfT = t;
-    const spray = smooth(clamp01((t - 0.08) / 0.12));
-    const machine = smooth(clamp01((t - 0.22) / 0.13));
-    const balance = smooth(clamp01((t - 0.36) / 0.12));
+    const spray = t < 0.18 ? 0 : smooth(clamp01((t - 0.18) / 0.14));
+    const machine = t < 0.38 ? 0 : smooth(clamp01((t - 0.38) / 0.14));
     const shown = showcaseAt(t);
     const showLocal = shown ? shown.local : 0;
-    const showSpray = shown && !shown.part.balance ? smooth(clamp01(showLocal / 0.4)) : 0;
-    const showFinish = shown && !shown.part.balance ? smooth(clamp01((showLocal - 0.34) / 0.4)) : 0;
+    const showSpray = shown && !shown.part.balance ? smooth(clamp01((showLocal - 0.08) / 0.28)) : 0;
+    const showFinish = shown && !shown.part.balance ? smooth(clamp01((showLocal - 0.52) / 0.28)) : 0;
     const inShaft = t < SHOW_T;
+    const shaftSpray = t >= 0.18 && t < 0.36;
+    const shaftTool = t >= 0.38 && t < 0.56;
+    const shaftBalance = t >= 0.58 && t < 0.74;
 
     metal.color.setRGB(0.49, 0.5, 0.52);
     metal.roughness = 0.66 - machine * 0.18;
@@ -637,9 +640,9 @@ function startScene() {
     coatMat.metalness = 0.55 + machine * 0.45;
     coatMat.envMapIntensity = 0.35 + machine * 1.55;
     coatMat.color.setRGB(0.58 + machine * 0.3, 0.6 + machine * 0.3, 0.63 + machine * 0.28);
-    ember.intensity = inShaft && t < 0.24 ? spray * 1.4 : 0;
-    const shaftSpray = inShaft && t > 0.09 && t < 0.24;
-    const partSpray = !!(shown && !shown.part.balance && showLocal < 0.46);
+    ember.intensity = shaftSpray ? spray * 1.4 : 0;
+    const partSpray = !!(shown && !shown.part.balance && showLocal >= 0.08 && showLocal < 0.42);
+    const partTool = !!(shown && !shown.part.balance && showLocal >= 0.52 && showLocal < 0.86);
     gun.visible = shaftSpray || partSpray;
     const pass = 0.5 - 0.5 * Math.cos(Math.min(1, spray) * Math.PI);
     const focusX = -1.02 + pass * 0.62;
@@ -653,28 +656,25 @@ function startScene() {
       gun.position.set(aimPoint.x + 0.15, aimPoint.y + 0.42, aimPoint.z + 0.72);
       gun.lookAt(aimPoint);
     }
-    tool.visible = (inShaft && t > 0.23 && t < 0.37) || (!!shown && !shown.part.balance && showLocal > 0.32 && showLocal < 0.78);
-    if (inShaft) tool.position.set(-1.2 + machine * 0.9, 0.4, 0);
-    else if (tool.visible) tool.position.set(0.35 - showFinish * 0.7, 0.08, 0.32);
+    tool.visible = shaftTool || partTool;
+    if (shaftTool) tool.position.set(-1.15 + machine * 0.7, 0.4, 0);
+    else if (partTool) tool.position.set(0.35 - showFinish * 0.55, 0.08, 0.32);
     rotor.visible = inShaft;
-    bed.visible = inShaft;
+    bed.visible = shaftBalance;
     showcase.visible = !inShaft;
-    balancer.visible = inShaft && t > 0.37 && t < 0.55;
-    const firstRun = smooth(clamp01((t - 0.36) / 0.08));
-    const checkRun = smooth(clamp01((t - 0.48) / 0.06));
-    rotor.rotation.x = spray * 4 + machine * 8 + firstRun * 8 + checkRun * 6;
+    balancer.visible = shaftBalance;
+    const spinBase = t < 0.18 ? 0 : t < 0.38 ? (t - 0.18) * 6 : t < 0.58 ? 1.2 + (t - 0.38) * 14 : 4 + (t - 0.58) * 16;
+    rotor.rotation.x = spinBase;
     ember.position.set(t > 0.23 ? tool.position.x - 0.15 : focusX, 0.36, 0.12);
     if (balancer.visible) {
       balancer.traverse(function (child) {
         if (child.userData.roller) child.rotation.x = rotor.rotation.x * 3.6;
       });
     }
-    const fitL = smooth(clamp01((t - 0.42) / 0.06));
-    const fitR = smooth(clamp01((t - 0.45) / 0.06));
-    weightL.visible = inShaft && t > 0.41 && t < 0.56;
-    weightR.visible = inShaft && t > 0.44 && t < 0.56;
-    weightL.position.set(0.12, 0.42 + (1 - fitL) * 0.38, 0.32);
-    weightR.position.set(0.85, 0.34 + (1 - fitR) * 0.36, 0.2);
+    const fitL = smooth(clamp01((t - 0.64) / 0.08));
+    weightL.visible = shaftBalance && fitL > 0.45;
+    weightR.visible = false;
+    weightL.position.set(-0.72, 0.36 + (1 - fitL) * 0.06, 0);
     for (let p = 0; p < parts.length; p += 1) {
       const part = parts[p];
       const active = shown && shown.index === p;
@@ -705,7 +705,7 @@ function startScene() {
 
     const time = performance.now() * 0.001;
     const sprayOn = shaftSpray || partSpray;
-    const chipsOn = inShaft && !sprayOn && t > 0.24 && t < 0.38;
+    const chipsOn = shaftTool || partTool;
     const sprayAmount = shaftSpray ? spray : showSpray;
     if (sprayOn) {
       arcCore.getWorldPosition(arcWorld);
@@ -765,42 +765,50 @@ function startScene() {
     }
 
     if (readout) {
-      const showBalance = (inShaft && t > 0.38 && t < 0.55) || !!(shown && shown.part.balance);
-      const finishing = inShaft && t > 0.23 && t < 0.37;
-      const dwell = smooth(clamp01((t - 0.43) / 0.04)) * (1 - smooth(clamp01((t - 0.5) / 0.04)));
       const balancingPart = shown && shown.part.balance;
-      const drop = balancingPart ? smooth(clamp01((showLocal - 0.2) / 0.55)) : 0;
-      const rpm = balancingPart
-        ? Math.round((980 + showLocal * 620) / 10) * 10
-        : Math.round((820 + 680 * firstRun * (1 - dwell * 0.65) + 240 * checkRun) / 10) * 10;
-      const gramsL = (balancingPart ? 16.4 * (1 - drop * 0.96) : 24.8 * (1 - fitL * 0.97)).toFixed(1);
-      const gramsR = (balancingPart ? 9.2 * (1 - drop * 0.94) : 13.6 * (1 - fitR * 0.95)).toFixed(1);
-      const mode = balancingPart ? "ib" + rpm + gramsL : shown ? "p" + shown.index : sprayOn ? "s" : finishing ? "f" : showBalance ? "b" + rpm + gramsL + gramsR : "";
-      readout.hidden = !(sprayOn || finishing || showBalance || shown);
+      const showBalance = shaftBalance || !!balancingPart;
+      const drop = balancingPart ? smooth(clamp01((showLocal - 0.2) / 0.5)) : fitL;
+      const rpm = Math.round((balancingPart ? 900 + showLocal * 500 : 800 + fitL * 700) / 10) * 10;
+      const gramsL = (18 * (1 - drop * 0.96)).toFixed(1);
+      const gramsR = (9.5 * (1 - drop * 0.94)).toFixed(1);
+      const mode = showBalance ? "b" + rpm + gramsL : "";
+      readout.hidden = !showBalance;
       if (mode !== readoutCache) {
         readoutCache = mode;
-        readout.classList.toggle("is-label", !showBalance && !finishing);
-        const unit = document.getElementById("rf-unit");
-        if (unit) unit.textContent = finishing ? "µm" : "RPM";
+        readout.classList.remove("is-label");
         const kicker = document.getElementById("rf-kicker");
         const figure = document.getElementById("rf-figure");
         const lines = document.getElementById("rf-lines");
-        if (kicker) {
-          kicker.textContent = showBalance ? "Horizontal balancer" : finishing ? "Finishing" : shown ? shown.part.title : "Thermal Arc Spray";
-        }
+        if (kicker) kicker.textContent = "Horizontal balancer";
         if (showBalance && figure && lines) {
           figure.textContent = rpm.toLocaleString("en-US");
           lines.textContent = "L  " + gramsL + " g   @  214°\nR  " + gramsR + " g   @   47°";
-        } else if (finishing && lines) {
-          if (figure) figure.textContent = "+20";
-          lines.textContent = "Seal clearance";
         }
       }
     }
-    let line = STORIES[0][1];
-    if (shown) line = shown.part.line;
-    else for (let s = 0; s < STORIES.length; s += 1) if (t >= STORIES[s][0]) line = STORIES[s][1];
+    let stepNo = 1;
+    let title = STEP_COPY[0][2];
+    let line = STEP_COPY[0][3];
+    if (shown) {
+      stepNo = 5;
+      title = "Step 5 — " + shown.part.title;
+      line = shown.part.line;
+    } else {
+      for (let s = 0; s < STEP_COPY.length; s += 1) {
+        if (t >= STEP_COPY[s][0]) {
+          stepNo = STEP_COPY[s][1];
+          title = STEP_COPY[s][2];
+          line = STEP_COPY[s][3];
+        }
+      }
+    }
     if (story && story.textContent !== line) story.textContent = line;
+    if (stepTitle && stepTitle.textContent !== title) stepTitle.textContent = title;
+    if (stepDots && stepDots.dataset.step !== String(stepNo)) {
+      stepDots.dataset.step = String(stepNo);
+      const items = stepDots.children;
+      for (let i = 0; i < items.length; i += 1) items[i].classList.toggle("on", i < stepNo);
+    }
   }
 
   function frame(now) {

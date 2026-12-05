@@ -27,6 +27,9 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(scene, /visualViewport/);
   assert.match(scene, /orientationchange/);
   assert.match(scene, /clientWidth/);
+  assert.match(preview, /id="rf-step"/);
+  assert.match(preview, /id="rf-dots"/);
+  assert.match(preview, /Step 1 — Worn bearing seat/);
   assert.match(scene, /Thermal Arc Spray/);
   assert.match(scene, /Finishing/);
   assert.match(scene, /Bearing housing/);
