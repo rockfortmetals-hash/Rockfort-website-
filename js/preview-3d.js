@@ -35,15 +35,17 @@ function boot() {
 }
 
 function startScene() {
-  const particleCount = saveData ? 24 : narrow ? 42 : 120;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, saveData ? 1 : narrow ? 1.15 : 1.5);
+  const particleCount = saveData ? 16 : narrow ? 28 : 64;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, saveData ? 1 : 1.5);
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !narrow && !saveData,
     alpha: false,
-    powerPreference: "default",
+    powerPreference: saveData ? "low-power" : "high-performance",
     stencil: false,
+    depth: true,
   });
+  renderer.shadowMap.enabled = false;
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -130,7 +132,7 @@ function startScene() {
     [0.17, 0.34, 0.98],
   ];
   sections.forEach(function (spec) {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(spec[0], spec[0], spec[1], narrow ? 32 : 56, 1), metal);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(spec[0], spec[0], spec[1], narrow ? 16 : 28, 1), metal);
     mesh.rotation.z = Math.PI / 2;
     mesh.position.x = spec[2];
     mesh.castShadow = false;
@@ -140,7 +142,7 @@ function startScene() {
   keyway.position.set(-0.72, 0.325, 0);
   rotor.add(keyway);
 
-  const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.355, 0.78, narrow ? 32 : 48, 1), coatMat);
+  const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.355, 0.78, narrow ? 16 : 24, 1), coatMat);
   coat.rotation.z = Math.PI / 2;
   coat.position.x = -0.72;
   coat.scale.y = 0.02;
@@ -191,7 +193,7 @@ function startScene() {
     parts.push(Object.assign({ group: group, title: title, line: line, wear: wear, view: new THREE.Vector3(1.15, 0.42, 1.35), hx: 1.15, hy: 0.72 }, extras || {}));
   }
   function alongX(radius, length, material, open) {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, narrow ? 20 : 28, 1, !!open), material);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, narrow ? 14 : 20, 1, !!open), material);
     mesh.rotation.z = Math.PI / 2;
     return mesh;
   }
@@ -507,11 +509,15 @@ function startScene() {
     }
   }
 
+  let heroTop = 0;
+  let heroSpan = 1;
+  let scrollY = window.scrollY || 0;
+  function measureRunway() {
+    heroTop = hero.offsetTop;
+    heroSpan = Math.max(1, hero.offsetHeight - (lockedHeight || window.innerHeight));
+  }
   function heroProgress() {
-    const top = -hero.getBoundingClientRect().top;
-    const span = hero.offsetHeight - (lockedHeight || window.innerHeight);
-    if (span <= 1) return 0;
-    return Math.min(1, Math.max(0, top / span));
+    return Math.min(1, Math.max(0, (scrollY - heroTop) / heroSpan));
   }
 
   function mixCam(t) {
@@ -594,6 +600,7 @@ function startScene() {
   let running = true;
   let storyIndex = -1;
   let readoutCache = "";
+  let sparksClear = false;
   let ratio = pixelRatio;
   let slow = 0;
   let frames = 0;
@@ -605,7 +612,8 @@ function startScene() {
 
   function lockRunway() {
     lockedHeight = window.innerHeight || lockedHeight || 700;
-    hero.style.height = Math.round(lockedHeight * (narrow ? 7.4 : 8.2)) + "px";
+    hero.style.height = Math.round(lockedHeight * (narrow ? 4.2 : 4.6)) + "px";
+    measureRunway();
   }
 
   function apply(t) {
@@ -677,16 +685,18 @@ function startScene() {
       else part.group.rotation.x = 0;
       const radius = 0.92 + showSpray * 0.12 - (part.bore ? showFinish * 0.07 : 0);
       part.wear.scale.setScalar(radius);
-      part.group.traverse(function (child) {
-        if (child.userData.roller) child.rotation.x = part.group.rotation.x * 3;
-      });
+      if (part.balance) {
+        part.group.traverse(function (child) {
+          if (child.userData.roller) child.rotation.x = part.group.rotation.x * 3;
+        });
+      }
     }
     if (shown && shown.part.bronze) {
       showCoat.color.setRGB(0.62 + showFinish * 0.12, 0.42 + showFinish * 0.08, 0.24);
       showCoat.roughness = 0.5 - showFinish * 0.32;
       showCoat.metalness = 0.84;
       showCoat.envMapIntensity = 0.65 + showFinish * 0.45;
-    } else {
+    } else if (shown) {
       showCoat.color.setRGB(0.52 + showFinish * 0.3, 0.54 + showFinish * 0.3, 0.56 + showFinish * 0.3);
       showCoat.roughness = 0.94 - showFinish * 0.86;
       showCoat.metalness = 0.55 + showFinish * 0.45;
@@ -720,24 +730,39 @@ function startScene() {
         dummy.updateMatrix();
         sparks.setMatrixAt(i, dummy.matrix);
       }
-    } else {
+      sparks.instanceMatrix.needsUpdate = true;
+      sparksClear = false;
+    } else if (chipsOn) {
       arcLight.intensity = 0;
       arcCore.scale.setScalar(0.4);
       for (let i = 0; i < particleCount; i += 1) {
         const seed = seeds[i];
         const life = (time * seed.speed + seed.t) % 1;
-        const show = chipsOn ? (1 - life) : 0;
         dummy.position.set(
           tool.position.x - 0.2 - life * 0.15,
           0.36 - life * life * 0.7,
           Math.sin(seed.spread) * life * 0.28,
         );
-        dummy.scale.setScalar(show * (0.4 + (1 - life) * 0.55));
+        dummy.scale.setScalar((1 - life) * (0.4 + (1 - life) * 0.55));
         dummy.updateMatrix();
         sparks.setMatrixAt(i, dummy.matrix);
       }
+      sparks.instanceMatrix.needsUpdate = true;
+      sparksClear = false;
+    } else if (!sparksClear) {
+      arcLight.intensity = 0;
+      arcCore.scale.setScalar(0.4);
+      for (let i = 0; i < particleCount; i += 1) {
+        dummy.position.set(0, -4, 0);
+        dummy.scale.setScalar(0);
+        dummy.updateMatrix();
+        sparks.setMatrixAt(i, dummy.matrix);
+      }
+      sparks.instanceMatrix.needsUpdate = true;
+      sparksClear = true;
+    } else {
+      arcLight.intensity = 0;
     }
-    sparks.instanceMatrix.needsUpdate = true;
 
     if (readout) {
       const showBalance = (inShaft && t > 0.38 && t < 0.55) || !!(shown && shown.part.balance);
@@ -786,7 +811,7 @@ function startScene() {
     samples.push(Math.min(200, raw * 1000));
     if (samples.length > 120) samples.shift();
     const target = heroProgress();
-    smoothT += (target - smoothT) * (1 - Math.exp(-7.5 * dt));
+    smoothT += (target - smoothT) * (1 - Math.exp(-16 * dt));
     mixCam(smoothT);
     camera.position.copy(camTarget);
     look.copy(lookTarget);
@@ -845,6 +870,7 @@ function startScene() {
 
   lockRunway();
   resize();
+  window.addEventListener("scroll", function () { scrollY = window.scrollY || 0; }, { passive: true });
   function onViewChange() {
     resize();
     if (Math.abs(window.innerWidth - lockedWidth) > 80) {
@@ -879,4 +905,17 @@ function startScene() {
   document.documentElement.classList.add("scene-on");
   if (loader) loader.classList.add("is-done");
   requestAnimationFrame(frame);
+}
+
+if (!reduce && "IntersectionObserver" in window) {
+  document.documentElement.classList.add("motion");
+  const reveal = new IntersectionObserver(function (entries) {
+    for (let i = 0; i < entries.length; i += 1) {
+      if (!entries[i].isIntersecting) continue;
+      entries[i].target.classList.add("in");
+      reveal.unobserve(entries[i].target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  const blocks = document.querySelectorAll(".reveal");
+  for (let i = 0; i < blocks.length; i += 1) reveal.observe(blocks[i]);
 }

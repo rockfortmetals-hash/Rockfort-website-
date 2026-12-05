@@ -34,7 +34,13 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.doesNotMatch(preview + scene, /Siemens|Perintis|Alfa Man/);
   assert.match(scene, /Horizontal balancer/);
   assert.match(scene, /correction/);
-  assert.match(scene, /Math\.exp\(-7\.5 \* dt\)/);
+  assert.match(scene, /Math\.exp\(-16 \* dt\)/);
+  assert.match(preview, /id="services"/);
+  assert.match(preview, /id="jobs"/);
+  assert.match(preview, /id="work"/);
+  assert.match(preview, /id="process"/);
+  assert.match(preview, /id="about"/);
+  assert.match(preview, /shaft-journal-rebuilt-after\.webp/);
   assert.match(scene, /pixelRatio/);
   assert.match(scene, /setPixelRatio\(ratio\)/);
   assert.match(css, /scroll-behavior:\s*auto/);
