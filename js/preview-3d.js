@@ -18,12 +18,18 @@ const STORIES = [
   [0.36, "Horizontal balancing. A correction weight brings it true."],
   [0.5, "A shiny repaired shaft, ready to run."],
 ];
-const SHOW_T = 0.76;
 const STEP_COPY = [
-  [0, 1, "Step 1 — Worn bearing seat", "A scored bearing seat, before any repair."],
-  [0.18, 2, "Step 2 — Thermal Arc Spray", "Molten metal builds a rough coating on the seat."],
-  [0.38, 3, "Step 3 — Machined back to size", "Finishing pass. The coating is turned smooth and bright."],
-  [0.58, 4, "Step 4 — Dynamic balancing", "A correction weight brings the spinning shaft true."],
+  [0, 1, "Step 1 — Lathe", "A rotor spins between centres."],
+  [0.08, 1, "Step 1 — Lathe", "Thermal Arc Spray along the worn journal."],
+  [0.22, 1, "Step 1 — Lathe", "Finishing pass. The cutting tool leaves a bright machined surface."],
+  [0.36, 2, "Step 2 — Housings", "Thermal arc spray inside the Bearing housing bore."],
+  [0.44, 2, "Step 2 — Housings", "The bore is machined back to a shiny finish."],
+  [0.50, 2, "Step 2 — Housings", "Then the gearbox housing: sprayed, then bored to size."],
+  [0.60, 3, "Step 3 — Horizontal dynamic balancing", "The display shows the imbalance."],
+  [0.68, 3, "Step 3 — Horizontal dynamic balancing", "A correction weight is added. The display turns OK."],
+  [0.76, 4, "Step 4 — Welding works", "An arc weld lays a bead along the joint."],
+  [0.86, 5, "Step 5 — Fabrication", "A bracket, base plate, flange, guard and Oil pump bush, made in the shop."],
+  [0.93, 6, "Step 6 — On-site pump & motor service", "Pump and motor work, at the plant."],
 ];
 
 if (reduce || !canvas || !hero) {
@@ -190,99 +196,97 @@ function startScene() {
   const machineYellow = new THREE.MeshStandardMaterial({ color: 0xe0b033, metalness: 0.4, roughness: 0.48 });
   const beltMat = new THREE.MeshStandardMaterial({ color: 0x5c6570, metalness: 0.15, roughness: 0.72 });
   const rollerMat = new THREE.MeshStandardMaterial({ color: 0xd5dbe3, metalness: 1, roughness: 0.25, envMapIntensity: 1.1 });
-  const showcase = new THREE.Group();
-  const parts = [];
-  function addPart(title, line, build, extras) {
-    const group = new THREE.Group();
-    const wear = build(group);
-    group.visible = false;
-    group.add(wear);
-    showcase.add(group);
-    parts.push(Object.assign({ group: group, title: title, line: line, wear: wear, view: new THREE.Vector3(1.15, 0.42, 1.35), hx: 1.15, hy: 0.72 }, extras || {}));
-  }
   function alongX(radius, length, material, open) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, narrow ? 14 : 20, 1, !!open), material);
     mesh.rotation.z = Math.PI / 2;
     return mesh;
   }
-  addPart("Bearing housing", "Arc spray inside the bore, then bored back to size.", function (group) {
-    const body = alongX(0.5, 0.58, cast);
-    const flange = alongX(0.7, 0.08, cast);
-    flange.position.x = -0.26;
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.72), cast);
-    foot.position.y = -0.46;
-    group.add(body, flange, foot);
-    return alongX(0.3, 0.64, showCoat);
-  }, { bore: true, view: new THREE.Vector3(1.35, 0.28, 0.7), hx: 1.05, hy: 0.7 });
-  addPart("Pump casing", "Seal and wear faces sprayed, then machined to clearance.", function (group) {
-    const volute = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.16, narrow ? 8 : 12, narrow ? 18 : 28), cast);
-    volute.rotation.y = Math.PI / 2;
-    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.42, 16), cast);
-    nozzle.position.y = 0.5;
-    const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 20), cast);
-    flange.rotation.z = Math.PI / 2;
-    flange.position.x = 0.46;
-    group.add(volute, nozzle, flange);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 20), showCoat);
-    ring.rotation.y = Math.PI / 2;
-    return ring;
-  }, { hx: 1.05, hy: 0.75 });
-  addPart("Impeller", "Wear ring sprayed, then finished bright.", function (group) {
-    const hub = alongX(0.16, 0.18, bladeMat);
-    group.add(hub);
-    for (let i = 0; i < 6; i += 1) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.12), bladeMat);
-      blade.geometry.translate(0, 0.28, 0);
-      blade.rotation.x = (i / 6) * Math.PI * 2;
-      group.add(blade);
-    }
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.04, 8, 24), showCoat);
-    ring.rotation.y = Math.PI / 2;
-    return ring;
-  }, { spin: true, hx: 1.05, hy: 0.7 });
-  addPart("Gearbox housing", "Bearing seats sprayed and bored to size.", function (group) {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.58, 0.78), cast);
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.08, 0.82), dark);
-    lid.position.y = 0.32;
-    const end = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 20), cast);
-    end.rotation.y = Math.PI / 2;
-    end.position.x = 0.58;
-    group.add(box, lid, end);
-    return alongX(0.2, 0.9, showCoat);
-  }, { bore: true, hx: 1.25, hy: 0.7, view: new THREE.Vector3(1.7, 0.45, 0.85) });
-  addPart("Oil pump bush", "Bronze bush machined to fit. New bushes made from a sample.", function (group) {
-    const shell = alongX(0.32, 0.72, bronze, true);
-    group.add(shell);
-    return alongX(0.24, 0.74, showCoat);
-  }, { bronze: true, bore: true, hx: 0.85, hy: 0.55 });
-  addPart("Shaft sleeve", "Sleeve sprayed, then ground to the seal fit.", function (group) {
-    const core = alongX(0.2, 1.15, metal);
-    group.add(core);
-    return alongX(0.28, 0.7, showCoat);
-  }, { spin: true, hx: 1.15, hy: 0.5 });
-  addPart("Impeller balancing", "The impeller set spins on the horizontal balancer.", function (group) {
-    const hub = alongX(0.14, 0.16, bladeMat);
-    group.add(hub);
-    for (let i = 0; i < 6; i += 1) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 0.1), bladeMat);
-      blade.geometry.translate(0, 0.24, 0);
-      blade.rotation.x = (i / 6) * Math.PI * 2;
-      group.add(blade);
-    }
-    [-0.28, 0.28].forEach(function (z) {
-      const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.7, 14), rollerMat);
-      roller.rotation.z = Math.PI / 2;
-      roller.position.set(0, -0.42, z);
-      roller.userData.roller = true;
-      group.add(roller);
-    });
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.7), machineGreen);
-    stand.position.y = -0.56;
-    group.add(stand);
-    return hub;
-  }, { balance: true, hx: 1.2, hy: 0.85, view: new THREE.Vector3(1.15, 0.95, 1.55) });
-  showcase.visible = false;
-  scene.add(showcase);
+  const motorHouse = new THREE.Group();
+  motorHouse.add(alongX(0.52, 0.5, cast));
+  const motorFlange = alongX(0.72, 0.08, cast);
+  motorFlange.position.x = -0.24;
+  const motorFoot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.7), cast);
+  motorFoot.position.y = -0.48;
+  const motorBore = alongX(0.28, 0.56, showCoat);
+  motorHouse.add(motorFlange, motorFoot, motorBore);
+  motorHouse.visible = false;
+  scene.add(motorHouse);
+  const gearHouse = new THREE.Group();
+  const gearBox = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.75), cast);
+  const gearLid = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.78), dark);
+  gearLid.position.y = 0.3;
+  const gearRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 18), cast);
+  gearRing.rotation.y = Math.PI / 2;
+  gearRing.position.x = 0.55;
+  const gearBore = alongX(0.18, 0.85, showCoat);
+  gearHouse.add(gearBox, gearLid, gearRing, gearBore);
+  gearHouse.visible = false;
+  scene.add(gearHouse);
+  const lathe = new THREE.Group();
+  const wayA = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.08, 0.1), cast);
+  wayA.position.set(0, -0.52, 0.32);
+  const wayB = wayA.clone();
+  wayB.position.z = -0.32;
+  const headstock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.5), cast);
+  headstock.position.set(-1.95, -0.2, 0);
+  const tailstock = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, 0.4), cast);
+  tailstock.position.set(1.55, -0.26, 0);
+  const centreL = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 10), metal);
+  centreL.rotation.z = -Math.PI / 2;
+  centreL.position.set(-1.7, 0, 0);
+  const centreR = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 10), metal);
+  centreR.rotation.z = Math.PI / 2;
+  centreR.position.set(1.32, 0, 0);
+  lathe.add(wayA, wayB, headstock, tailstock, centreL, centreR);
+  lathe.visible = false;
+  scene.add(lathe);
+  const weldJob = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.5), metal);
+  plate.position.y = -0.12;
+  const upright = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.5), metal);
+  upright.position.set(-0.15, 0.1, 0);
+  const beadMat = new THREE.MeshStandardMaterial({ color: 0xd5d8dc, metalness: 0.65, roughness: 0.4, emissive: 0xff7a3c, emissiveIntensity: 0 });
+  const bead = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.035, 0.05), beadMat);
+  bead.position.set(0.05, 0.0, 0.24);
+  const torch = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.28, 8), dark);
+  torch.rotation.z = 0.6;
+  weldJob.add(plate, upright, bead, torch);
+  weldJob.visible = false;
+  scene.add(weldJob);
+  const fabJob = new THREE.Group();
+  const basePlate = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.06, 0.8), cast);
+  basePlate.position.y = -0.28;
+  const bracket = new THREE.Group();
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.5), metal);
+  leg.position.set(-0.35, -0.02, 0);
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.5), metal);
+  topBar.position.set(-0.05, 0.18, 0);
+  bracket.add(leg, topBar);
+  const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), metal);
+  flange.rotation.x = Math.PI / 2;
+  flange.position.set(0.35, -0.1, 0);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.04), dark);
+  guard.position.set(0.15, 0.05, 0.28);
+  fabJob.add(basePlate, bracket, flange, guard);
+  fabJob.visible = false;
+  scene.add(fabJob);
+  const siteJob = new THREE.Group();
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 1.4), dark);
+  slab.position.y = -0.4;
+  const pumpBody = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.12, 8, 16), cast);
+  pumpBody.rotation.y = Math.PI / 2;
+  pumpBody.position.set(-0.45, -0.05, 0);
+  const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.55, 16), metal);
+  motorBody.rotation.z = Math.PI / 2;
+  motorBody.position.set(0.35, -0.02, 0);
+  const kit = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.18), machineYellow);
+  kit.position.set(0.05, -0.26, 0.45);
+  const van = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.32, 0.34), machineGreen);
+  van.position.set(1.05, -0.12, -0.35);
+  siteJob.add(slab, pumpBody, motorBody, kit, van);
+  siteJob.visible = false;
+  scene.add(siteJob);
+  const parts = [];
 
   const bed = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 1.1), dark);
   bed.position.y = -0.58;
@@ -346,8 +350,56 @@ function startScene() {
     roughness: 0.35,
     metalness: 0.1,
   });
+  function polarPlot(ok) {
+    const board = document.createElement("canvas");
+    board.width = 128;
+    board.height = 128;
+    const pen = board.getContext("2d");
+    pen.fillStyle = "#10211c";
+    pen.fillRect(0, 0, 128, 128);
+    pen.strokeStyle = ok ? "#3dff9a" : "#e7c56b";
+    pen.lineWidth = 2;
+    pen.beginPath();
+    pen.arc(64, 64, 46, 0, Math.PI * 2);
+    pen.stroke();
+    pen.beginPath();
+    pen.arc(64, 64, 22, 0, Math.PI * 2);
+    pen.stroke();
+    pen.beginPath();
+    pen.moveTo(64, 18);
+    pen.lineTo(64, 110);
+    pen.moveTo(18, 64);
+    pen.lineTo(110, 64);
+    pen.stroke();
+    pen.fillStyle = ok ? "#3dff9a" : "#ff5a3c";
+    pen.beginPath();
+    pen.arc(ok ? 64 : 86, ok ? 64 : 42, 6, 0, Math.PI * 2);
+    pen.fill();
+    if (!ok) {
+      pen.beginPath();
+      pen.moveTo(64, 64);
+      pen.lineTo(86, 42);
+      pen.stroke();
+    }
+    pen.font = "bold 16px sans-serif";
+    pen.fillText(ok ? "OK" : "", 52, 108);
+    const tex = new THREE.CanvasTexture(board);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const polarBad = polarPlot(false);
+  const polarOk = polarPlot(true);
+  screenMat.map = polarBad;
   const screen = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.02), screenMat);
   screen.position.set(1.7, -0.16, 0.83);
+  let screenIsOk = false;
+  function setScreen(ok) {
+    if (ok === screenIsOk) return;
+    screenIsOk = ok;
+    screenMat.map = ok ? polarOk : polarBad;
+    screenMat.emissive.setHex(ok ? 0x145c36 : 0x5a2418);
+    screenMat.needsUpdate = true;
+  }
   balancer.add(motor, pulleyAxle, crown, legNear, legFar, consoleCab, screen);
   balancer.visible = false;
   scene.add(balancer);
@@ -486,15 +538,18 @@ function startScene() {
   quadScene.add(quad);
 
   const cams = [
-    { t: 0, p: [0.35, 0.42, 1], l: [0, 0.04, 0], hx: 1.85, hy: 0.65 },
-    { t: 0.17, p: [0.35, 0.42, 1], l: [0, 0.04, 0], hx: 1.85, hy: 0.65 },
-    { t: 0.2, p: [-0.15, 0.38, 1], l: [-0.45, 0.08, 0], hx: 1.55, hy: 0.7 },
-    { t: 0.36, p: [-0.15, 0.38, 1], l: [-0.45, 0.08, 0], hx: 1.55, hy: 0.7 },
-    { t: 0.4, p: [0.05, 0.36, 1], l: [-0.3, 0.05, 0], hx: 1.7, hy: 0.65 },
-    { t: 0.56, p: [0.05, 0.36, 1], l: [-0.3, 0.05, 0], hx: 1.7, hy: 0.65 },
-    { t: 0.6, p: [0.15, 0.48, 1], l: [0, 0.02, 0], hx: 2.05, hy: 0.8 },
-    { t: 0.74, p: [0.15, 0.48, 1], l: [0, 0.02, 0], hx: 2.05, hy: 0.8 },
-    { t: 1, p: [0.9, 0.4, 1.1], l: [0, 0.02, 0], hx: 1.15, hy: 0.7 },
+    { t: 0, p: [0.2, 0.4, 1], l: [-0.1, 0.02, 0], hx: 2.1, hy: 0.7 },
+    { t: 0.34, p: [0.2, 0.4, 1], l: [-0.1, 0.02, 0], hx: 2.1, hy: 0.7 },
+    { t: 0.36, p: [1.2, 0.35, 0.9], l: [0, 0, 0], hx: 1.05, hy: 0.7 },
+    { t: 0.58, p: [1.2, 0.35, 0.9], l: [0, 0, 0], hx: 1.15, hy: 0.7 },
+    { t: 0.6, p: [0.2, 0.55, 1], l: [0, 0, 0], hx: 2.2, hy: 0.85 },
+    { t: 0.74, p: [0.2, 0.55, 1], l: [0, 0, 0], hx: 2.2, hy: 0.85 },
+    { t: 0.76, p: [0.8, 0.45, 1.1], l: [0, 0, 0], hx: 0.9, hy: 0.5 },
+    { t: 0.84, p: [0.8, 0.45, 1.1], l: [0, 0, 0], hx: 0.9, hy: 0.5 },
+    { t: 0.86, p: [0.9, 0.5, 1.2], l: [0, 0, 0], hx: 1.0, hy: 0.55 },
+    { t: 0.92, p: [0.9, 0.5, 1.2], l: [0, 0, 0], hx: 1.0, hy: 0.55 },
+    { t: 0.93, p: [1.3, 0.55, 1.4], l: [0.2, -0.05, 0], hx: 1.4, hy: 0.7 },
+    { t: 1, p: [1.3, 0.55, 1.4], l: [0.2, -0.05, 0], hx: 1.4, hy: 0.7 },
   ];
   const fitOffset = new THREE.Vector3();
   const camRight = new THREE.Vector3();
@@ -555,13 +610,6 @@ function startScene() {
     );
     fitX = a.hx + (b.hx - a.hx) * k;
     fitY = a.hy + (b.hy - a.hy) * k;
-    const shown = showcaseAt(t);
-    if (shown) {
-      lookTarget.set(0, 0.02, 0);
-      camTarget.copy(shown.part.view);
-      fitX = shown.part.hx;
-      fitY = shown.part.hy;
-    }
     fitOffset.subVectors(camTarget, lookTarget);
     if (fitOffset.lengthSq() < 1e-6) fitOffset.set(0.4, 0.45, 1);
     const dist = fitDistance(fitX, fitY);
@@ -577,14 +625,6 @@ function startScene() {
     const share = 0.92;
     const distH = (halfH * (portrait ? 1.12 : 1.15)) / Math.max(0.08, Math.tan(vertical * 0.5) * share);
     return Math.max(distW, distH, 2.4);
-  }
-
-  function showcaseAt(t) {
-    if (t < SHOW_T || !parts.length) return null;
-    const span = (t - SHOW_T) / (1 - SHOW_T);
-    const scaled = Math.min(0.999, Math.max(0, span)) * parts.length;
-    const index = Math.min(parts.length - 1, Math.floor(scaled));
-    return { part: parts[index], index: index, local: scaled - index };
   }
 
   function smooth(value) {
@@ -619,94 +659,95 @@ function startScene() {
 
   function apply(t) {
     window.__rfT = t;
-    const spray = t < 0.18 ? 0 : smooth(clamp01((t - 0.18) / 0.14));
-    const machine = t < 0.38 ? 0 : smooth(clamp01((t - 0.38) / 0.14));
-    const shown = showcaseAt(t);
-    const showLocal = shown ? shown.local : 0;
-    const showSpray = shown && !shown.part.balance ? smooth(clamp01((showLocal - 0.08) / 0.28)) : 0;
-    const showFinish = shown && !shown.part.balance ? smooth(clamp01((showLocal - 0.52) / 0.28)) : 0;
-    const inShaft = t < SHOW_T;
-    const shaftSpray = t >= 0.18 && t < 0.36;
-    const shaftTool = t >= 0.38 && t < 0.56;
-    const shaftBalance = t >= 0.58 && t < 0.74;
+    const latheOn = t < 0.34;
+    const shaftSpray = t >= 0.08 && t < 0.20;
+    const shaftTool = t >= 0.22 && t < 0.34;
+    const motorOn = t >= 0.36 && t < 0.48;
+    const gearOn = t >= 0.50 && t < 0.58;
+    const houseOn = motorOn || gearOn;
+    const houseSpray = (motorOn && t < 0.42) || (gearOn && t < 0.54);
+    const houseTool = (motorOn && t >= 0.42) || (gearOn && t >= 0.54);
+    const shaftBalance = t >= 0.60 && t < 0.74;
+    const weldOn = t >= 0.76 && t < 0.84;
+    const fabOn = t >= 0.86 && t < 0.92;
+    const siteOn = t >= 0.93;
+    const spray = shaftSpray ? smooth(clamp01((t - 0.08) / 0.1)) : (houseSpray ? smooth(clamp01((motorOn ? t - 0.36 : t - 0.50) / 0.05)) : (latheOn && t >= 0.2 ? 1 : (houseOn && !houseSpray ? 1 : 0)));
+    const machine = shaftTool ? smooth(clamp01((t - 0.22) / 0.1)) : (houseTool ? 1 : (t >= 0.32 && t < 0.74 ? 1 : 0));
 
     metal.color.setRGB(0.49, 0.5, 0.52);
     metal.roughness = 0.66 - machine * 0.18;
     metal.envMapIntensity = 0.7 + machine * 0.35;
-    const coatGrow = inShaft ? 0.04 + spray * 0.96 : 0;
-    coat.scale.set(0.96 + spray * 0.08, coatGrow, 0.96 + spray * 0.08);
-    coat.visible = inShaft && spray > 0.02;
+    const coatGrow = latheOn ? 0.04 + Math.min(1, spray) * 0.96 : 0;
+    coat.scale.set(0.96 + Math.min(1, spray) * 0.08, coatGrow, 0.96 + Math.min(1, spray) * 0.08);
+    coat.visible = latheOn && spray > 0.02;
     coatMat.roughness = 0.94 - machine * 0.9;
     coatMat.metalness = 0.55 + machine * 0.45;
     coatMat.envMapIntensity = 0.35 + machine * 1.55;
     coatMat.color.setRGB(0.58 + machine * 0.3, 0.6 + machine * 0.3, 0.63 + machine * 0.28);
-    ember.intensity = shaftSpray ? spray * 1.4 : 0;
-    const partSpray = !!(shown && !shown.part.balance && showLocal >= 0.08 && showLocal < 0.42);
-    const partTool = !!(shown && !shown.part.balance && showLocal >= 0.52 && showLocal < 0.86);
-    gun.visible = shaftSpray || partSpray;
-    const pass = 0.5 - 0.5 * Math.cos(Math.min(1, spray) * Math.PI);
-    const focusX = -1.02 + pass * 0.62;
+    ember.intensity = shaftSpray || houseSpray || weldOn ? 1.6 : 0;
+    gun.visible = shaftSpray || houseSpray;
+    const pass = smooth(clamp01((t - 0.08) / 0.1));
+    const focusX = -1.05 + pass * 0.7;
     if (shaftSpray) {
-      gun.position.set(focusX + 0.78, 0.55, 0.78);
-      gun.lookAt(focusX, 0.28, 0);
-      aimPoint.set(focusX, 0.32, 0);
-    } else if (partSpray) {
-      aimPoint.copy(shown.part.view).multiplyScalar(0.15);
-      if (shown.part.bore) aimPoint.set(0.15, 0.02, 0);
-      gun.position.set(aimPoint.x + 0.15, aimPoint.y + 0.42, aimPoint.z + 0.72);
-      gun.lookAt(aimPoint);
+      gun.position.set(focusX + 0.55, 0.48, 0.7);
+      gun.lookAt(focusX, 0.22, 0);
+      aimPoint.set(focusX, 0.28, 0);
+    } else if (houseSpray) {
+      aimPoint.set(0.05, 0.02, 0.15);
+      gun.position.set(0.15, 0.35, 0.72);
+      gun.lookAt(0, 0, 0);
     }
-    tool.visible = shaftTool || partTool;
-    if (shaftTool) tool.position.set(-1.15 + machine * 0.7, 0.4, 0);
-    else if (partTool) tool.position.set(0.35 - showFinish * 0.55, 0.08, 0.32);
-    rotor.visible = inShaft;
+    tool.visible = shaftTool || houseTool;
+    if (shaftTool) tool.position.set(-1.15 + machine * 0.75, 0.4, 0);
+    else if (houseTool) tool.position.set(0.42, 0.05, 0.28);
+    rotor.visible = latheOn || shaftBalance;
+    impeller.visible = shaftBalance;
+    lathe.visible = latheOn;
     bed.visible = shaftBalance;
-    showcase.visible = !inShaft;
     balancer.visible = shaftBalance;
-    const spinBase = t < 0.18 ? 0 : t < 0.38 ? (t - 0.18) * 6 : t < 0.58 ? 1.2 + (t - 0.38) * 14 : 4 + (t - 0.58) * 16;
-    rotor.rotation.x = spinBase;
-    ember.position.set(t > 0.23 ? tool.position.x - 0.15 : focusX, 0.36, 0.12);
+    motorHouse.visible = motorOn;
+    gearHouse.visible = gearOn;
+    weldJob.visible = weldOn;
+    fabJob.visible = fabOn;
+    siteJob.visible = siteOn;
+    rotor.rotation.x = latheOn ? t * 10 : shaftBalance ? t * 18 : 0;
+    if (weldOn) ember.position.copy(torch.position);
+    else ember.position.set(shaftTool ? tool.position.x - 0.15 : focusX, houseOn ? 0.1 : 0.36, houseOn ? 0.2 : 0.12);
     if (balancer.visible) {
       balancer.traverse(function (child) {
         if (child.userData.roller) child.rotation.x = rotor.rotation.x * 3.6;
       });
     }
-    const fitL = smooth(clamp01((t - 0.64) / 0.08));
-    weightL.visible = shaftBalance && fitL > 0.45;
+    const fitL = smooth(clamp01((t - 0.66) / 0.06));
+    weightL.visible = shaftBalance && fitL > 0.55;
     weightR.visible = false;
-    weightL.position.set(-0.72, 0.36 + (1 - fitL) * 0.06, 0);
-    for (let p = 0; p < parts.length; p += 1) {
-      const part = parts[p];
-      const active = shown && shown.index === p;
-      part.group.visible = !!active;
-      if (!active) continue;
-      if (part.balance) part.group.rotation.x = showLocal * 16;
-      else if (part.spin) part.group.rotation.x = showLocal * 5;
-      else part.group.rotation.x = 0;
-      const radius = 0.92 + showSpray * 0.12 - (part.bore ? showFinish * 0.07 : 0);
-      part.wear.scale.setScalar(radius);
-      if (part.balance) {
-        part.group.traverse(function (child) {
-          if (child.userData.roller) child.rotation.x = part.group.rotation.x * 3;
-        });
-      }
+    weightL.position.set(-0.72, 0.36, 0);
+    const boreWear = motorOn ? motorBore : gearBore;
+    motorBore.visible = motorOn;
+    gearBore.visible = gearOn;
+    if (houseOn) {
+      const built = houseSpray ? 0.9 + spray * 0.12 : 1.02 - (houseTool ? 0.06 : 0);
+      boreWear.scale.set(built, 1, built);
+      showCoat.roughness = houseTool ? 0.08 : 0.92;
+      showCoat.metalness = houseTool ? 1 : 0.5;
+      showCoat.envMapIntensity = houseTool ? 1.4 : 0.35;
+      showCoat.color.setRGB(houseTool ? 0.82 : 0.55, houseTool ? 0.84 : 0.56, houseTool ? 0.86 : 0.58);
     }
-    if (shown && shown.part.bronze) {
-      showCoat.color.setRGB(0.62 + showFinish * 0.12, 0.42 + showFinish * 0.08, 0.24);
-      showCoat.roughness = 0.5 - showFinish * 0.32;
-      showCoat.metalness = 0.84;
-      showCoat.envMapIntensity = 0.65 + showFinish * 0.45;
-    } else if (shown) {
-      showCoat.color.setRGB(0.52 + showFinish * 0.3, 0.54 + showFinish * 0.3, 0.56 + showFinish * 0.3);
-      showCoat.roughness = 0.94 - showFinish * 0.86;
-      showCoat.metalness = 0.55 + showFinish * 0.45;
-      showCoat.envMapIntensity = 0.4 + showFinish * 1.45;
-    }
+    const weldU = weldOn ? smooth(clamp01((t - 0.76) / 0.07)) : 0;
+    bead.scale.x = Math.max(0.02, weldU);
+    bead.position.x = -0.25 + weldU * 0.4;
+    torch.position.set(-0.25 + weldU * 0.8, 0.22, 0.32);
+    beadMat.emissiveIntensity = weldOn ? 1.4 : 0;
+    const fabU = fabOn ? clamp01((t - 0.86) / 0.06) : 0;
+    bracket.scale.setScalar(fabU > 0.15 ? 1 : 0.001);
+    flange.scale.setScalar(fabU > 0.45 ? 1 : 0.001);
+    guard.scale.setScalar(fabU > 0.7 ? 1 : 0.001);
+    if (shaftBalance) setScreen(fitL > 0.7);
 
     const time = performance.now() * 0.001;
-    const sprayOn = shaftSpray || partSpray;
-    const chipsOn = shaftTool || partTool;
-    const sprayAmount = shaftSpray ? spray : showSpray;
+    const sprayOn = shaftSpray || houseSpray;
+    const chipsOn = shaftTool || houseTool;
+    const sprayAmount = spray;
     if (sprayOn) {
       arcCore.getWorldPosition(arcWorld);
       sprayDir.subVectors(aimPoint, arcWorld);
@@ -765,10 +806,9 @@ function startScene() {
     }
 
     if (readout) {
-      const balancingPart = shown && shown.part.balance;
-      const showBalance = shaftBalance || !!balancingPart;
-      const drop = balancingPart ? smooth(clamp01((showLocal - 0.2) / 0.5)) : fitL;
-      const rpm = Math.round((balancingPart ? 900 + showLocal * 500 : 800 + fitL * 700) / 10) * 10;
+      const showBalance = shaftBalance;
+      const drop = fitL;
+      const rpm = Math.round((800 + fitL * 700) / 10) * 10;
       const gramsL = (18 * (1 - drop * 0.96)).toFixed(1);
       const gramsR = (9.5 * (1 - drop * 0.94)).toFixed(1);
       const mode = showBalance ? "b" + rpm + gramsL : "";
@@ -789,17 +829,11 @@ function startScene() {
     let stepNo = 1;
     let title = STEP_COPY[0][2];
     let line = STEP_COPY[0][3];
-    if (shown) {
-      stepNo = 5;
-      title = "Step 5 — " + shown.part.title;
-      line = shown.part.line;
-    } else {
-      for (let s = 0; s < STEP_COPY.length; s += 1) {
-        if (t >= STEP_COPY[s][0]) {
-          stepNo = STEP_COPY[s][1];
-          title = STEP_COPY[s][2];
-          line = STEP_COPY[s][3];
-        }
+    for (let s = 0; s < STEP_COPY.length; s += 1) {
+      if (t >= STEP_COPY[s][0]) {
+        stepNo = STEP_COPY[s][1];
+        title = STEP_COPY[s][2];
+        line = STEP_COPY[s][3];
       }
     }
     if (story && story.textContent !== line) story.textContent = line;
