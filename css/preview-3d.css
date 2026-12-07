@@ -76,13 +76,13 @@ section[id] { scroll-margin-top: 4.75rem; }
   text-transform: uppercase;
 }
 
-.hero { position: relative; height: 480vh; max-width: 100%; background: #05070a; z-index: 1; }
+.hero { position: relative; height: 560vh; max-width: 100%; background: #071422; z-index: 1; }
 .hero-sticky {
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #05070a;
+  background: #071422;
   display: flex;
   flex-direction: column;
 }
@@ -118,7 +118,7 @@ section[id] { scroll-margin-top: 4.75rem; }
   flex: 1 1 auto;
   min-height: 12rem;
 }
-.hero-fallback, #rf-scene {
+.hero-fallback, #rf-draw {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -126,15 +126,32 @@ section[id] { scroll-margin-top: 4.75rem; }
   object-fit: cover;
   display: block;
 }
-#rf-scene {
+#rf-draw {
   pointer-events: none;
   touch-action: pan-y;
   max-width: 100%;
   max-height: 100%;
 }
+.blueprint .scene { display: none; }
+.blueprint .scene.on { display: block; }
+.blueprint [data-draw],
+.blueprint [data-spin],
+.blueprint .ink {
+  fill: none;
+  stroke: #e7f2f8;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.blueprint .tag { fill: #8fd0e0; font: 13px system-ui, sans-serif; }
+.blueprint .hot { fill: #ff7a3c; stroke: none; }
+.blueprint .hot-stroke { stroke: #ff7a3c; }
+.blueprint .coat { fill: #ff7a3c; transform-box: fill-box; transform-origin: left center; opacity: 0; }
+.blueprint .ok { opacity: 0; fill: #3dff9a; font-size: 18px; }
+#arc-gun, #lathe-tool, #motor-gun, #gear-gun, #motor-bar, #gear-bar, #balance-weight { opacity: 0; }
 .hero-fallback { filter: saturate(0.65) brightness(0.38); }
 html.scene-on .hero-fallback { visibility: hidden; }
-html.reduced #rf-scene, html.reduced .loader { display: none; }
+html.reduced #rf-draw, html.reduced .loader { display: none; }
 .hero-shade { display: none; }
 .loader {
   position: absolute;
@@ -311,7 +328,7 @@ html.motion .reveal.in { opacity: 1; }
   .about-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 800px) {
-  .hero { height: 440vh; }
+  .hero { height: 520vh; }
   .nav { width: 100%; }
   .band, .close { padding: 4.2rem 1.25rem; }
   .cards, .jobs, .gallery { grid-template-columns: 1fr; }

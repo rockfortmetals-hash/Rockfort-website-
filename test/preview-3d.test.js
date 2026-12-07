@@ -18,9 +18,9 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(preview, /300\+/);
   assert.match(preview, /20\+/);
   assert.match(preview, /Klang/);
-  assert.match(scene, /MeshStandardMaterial/);
-  assert.match(scene, /PMREMGenerator/);
-  assert.match(scene, /compile\(scene, camera\)/);
+  assert.match(preview, /id="rf-draw"/);
+  assert.match(scene, /strokeDashoffset/);
+  assert.match(scene, /data-draw/);
   assert.match(preview, /width=device-width, initial-scale=1, viewport-fit=cover/);
   assert.match(preview, /plants across Malaysia/);
   assert.match(css, /overflow-x:\s*clip/);
@@ -46,8 +46,7 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(preview, /id="process"/);
   assert.match(preview, /id="about"/);
   assert.match(preview, /shaft-journal-rebuilt-after\.webp/);
-  assert.match(scene, /pixelRatio/);
-  assert.match(scene, /setPixelRatio\(ratio\)/);
+  assert.match(preview, /On-site pump/);
   assert.match(css, /scroll-behavior:\s*auto/);
   assert.match(css, /prefers-reduced-motion/);
   assert.doesNotMatch(preview, /href="\/(services|gallery|about|contact)/);

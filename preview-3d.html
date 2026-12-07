@@ -35,14 +35,147 @@
           <li>4</li>
           <li>5</li>
           <li>6</li>
+          <li>7</li>
         </ol>
         <h1 class="step-title" id="rf-step">Step 1 — Lathe</h1>
         <p class="lead" id="rf-story">A rotor spins between centres.</p>
       </div>
       <div class="stage">
         <img class="hero-fallback" src="/images/projects/shaft-journal-rebuilt-after.webp" alt="Finished shaft journal rebuilt by metal spray and precision grinding in Klang.">
-        <canvas id="rf-scene" aria-hidden="true"></canvas>
-        <div id="rf-loader" class="loader" role="status">Preparing the workshop</div>
+        <svg id="rf-draw" class="blueprint" viewBox="40 100 880 340" role="img" aria-label="Blueprint of the workshop jobs">
+          <defs>
+            <pattern id="bp-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#16324a" stroke-width="0.6"/>
+            </pattern>
+            <pattern id="bp-hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+              <path d="M 0 7 L 7 0" fill="none" stroke="#1d4d66" stroke-width="0.7"/>
+            </pattern>
+            <linearGradient id="bp-shine" x1="0" x2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.9"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="960" height="480" fill="#071422"/>
+          <rect width="960" height="480" fill="url(#bp-grid)"/>
+          <g id="scene-lathe" class="scene on">
+            <g data-scene="lathe">
+              <path data-draw data-from="0" data-to="0.18" d="M 70 318 H 900 M 70 336 H 900 M 90 318 V 292 H 900 V 318"/>
+              <path data-draw data-from="0" data-to="0.2" d="M 78 168 H 214 V 318 H 78 Z M 214 214 H 250"/>
+              <circle data-draw data-from="0.05" data-to="0.22" cx="268" cy="214" r="46"/>
+              <path data-draw data-from="0.08" data-to="0.22" d="M 250 196 H 286 M 250 214 H 286 M 250 232 H 286"/>
+              <path data-draw data-from="0.04" data-to="0.2" d="M 760 196 H 870 V 318 H 760 Z M 760 214 H 730"/>
+              <path data-draw data-from="0.05" data-to="0.22" d="M 300 204 H 400 V 236 H 300 Z M 400 176 H 590 V 264 H 400 Z M 590 204 H 710 V 236 H 590 Z M 710 214 H 748 M 412 176 V 264 M 428 176 V 264 M 444 176 V 264 M 460 176 V 264 M 476 176 V 264 M 492 176 V 264 M 508 176 V 264 M 524 176 V 264 M 540 176 V 264 M 556 176 V 264 M 572 176 V 264"/>
+              <path data-spin d="M 330 196 A 16 16 0 1 1 329.9 196"/>
+              <path data-spin d="M 640 196 A 16 16 0 1 1 639.9 196"/>
+              <path data-draw data-from="0.1" data-to="0.24" d="M 360 250 H 470 V 318 H 360 Z M 400 250 V 214"/>
+              <text x="96" y="150" class="tag">headstock</text>
+              <text x="248" y="156" class="tag">chuck</text>
+              <text x="470" y="150" class="tag">rotor core</text>
+              <text x="330" y="176" class="tag">bearing seat</text>
+              <text x="780" y="180" class="tag">tailstock</text>
+            </g>
+            <g id="arc-gun" data-scene="lathe">
+              <path data-draw data-from="0.28" data-to="0.4" d="M 0 18 H 48 V 36 H 0 Z M 48 27 H 74 M 10 18 L 30 -8 M 28 18 L 46 -8"/>
+              <circle class="hot" cx="82" cy="27" r="6"/>
+              <g id="spray-plume">
+                <circle class="hot" r="3" cx="96" cy="16"/>
+                <circle class="hot" r="2.4" cx="108" cy="22"/>
+                <circle class="hot" r="2" cx="118" cy="14"/>
+                <circle class="hot" r="2.6" cx="126" cy="26"/>
+                <circle class="hot" r="1.8" cx="136" cy="18"/>
+                <circle class="hot" r="2.2" cx="146" cy="28"/>
+              </g>
+            </g>
+            <rect id="journal-coat" x="300" y="198" width="100" height="8" class="coat"/>
+            <g id="lathe-tool" data-scene="lathe">
+              <path data-draw data-from="0.66" data-to="0.78" d="M 0 20 H 36 V 8 H 54 V 28 H 36 V 20 H 0 Z"/>
+            </g>
+            <rect id="journal-shine" x="300" y="198" width="36" height="8" fill="url(#bp-shine)" opacity="0"/>
+          </g>
+          <g id="scene-motor" class="scene" data-scene="motor">
+            <circle data-draw data-from="0" data-to="0.2" cx="470" cy="250" r="150"/>
+            <circle data-draw data-from="0.05" data-to="0.24" cx="470" cy="250" r="108"/>
+            <circle data-draw data-from="0.08" data-to="0.28" cx="470" cy="250" r="62"/>
+            <path data-draw data-from="0.1" data-to="0.3" d="M 360 390 H 580 V 418 H 360 Z M 392 390 V 418 M 548 390 V 418"/>
+            <path d="M 470 100 V 400 M 320 250 H 620" fill="none" stroke="#1d4d66" stroke-width="0.8"/>
+            <path data-draw data-from="0.12" data-to="0.3" d="M 400 180 L 430 210 M 540 180 L 510 210 M 400 320 L 430 290 M 540 320 L 510 290"/>
+            <text x="620" y="160" class="tag">end shield</text>
+            <text x="500" y="246" class="tag">bearing bore</text>
+            <g id="motor-gun">
+              <path d="M 0 0 H 70 V 18 H 0 Z M 70 9 H 96 M 16 -24 L 40 0 M 34 -24 L 52 0" class="ink"/>
+              <circle class="hot" cx="104" cy="9" r="5"/>
+            </g>
+            <g id="motor-bar">
+              <path d="M 0 8 H 150 M 150 0 V 16" class="ink"/>
+            </g>
+          </g>
+          <g id="scene-gear" class="scene" data-scene="gear">
+            <path data-draw data-from="0" data-to="0.22" d="M 250 120 H 710 V 250 H 730 V 360 H 230 V 250 H 250 Z"/>
+            <path data-draw data-from="0.08" data-to="0.26" d="M 230 250 H 730"/>
+            <circle data-draw data-from="0.1" data-to="0.3" cx="480" cy="250" r="78"/>
+            <circle data-draw data-from="0.12" data-to="0.32" cx="480" cy="250" r="40"/>
+            <path data-draw data-from="0.14" data-to="0.32" d="M 300 360 H 420 V 400 H 300 Z M 540 360 H 680 V 400 H 540 Z"/>
+            <path data-draw data-from="0.16" data-to="0.34" d="M 300 140 V 230 M 660 140 V 230"/>
+            <text x="250" y="108" class="tag">gearbox housing</text>
+            <text x="530" y="246" class="tag">bearing bore</text>
+            <g id="gear-gun">
+              <path d="M 0 0 H 70 V 18 H 0 Z M 70 9 H 96 M 16 -24 L 40 0 M 34 -24 L 52 0" class="ink"/>
+              <circle class="hot" cx="104" cy="9" r="5"/>
+            </g>
+            <g id="gear-bar">
+              <path d="M 0 8 H 160 M 160 0 V 16" class="ink"/>
+            </g>
+          </g>
+          <g id="scene-balance" class="scene" data-scene="balance">
+            <path data-draw data-from="0" data-to="0.2" d="M 70 340 H 760 M 70 358 H 760 M 90 340 V 358 M 740 340 V 358"/>
+            <path data-draw data-from="0.06" data-to="0.26" d="M 190 340 V 268 H 270 V 340 M 214 250 A 14 14 0 1 1 213.8 250 M 246 250 A 14 14 0 1 1 245.8 250 M 470 340 V 268 H 550 V 340 M 494 250 A 14 14 0 1 1 493.8 250 M 526 250 A 14 14 0 1 1 525.8 250"/>
+            <path data-draw data-from="0.1" data-to="0.28" d="M 140 236 H 250 V 214 H 450 V 188 H 560 V 214 H 660 V 236 H 140 Z"/>
+            <path data-draw data-from="0.14" data-to="0.3" d="M 330 214 L 300 300 M 300 300 A 18 18 0 1 1 299.8 300 M 300 282 V 358"/>
+            <path data-draw data-from="0.16" data-to="0.32" d="M 690 250 H 860 V 390 H 690 Z"/>
+            <circle data-draw data-from="0.2" data-to="0.36" cx="775" cy="310" r="46"/>
+            <path data-draw data-from="0.22" data-to="0.38" d="M 775 264 V 356 M 729 310 H 821"/>
+            <line id="imbalance-vector" x1="775" y1="310" x2="812" y2="286" stroke="#ff7a3c" stroke-width="2"/>
+            <circle id="imbalance-dot" cx="812" cy="286" r="4" fill="#ff7a3c"/>
+            <text id="balance-ok" x="760" y="372" class="tag ok">OK</text>
+            <rect id="balance-weight" x="500" y="196" width="16" height="8" fill="#e7f2f8"/>
+            <text x="200" y="210" class="tag">roller pedestals</text>
+            <text x="700" y="236" class="tag">console</text>
+          </g>
+          <g id="scene-weld" class="scene" data-scene="weld">
+            <path data-draw data-from="0" data-to="0.25" d="M 220 300 H 740 V 340 H 220 Z"/>
+            <path data-draw data-from="0.08" data-to="0.3" d="M 340 300 V 160 H 390 V 300"/>
+            <path id="weld-bead" data-draw data-from="0.35" data-to="0.9" d="M 360 300 H 620" class="hot-stroke"/>
+            <g id="weld-torch">
+              <path d="M 0 0 L 46 28" class="ink"/>
+              <circle id="weld-arc" class="hot" cx="50" cy="32" r="8"/>
+            </g>
+            <text x="230" y="150" class="tag">weld bead</text>
+          </g>
+          <g id="scene-fab" class="scene" data-scene="fab">
+            <path data-draw data-from="0" data-to="0.22" d="M 120 300 H 840 V 360 H 120 Z M 160 300 V 360 M 800 300 V 360"/>
+            <path data-draw data-from="0.2" data-to="0.45" d="M 220 300 V 180 H 420 V 300"/>
+            <circle data-draw data-from="0.4" data-to="0.65" cx="560" cy="250" r="54"/>
+            <circle data-draw data-from="0.48" data-to="0.7" cx="560" cy="250" r="16"/>
+            <path data-draw data-from="0.62" data-to="0.9" d="M 660 210 H 820 V 300 H 660 Z M 660 210 Q 740 150 820 210"/>
+            <text x="200" y="160" class="tag">bracket</text>
+            <text x="520" y="170" class="tag">flange</text>
+            <text x="680" y="140" class="tag">guard</text>
+            <text x="140" y="390" class="tag">base frame</text>
+          </g>
+          <g id="scene-site" class="scene" data-scene="site">
+            <path data-draw data-from="0" data-to="0.18" d="M 80 340 H 700 V 380 H 80 Z"/>
+            <circle data-draw data-from="0.1" data-to="0.32" cx="250" cy="260" r="58"/>
+            <path data-draw data-from="0.16" data-to="0.36" d="M 250 202 V 160 H 300"/>
+            <path data-draw data-from="0.2" data-to="0.42" d="M 340 220 H 520 V 300 H 340 Z M 360 300 V 340 M 500 300 V 340"/>
+            <path data-draw data-from="0.28" data-to="0.5" d="M 560 300 H 640 V 330 H 560 Z"/>
+            <path data-draw data-from="0.4" data-to="0.7" d="M 700 250 H 900 V 330 H 700 Z M 700 270 H 660 V 330 H 700 M 730 330 A 16 16 0 1 1 729.8 330 M 850 330 A 16 16 0 1 1 849.8 330"/>
+            <text x="200" y="150" class="tag">pump</text>
+            <text x="380" y="200" class="tag">motor</text>
+            <text x="540" y="280" class="tag">toolkit</text>
+          </g>
+        </svg>
+        <div id="rf-loader" class="loader" role="status">Preparing the drawing</div>
       </div>
       <div id="rf-readout" class="readout" hidden>
         <p id="rf-kicker">Horizontal balancer</p>
