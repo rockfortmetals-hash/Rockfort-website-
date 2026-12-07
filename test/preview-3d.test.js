@@ -18,9 +18,9 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(preview, /300\+/);
   assert.match(preview, /20\+/);
   assert.match(preview, /Klang/);
-  assert.match(preview, /id="rf-draw"/);
-  assert.match(scene, /strokeDashoffset/);
-  assert.match(scene, /data-draw/);
+  assert.match(preview, /id="rf-stage"/);
+  assert.match(scene, /Engineering, powered by technology/);
+  assert.match(scene, /Setting the standard/);
   assert.match(preview, /width=device-width, initial-scale=1, viewport-fit=cover/);
   assert.match(preview, /plants across Malaysia/);
   assert.match(css, /overflow-x:\s*clip/);
@@ -29,7 +29,8 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(scene, /clientWidth/);
   assert.match(preview, /id="rf-step"/);
   assert.match(preview, /id="rf-dots"/);
-  assert.match(preview, /Step 1 — Lathe/);
+  assert.match(preview, /Engineering, powered by technology/);
+  assert.match(preview, /Ask our AI engineer for a quote/);
   assert.match(preview, /Welding works/);
   assert.match(preview, /On-site works/);
   assert.match(scene, /Thermal Arc Spray/);
