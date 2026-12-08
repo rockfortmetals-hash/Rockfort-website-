@@ -72,7 +72,7 @@ test("www redirects to the apex and unknown pages use the 404", async () => {
     ASSETS: {
       fetch: async (request) => {
         const url = new URL(request.url);
-        if (url.pathname === "/404.html") {
+        if (url.pathname === "/404") {
           return new Response("<html><body><h1>This page is not here</h1></body></html>", {
             status: 200,
             headers: { "content-type": "text/html" },

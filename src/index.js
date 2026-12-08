@@ -335,10 +335,11 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Not found", { status: 404 });
     if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return new Response("Not found", { status: 404 });
     const asset = await env.ASSETS.fetch(request);
-    if (asset.status === 404 && url.pathname !== "/404.html") {
-      const missing = await env.ASSETS.fetch(new Request(new URL("/404.html", request.url), request));
+    if (asset.status === 404 && url.pathname !== "/404") {
+      const missing = await env.ASSETS.fetch(new Request(new URL("/404", request.url)));
       const page = await rewriteHtml(missing);
-      const headers = cacheHeaders(page, "/404.html");
+      const headers = cacheHeaders(page, "/404");
+      headers.delete("location");
       return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
     }
     const headers = cacheHeaders(asset, url.pathname);
