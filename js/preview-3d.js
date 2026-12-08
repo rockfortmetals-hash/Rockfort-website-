@@ -4,41 +4,106 @@ const story = document.getElementById("rf-story");
 const stepTitle = document.getElementById("rf-step");
 const kicker = document.getElementById("rf-kicker");
 const stepDots = document.getElementById("rf-dots");
-const cta = document.getElementById("rf-cta");
+const mega = document.getElementById("rf-mega");
 const hero = document.querySelector(".hero");
 const sticky = document.getElementById("rf-sticky");
 const stage = document.getElementById("rf-stage");
 const platesHost = document.getElementById("rf-plates");
 const scan = document.getElementById("rf-scan");
-const shine = document.getElementById("rf-shine");
-const ticksHost = document.getElementById("rf-ticks");
 const polar = document.getElementById("rf-polar");
 const vector = document.getElementById("rf-vector");
 const plotDot = document.getElementById("rf-dot");
 const ok = document.getElementById("rf-ok");
+const cursor = document.getElementById("rf-cursor");
 
-const PLATES = [
-  { key: "worn", src: "/images/projects/shaft-journal-worn-before.webp" },
-  { key: "finish", src: "/images/projects/shaft-journal-rebuilt-after.webp" },
-  { key: "balance", src: "/images/projects/custom-impeller-fan-rotor.webp" },
-  { key: "weld", src: "/images/projects/pump-housing-weld-buildup-before.webp" },
-  { key: "fab", src: "/images/projects/stainless-strainer-basket.webp" },
+const LINES = [
+  "Engineering, powered by technology.",
+  "Thermal Arc Spray",
+  "Finishing",
+  "Bearing housing",
+  "Setting the standard.",
+  "Horizontal balancer",
+  "Welding works",
+  "Oil pump bush",
+  "On-site pump",
 ];
 
-const STAGES = [
-  { mode: "title", plate: "", hud: "", dot: 0, kicker: "Rockfort", title: "Engineering, powered by technology.", story: "Not an ordinary workshop. A digital twin of the repair." },
-  { mode: "scan", plate: "worn", hud: "", dot: 1, kicker: "Rotor on the lathe", title: "Wear detected", story: "The scan line marks the worn journal." },
-  { mode: "spray", plate: "worn", hud: "", dot: 2, kicker: "Rotor on the lathe", title: "Thermal Arc Spray — building layer", story: "Twin-wire arc spray builds metal back onto the seat." },
-  { mode: "finish", plate: "finish", hud: "", dot: 3, kicker: "Rotor on the lathe", title: "Machined to size", story: "Finishing brings the journal back to a bright fit." },
-  { mode: "title", plate: "", hud: "", dot: 3, kicker: "The promise", title: "Restore. Not replace.", story: "The same part, back in service." },
-  { mode: "hud", plate: "", hud: "motor", dot: 4, kicker: "Motor housing", title: "Bearing housing", story: "Spray inside the bore, then a boring bar." },
-  { mode: "hud", plate: "", hud: "gear", dot: 5, kicker: "Gearbox housing", title: "Bearing bore", story: "The gearbox seat is sprayed, then machined true." },
-  { mode: "title", plate: "", hud: "", dot: 5, kicker: "The standard", title: "Setting the standard.", story: "One shop. Spray, machine, balance, weld, fabricate." },
-  { mode: "balance", plate: "balance", hud: "", dot: 6, kicker: "Horizontal balancer", title: "Imbalance on the plot", story: "A correction weight is added as the vector closes." },
-  { mode: "photo", plate: "weld", hud: "", dot: 7, kicker: "Welding works", title: "Weld bead", story: "A bead is laid along the joint, then the face is machined." },
-  { mode: "photo", plate: "fab", hud: "", dot: 8, kicker: "Fabrication", title: "Made in the shop", story: "A bracket, a guard, a flange, or an Oil pump bush, made from a sample." },
-  { mode: "hud", plate: "", hud: "site", dot: 8, kicker: "On site", title: "On-site pump & motor service", story: "The toolkit goes to the plant." },
-  { mode: "cta", plate: "", hud: "", dot: 8, kicker: "Front desk", title: "Ask our AI engineer for a quote", story: "Send a photo of the part. The desk answers." },
+const STEPS = [
+  {
+    kind: "photo",
+    src: "/images/preview/rotor-shafts.webp",
+    hud: "",
+    frames: [],
+    dot: 1,
+    kicker: "01  Lathe",
+    title: "Thermal Arc Spray",
+    story: "A rotor journal takes metal while it turns.",
+    mega: "SPRAY",
+  },
+  {
+    kind: "photo",
+    src: "/images/preview/lathe-finish.webp",
+    hud: "",
+    frames: [],
+    dot: 2,
+    kicker: "02  Lathe",
+    title: "Finishing",
+    story: "The cutting pass leaves a bright machined surface.",
+    mega: "FINISH",
+  },
+  {
+    kind: "photo",
+    src: "/images/preview/housing-lathe.webp",
+    srcB: "/images/preview/gearbox-bore.webp",
+    hud: "",
+    frames: [],
+    dot: 3,
+    kicker: "03  Housings",
+    title: "Bearing housing",
+    story: "Motor and gearbox bores are sprayed, then bored true.",
+    mega: "BORE",
+  },
+  {
+    kind: "photo",
+    src: "/images/preview/rotors-impellers.webp",
+    hud: "",
+    frames: [],
+    dot: 4,
+    kicker: "04  Horizontal balancer",
+    title: "Setting the standard.",
+    story: "A correction weight is added until the plot reads true.",
+    mega: "BALANCE",
+  },
+  {
+    kind: "hud",
+    hud: "weld",
+    frames: [],
+    dot: 5,
+    kicker: "05  Welding works",
+    title: "Welding works",
+    story: "A bead is laid along the joint.",
+    mega: "WELD",
+  },
+  {
+    kind: "hud",
+    hud: "fab",
+    frames: [],
+    dot: 6,
+    kicker: "06  Fabrication",
+    title: "Made in the shop",
+    story: "Brackets, flanges, guards and an Oil pump bush, made from a sample.",
+    mega: "BUILD",
+  },
+  {
+    kind: "hud",
+    hud: "site",
+    frames: [],
+    dot: 7,
+    kicker: "07  On site",
+    title: "On-site pump & motor service",
+    story: "The toolkit goes to the plant.",
+    mega: "ON SITE",
+  },
 ];
 
 if (reduce || !hero || !stage || !platesHost) {
@@ -49,62 +114,57 @@ if (reduce || !hero || !stage || !platesHost) {
 }
 
 function boot() {
-  const plateNodes = {};
-  for (let i = 0; i < PLATES.length; i += 1) {
-    const spec = PLATES[i];
+  const plates = STEPS.map(function (step, index) {
     const plate = document.createElement("div");
     plate.className = "plate";
+    plate.dataset.kind = step.kind;
     const zoom = document.createElement("div");
     zoom.className = "zoom";
-    zoom.style.backgroundImage = "url(\"" + spec.src + "\")";
+    if (step.src) zoom.style.backgroundImage = "url(\"" + step.src + "\")";
     plate.appendChild(zoom);
+    if (step.srcB) {
+      const zoomB = document.createElement("div");
+      zoomB.className = "zoom zoom-b";
+      zoomB.style.backgroundImage = "url(\"" + step.srcB + "\")";
+      plate.appendChild(zoomB);
+    }
+    const canvas = document.createElement("canvas");
+    canvas.className = "seq";
+    canvas.width = 960;
+    canvas.height = 540;
+    plate.appendChild(canvas);
     platesHost.appendChild(plate);
-    plateNodes[spec.key] = { plate: plate, zoom: zoom };
-  }
-  const wear = document.createElement("div");
-  wear.className = "wear";
-  const spray = document.createElement("div");
-  spray.className = "spray-fx";
-  stage.appendChild(wear);
-  stage.appendChild(spray);
-  const bars = [];
-  for (let i = 0; i < 16; i += 1) {
-    const bar = document.createElement("i");
-    ticksHost.appendChild(bar);
-    bars.push(bar);
-  }
-  const wave = new Float32Array(48);
-  for (let i = 0; i < wave.length; i += 1) wave[i] = 0.25 + Math.abs(Math.sin(i * 0.55)) * 0.75;
-  const hudGroups = {
-    motor: document.getElementById("hud-motor"),
-    gear: document.getElementById("hud-gear"),
+    step.frameImages = [];
+    return { plate: plate, zoom: zoom, zoomB: plate.querySelector(".zoom-b"), canvas: canvas, index: index };
+  });
+
+  const hud = {
+    weld: document.getElementById("hud-weld"),
+    fab: document.getElementById("hud-fab"),
     site: document.getElementById("hud-site"),
   };
 
   let heroTop = 0;
   let heroSpan = 1;
+  let stageH = 320;
   let scrollY = window.scrollY || 0;
   let lockedWidth = window.innerWidth;
   let smoothT = 0;
   let last = performance.now();
   let running = true;
   let shown = -1;
-  let stageH = 300;
-  const plateKeys = Object.keys(plateNodes);
-  const samples = [];
-  window.__rfFrameMs = samples;
 
+  function clamp01(value) {
+    return Math.min(1, Math.max(0, value));
+  }
   function measure() {
     const view = window.innerHeight || 700;
     const narrow = window.matchMedia("(max-width: 800px)").matches;
-    hero.style.height = Math.round(view * (narrow ? 8.2 : 8.8)) + "px";
+    hero.style.height = Math.round(view * (narrow ? 6.4 : 7.2)) + "px";
     heroTop = hero.offsetTop;
     heroSpan = Math.max(1, hero.offsetHeight - view);
     stage.clientWidth;
     stageH = stage.clientHeight || stageH;
-  }
-  function clamp01(value) {
-    return Math.min(1, Math.max(0, value));
   }
   measure();
   window.addEventListener("scroll", function () { scrollY = window.scrollY || 0; }, { passive: true });
@@ -118,65 +178,74 @@ function boot() {
     }
   }
 
-  const images = platesHost.querySelectorAll(".zoom");
-  let pending = images.length;
+  const sources = [];
+  STEPS.forEach(function (step) {
+    if (step.src) sources.push(step.src);
+    if (step.srcB) sources.push(step.srcB);
+    (step.frames || []).forEach(function (frame) { sources.push(frame); });
+  });
+  let pending = sources.length;
   function ready() {
     document.documentElement.classList.add("scene-on");
     if (loader) loader.classList.add("is-done");
   }
   if (!pending) ready();
-  for (let i = 0; i < images.length; i += 1) {
-    const probe = new Image();
-    probe.onload = probe.onerror = function () {
+  sources.forEach(function (src) {
+    const image = new Image();
+    image.onload = image.onerror = function () {
       pending -= 1;
       if (pending <= 0) ready();
     };
-    const match = /url\("([^"]+)"\)/.exec(images[i].style.backgroundImage || "");
-    probe.src = match ? match[1] : "";
+    image.src = src;
+  });
+
+  function opacityFor(index, scaled) {
+    const dist = Math.abs(scaled - (index + 0.5));
+    return clamp01(1 - (dist - 0.28) / 0.34);
   }
 
-  function frame(now) {
-    if (!running) return;
-    const raw = (now - last) / 1000;
-    const dt = Math.min(0.05, Math.max(0.001, raw));
-    last = now;
-    samples.push(Math.min(80, raw * 1000));
-    if (samples.length > 90) samples.shift();
-    const target = clamp01((scrollY - heroTop) / heroSpan);
-    smoothT += (target - smoothT) * (1 - Math.exp(-16 * dt));
-    window.__rfT = smoothT;
-    render(smoothT, now);
-    requestAnimationFrame(frame);
-  }
-
-  function render(t, now) {
-    const scaled = Math.min(0.999, t) * STAGES.length;
-    const index = Math.min(STAGES.length - 1, Math.floor(scaled));
+  function render(t) {
+    const scaled = Math.min(STEPS.length - 0.001, t * STEPS.length);
+    const index = Math.min(STEPS.length - 1, Math.floor(scaled));
     const local = scaled - index;
-    const stageSpec = STAGES[index];
-    if (index !== shown) {
-      shown = index;
-      applyStage(stageSpec);
-    }
-    for (let i = 0; i < plateKeys.length; i += 1) {
-      const node = plateNodes[plateKeys[i]];
-      const active = plateKeys[i] === stageSpec.plate;
-      node.plate.style.opacity = active ? "1" : "0";
-      if (active) node.zoom.style.transform = "scale(" + (1.12 - local * 0.08).toFixed(4) + ")";
+    for (let i = 0; i < plates.length; i += 1) {
+      const node = plates[i];
+      const amount = opacityFor(i, scaled);
+      node.plate.style.opacity = amount.toFixed(3);
+      node.plate.style.visibility = amount > 0.02 ? "visible" : "hidden";
+      const near = scaled - i;
+      const scale = 1.1 - clamp01(near) * 0.08;
+      node.zoom.style.transform = "scale(" + scale.toFixed(4) + ") translate3d(0," + ((0.5 - clamp01(near)) * 2.2).toFixed(2) + "%,0)";
+      if (node.zoomB) node.zoomB.style.opacity = clamp01((near - 0.42) / 0.35).toFixed(3);
+      drawSequence(STEPS[i], node, clamp01(near));
     }
     if (scan) {
-      const y = (0.12 + local * 0.7) * stageH;
-      scan.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+      scan.style.transform = "translate3d(0," + ((0.12 + local * 0.7) * stageH).toFixed(1) + "px,0)";
+      scan.style.opacity = STEPS[index].kind === "photo" ? "1" : "0.65";
     }
-    if (shine) {
-      shine.style.opacity = stageSpec.mode === "finish" ? "0.85" : "0";
-      shine.style.transform = "translate3d(" + ((local * 120) - 50).toFixed(1) + "%,0,0)";
+    if (mega) {
+      mega.style.transform = "translate3d(" + ((-6 + t * 10) ).toFixed(2) + "%,0,0)";
+      if (shown !== index) mega.textContent = index === 0 ? LINES[0] : STEPS[index].mega;
     }
-    const phase = Math.floor(now / 70);
-    for (let i = 0; i < bars.length; i += 1) {
-      bars[i].style.transform = "scaleY(" + wave[(i + phase) % wave.length].toFixed(3) + ")";
+    if (index !== shown) {
+      shown = index;
+      const spec = STEPS[index];
+      sticky.classList.toggle("is-balance", spec.dot === 4);
+      sticky.classList.toggle("is-hud", spec.kind === "hud");
+      if (kicker) kicker.textContent = spec.kicker;
+      if (stepTitle) stepTitle.textContent = spec.title;
+      if (story) story.textContent = spec.story;
+      if (stepDots) {
+        const items = stepDots.children;
+        for (let i = 0; i < items.length; i += 1) items[i].classList.toggle("on", i < spec.dot);
+      }
+      const names = ["weld", "fab", "site"];
+      for (let i = 0; i < names.length; i += 1) {
+        if (hud[names[i]]) hud[names[i]].style.display = spec.hud === names[i] ? "block" : "none";
+      }
+      if (polar) polar.style.visibility = spec.dot === 4 ? "visible" : "hidden";
     }
-    if (stageSpec.mode === "balance" && vector && plotDot) {
+    if (STEPS[index].dot === 4 && vector && plotDot) {
       const remain = 1 - local;
       const x = 60 + Math.cos(-0.7) * 34 * remain;
       const y = 60 + Math.sin(-0.7) * 34 * remain;
@@ -188,40 +257,33 @@ function boot() {
       vector.style.stroke = done ? "#3dffb0" : "#ff9a55";
       plotDot.style.fill = done ? "#3dffb0" : "#ff9a55";
       if (ok) ok.style.opacity = done ? "1" : "0";
-      if (done && stepTitle && stepTitle.textContent !== "Dynamic balance: OK") stepTitle.textContent = "Dynamic balance: OK";
-      if (done && story && story.textContent !== "The plot is centred. The rotor can go back.") story.textContent = "The plot is centred. The rotor can go back.";
+      if (done && stepTitle && stepTitle.textContent !== "Dynamic balance: OK") {
+        stepTitle.textContent = "Dynamic balance: OK";
+      }
     }
-    if (stageSpec.mode === "finish" && local > 0.55 && stepTitle && stepTitle.textContent !== "Surface finish restored") {
-      stepTitle.textContent = "Surface finish restored";
-    }
+    if (sticky) sticky.style.setProperty("--step", local.toFixed(3));
   }
 
-  function applyStage(spec) {
-    sticky.classList.toggle("is-title", spec.mode === "title" || spec.mode === "cta");
-    sticky.classList.toggle("is-cta", spec.mode === "cta");
-    sticky.classList.toggle("is-scan", spec.mode === "scan");
-    sticky.classList.toggle("is-spray", spec.mode === "spray");
-    sticky.classList.toggle("is-finish", spec.mode === "finish");
-    sticky.classList.toggle("is-hud", spec.mode === "hud");
-    sticky.classList.toggle("is-photo", spec.mode === "photo" || spec.mode === "balance" || spec.mode === "scan" || spec.mode === "spray" || spec.mode === "finish");
-    const keys = Object.keys(plateNodes);
-    for (let i = 0; i < keys.length; i += 1) {
-      plateNodes[keys[i]].plate.classList.toggle("on", keys[i] === spec.plate);
-    }
-    const groups = ["motor", "gear", "site"];
-    for (let i = 0; i < groups.length; i += 1) {
-      if (hudGroups[groups[i]]) hudGroups[groups[i]].style.display = spec.hud === groups[i] ? "block" : "none";
-    }
-    if (kicker) kicker.textContent = spec.kicker;
-    if (stepTitle) stepTitle.textContent = spec.title;
-    if (story) story.textContent = spec.story;
-    if (cta) cta.hidden = spec.mode !== "cta";
-    if (polar) polar.style.visibility = spec.mode === "balance" ? "visible" : "hidden";
-    if (ticksHost) ticksHost.style.visibility = spec.mode === "title" || spec.mode === "cta" ? "hidden" : "visible";
-    if (stepDots) {
-      const items = stepDots.children;
-      for (let i = 0; i < items.length; i += 1) items[i].classList.toggle("on", i < spec.dot);
-    }
+  function drawSequence(step, node, local) {
+    if (!step.frames || !step.frames.length) return;
+    const frame = Math.min(step.frames.length - 1, Math.floor(local * step.frames.length));
+    if (node.plate.dataset.frame === String(frame)) return;
+    const image = step.frameImages[frame];
+    if (!image || !image.complete) return;
+    node.plate.dataset.frame = String(frame);
+    const ctx = node.canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0, node.canvas.width, node.canvas.height);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const raw = (now - last) / 1000;
+    const dt = Math.min(0.05, Math.max(0.001, raw));
+    last = now;
+    const target = clamp01((scrollY - heroTop) / heroSpan);
+    smoothT += (target - smoothT) * (1 - Math.exp(-16 * dt));
+    render(smoothT);
+    requestAnimationFrame(frame);
   }
 
   document.addEventListener("visibilitychange", function () {
@@ -240,6 +302,15 @@ function boot() {
       requestAnimationFrame(frame);
     } else if (!next) running = false;
   }
+
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && cursor) {
+    document.documentElement.classList.add("fine");
+    cursor.hidden = false;
+    window.addEventListener("pointermove", function (event) {
+      cursor.style.transform = "translate3d(" + event.clientX + "px," + event.clientY + "px,0)";
+    }, { passive: true });
+  }
+
   requestAnimationFrame(frame);
 }
 
