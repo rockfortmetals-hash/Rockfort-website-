@@ -61,6 +61,13 @@ test("html rewrite keeps the office landline in JSON-LD", () => {
   assert.match(clean, /\/js\/front-desk\.js/);
 });
 
+test("html rewrite keeps the office call link and the workshop WhatsApp link", () => {
+  const html = '<html><body><a href="tel:+60333410644">Call</a><a href="https://wa.me/60163513233">WhatsApp</a></body></html>';
+  const clean = prepareHtml(html);
+  assert.match(clean, /href="tel:\+60333410644"/);
+  assert.match(clean, /href="https:\/\/wa\.me\/60163513233"/);
+});
+
 function words(text) {
   return String(text || "").replace(/[?!.]/g, "").trim().split(/\s+/).filter(Boolean).length;
 }

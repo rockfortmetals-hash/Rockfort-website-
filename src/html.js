@@ -30,7 +30,7 @@ export function prepareHtml(html) {
   next = next.replace(/WhatsApp:\s*/gi, "");
   next = next.replace(/Call or WhatsApp Kana on\s*,?\s*or email/gi, "Email");
   next = next.replace(/Call Kana, send a WhatsApp message, or email/gi, "Use the chat button or email");
-  next = next.replace(/Tel:\s*(?:\|\s*)?/gi, "");
+  next = next.replace(/(^|[\s>])Tel:\s*(?:\|\s*)?/gi, "$1");
   next = next.replace(/\(\s*Kana\s*\)/gi, "");
   if (!next.includes("/js/front-desk.js") && /<\/body>/i.test(next)) {
     next = next.replace(/<\/body>/i, `  ${CHAT_TAG}\n</body>`);
