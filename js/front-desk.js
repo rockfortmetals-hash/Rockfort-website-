@@ -15,6 +15,11 @@
     choices: ["Repair", "Fabricate", "Service"],
     sitekey: "",
     widgetId: null,
+    token: "",
+    tokenAt: 0,
+    solving: false,
+    tokenWaiters: [],
+    cleared: false,
     sending: false,
   };
 
@@ -219,6 +224,7 @@
     launcher.setAttribute("aria-expanded", "true");
     var field = panel.querySelector("textarea");
     if (field) field.focus();
+    ensureWidget();
   }
 
   function closePanel() {
@@ -237,6 +243,9 @@
       button.type = "button";
       button.addEventListener("click", function () {
         bubble.remove();
+        state.token = "";
+        state.cleared = false;
+        refreshWidget();
         sendMessage(retryText);
       });
       bubble.appendChild(button);
@@ -253,76 +262,131 @@
     return (payload && payload.error) || "The front desk could not reply. Please email connect@rockfortindustries.com.";
   }
 
-  function waitForTurnstile() {
-    return new Promise(function (resolve) {
-      var started = Date.now();
-      (function poll() {
-        if (!state.sitekey || window.turnstile || Date.now() - started > 8000) resolve();
-        else setTimeout(poll, 100);
-      })();
-    });
+  function deliverToken(value) {
+    state.solving = false;
+    state.token = value || "";
+    state.tokenAt = state.token ? Date.now() : 0;
+    if (!state.tokenWaiters.length) return;
+    var waiters = state.tokenWaiters;
+    state.tokenWaiters = [];
+    var issued = state.token;
+    state.token = "";
+    waiters.forEach(function (fn) { fn(issued); });
+    if (issued) setTimeout(refreshWidget, 0);
   }
 
-  function obtainToken() {
+  function kickWidget() {
+    if (!window.turnstile || state.widgetId === null || state.solving || state.token) return;
+    state.solving = true;
+    try {
+      window.turnstile.execute(state.widgetId);
+    } catch (error) {
+      state.solving = false;
+    }
+  }
+
+  function ensureWidget() {
+    if (!state.sitekey || !window.turnstile) return;
+    var slot = document.querySelector(".rf-turnstile");
+    if (!slot) return;
+    if (state.widgetId !== null) {
+      kickWidget();
+      return;
+    }
+    try {
+      state.widgetId = window.turnstile.render(slot, {
+        sitekey: state.sitekey,
+        theme: "dark",
+        appearance: "always",
+        execution: "execute",
+        callback: function (value) { deliverToken(value); },
+        "error-callback": function () { deliverToken(""); },
+        "expired-callback": function () {
+          state.token = "";
+          state.solving = false;
+          refreshWidget();
+        },
+      });
+      kickWidget();
+    } catch (error) {
+      state.widgetId = null;
+      state.solving = false;
+    }
+  }
+
+  function refreshWidget() {
+    state.token = "";
+    state.solving = false;
+    if (!window.turnstile || state.widgetId === null) {
+      ensureWidget();
+      return;
+    }
+    try {
+      window.turnstile.reset(state.widgetId);
+      setTimeout(kickWidget, 50);
+      return;
+    } catch (error) {
+      try { window.turnstile.remove(state.widgetId); } catch (ignore) { /* slot is rebuilt below */ }
+      state.widgetId = null;
+      var slot = document.querySelector(".rf-turnstile");
+      if (slot) slot.replaceChildren();
+      ensureWidget();
+      return;
+    }
+  }
+
+  function waitForToken() {
     return new Promise(function (resolve) {
+      if (!state.sitekey) {
+        resolve("");
+        return;
+      }
+      var fresh = state.token && Date.now() - state.tokenAt < 240000;
+      if (fresh) {
+        var ready = state.token;
+        state.token = "";
+        setTimeout(refreshWidget, 0);
+        resolve(ready);
+        return;
+      }
       var settled = false;
       function finish(value) {
         if (settled) return;
         settled = true;
         resolve(value || "");
       }
-      if (!state.sitekey || !window.turnstile) {
+      var timer = setTimeout(function () {
+        state.tokenWaiters = state.tokenWaiters.filter(function (fn) { return fn !== onToken; });
         finish("");
-        return;
-      }
-      var timer = setTimeout(function () { finish(""); }, 15000);
-      function done(value) {
+      }, 20000);
+      function onToken(value) {
         clearTimeout(timer);
         finish(value);
       }
-      try {
-        var slot = document.querySelector(".rf-turnstile");
-        if (!slot) {
-          done("");
-          return;
-        }
-        if (state.widgetId !== null) {
-          try { window.turnstile.remove(state.widgetId); } catch (ignore) { /* replaced below */ }
-          state.widgetId = null;
-        }
-        slot.replaceChildren();
-        state.widgetId = window.turnstile.render(slot, {
-          sitekey: state.sitekey,
-          theme: "dark",
-          appearance: "always",
-          execution: "execute",
-          callback: function (value) { done(value); },
-          "error-callback": function () { done(""); },
-          "expired-callback": function () { done(""); },
-        });
-        window.turnstile.execute(state.widgetId);
-      } catch (error) {
-        done("");
+      state.tokenWaiters.push(onToken);
+      if (window.turnstile) ensureWidget();
+      else {
+        var started = Date.now();
+        (function poll() {
+          if (settled) return;
+          if (window.turnstile) ensureWidget();
+          else if (Date.now() - started < 8000) setTimeout(poll, 100);
+        })();
       }
-    });
-  }
-
-  function token() {
-    return waitForTurnstile().then(function () {
-      if (!state.sitekey || !window.turnstile) return "";
-      return obtainToken().then(function (value) {
-        if (value) return value;
-        return obtainToken();
-      });
     });
   }
 
   function mountTurnstile(sitekey) {
     state.sitekey = sitekey || "";
-    if (!state.sitekey || window.turnstile) return;
+    if (!state.sitekey) return;
+    if (window.turnstile) {
+      ensureWidget();
+      return;
+    }
     var script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
+    script.onload = function () { ensureWidget(); };
     document.head.appendChild(script);
   }
 
@@ -440,7 +504,14 @@
     var typing = el("div", "rf-typing", "…");
     log.appendChild(typing);
     try {
-      var turnstileToken = await token();
+      var turnstileToken = state.cleared ? "" : await waitForToken();
+      if (!state.cleared && state.sitekey && !turnstileToken) {
+        typing.remove();
+        state.messages.pop();
+        renderMessages();
+        showError("The check didn't finish. Tap Retry.", content);
+        return;
+      }
       var body = {
         messages: state.messages.map(function (message) {
           return { role: message.role, content: message.content };
@@ -455,6 +526,7 @@
       var response = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(body),
       });
       var payload = await response.json();
@@ -462,9 +534,16 @@
       if (!response.ok) {
         state.messages.pop();
         renderMessages();
+        var reason = payload && typeof payload.reason === "string" ? payload.reason : "";
+        if (reason === "missing-token" || reason.indexOf("siteverify-rejected") === 0 || reason.indexOf("hostname-mismatch") === 0) {
+          state.cleared = false;
+          state.token = "";
+          refreshWidget();
+        }
         showError(friendlyError(payload), content);
         return;
       }
+      state.cleared = true;
       state.messages.push({ role: "assistant", content: payload.reply });
       state.choices = Array.isArray(payload.choices) ? payload.choices : [];
       if (payload.notifiedFingerprint) state.notifiedFingerprint = payload.notifiedFingerprint;

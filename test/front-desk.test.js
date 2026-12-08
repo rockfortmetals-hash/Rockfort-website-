@@ -450,9 +450,11 @@ test("the widget starts clean, offers New chat, and attaches photos from the pho
   assert.match(source, /Servis/);
   assert.match(source, /appearance: "always"/);
   assert.match(source, /"rf-retry", "Retry"/);
-  assert.match(source, /return obtainToken\(\)/);
+  assert.match(source, /turnstile\.reset/);
+  assert.match(source, /credentials:\s*"same-origin"/);
+  assert.match(source, /waitForToken/);
   assert.doesNotMatch(source, /interaction-only/);
-  assert.doesNotMatch(source, /turnstile\.reset/);
+  assert.doesNotMatch(source, /remoteip/);
 });
 
 test("turnstile failures name the reason and keep the secret out of the response", async () => {
@@ -500,12 +502,43 @@ test("turnstile failures name the reason and keep the secret out of the response
     const mismatch = await (await chat({ turnstileToken: token })).json();
     assert.equal(mismatch.reason, "hostname-mismatch");
 
-    globalThis.fetch = async () => new Response(JSON.stringify({
-      success: true,
-      hostname: "rockfortindustries.com",
-    }));
+    const calls = [];
+    globalThis.fetch = async (_url, init) => {
+      calls.push(String(init && init.body));
+      return new Response(JSON.stringify({
+        success: true,
+        hostname: "www.rockfortindustries.com",
+      }));
+    };
     const accepted = await chat({ turnstileToken: token });
     assert.equal(accepted.status, 200);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].includes("remoteip"), false);
+    const setCookie = accepted.headers.get("set-cookie") || "";
+    assert.match(setCookie, /rf_desk=/);
+    assert.match(setCookie, /HttpOnly/);
+    assert.match(setCookie, /SameSite=Lax/);
+    assert.equal(setCookie.includes(secret), false);
+    assert.equal(setCookie.includes(token), false);
+
+    globalThis.fetch = async () => {
+      throw new Error("siteverify should not run during the session");
+    };
+    const replay = await worker.fetch(new Request("https://rockfortindustries.com/api/chat", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: setCookie.split(";")[0],
+      },
+      body: JSON.stringify({
+        messages: [{ role: "user", content: "hello again" }],
+      }),
+    }), {
+      TURNSTILE_SECRET: secret,
+      TURNSTILE_SITEKEY: sitekey,
+      TURNSTILE_HOSTNAMES: "rockfortindustries.com",
+    });
+    assert.equal(replay.status, 200);
 
     const dumped = JSON.stringify({ missing, rejected, mismatch }) + logs.join("\n");
     assert.equal(dumped.includes(secret), false);

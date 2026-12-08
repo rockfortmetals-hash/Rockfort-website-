@@ -7,14 +7,13 @@ const MAX_BODY = 6_500_000;
 
 let lastCaptured = null;
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-    },
-  });
+function json(body, status = 200, extraHeaders) {
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  };
+  if (extraHeaders) Object.assign(headers, extraHeaders);
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 function isLocal(request) {
@@ -39,9 +38,93 @@ async function rateLimit(request, env) {
   return Boolean(result && result.success);
 }
 
+const SESSION_COOKIE = "rf_desk";
+const SESSION_MS = 10 * 60 * 1000;
+const BUILTIN_TURNSTILE_HOSTS = [
+  "rockfortindustries.com",
+  "www.rockfortindustries.com",
+  "rockfort-metals.rockfortmetals.workers.dev",
+];
+
 function turnstileCodes(result) {
   const codes = result && Array.isArray(result["error-codes"]) ? result["error-codes"] : [];
   return codes.map((code) => String(code).slice(0, 80)).filter(Boolean).slice(0, 8);
+}
+
+function turnstileHost(result) {
+  const host = result && typeof result.hostname === "string" ? result.hostname.trim().toLowerCase() : "";
+  return host.slice(0, 120);
+}
+
+function allowedTurnstileHosts(env) {
+  const extra = String(env.TURNSTILE_HOSTNAMES || "")
+    .split(",")
+    .map((host) => host.trim().toLowerCase())
+    .filter(Boolean);
+  return new Set(BUILTIN_TURNSTILE_HOSTS.concat(extra));
+}
+
+function readCookie(request, name) {
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    if (trimmed.slice(0, eq) === name) return trimmed.slice(eq + 1);
+  }
+  return "";
+}
+
+function safeEqual(left, right) {
+  const a = String(left);
+  const b = String(right);
+  const length = Math.max(a.length, b.length);
+  let diff = a.length === b.length ? 0 : 1;
+  for (let i = 0; i < length; i += 1) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+async function sessionMac(secret, payload) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function issueSession(secret) {
+  const exp = Date.now() + SESSION_MS;
+  const payload = `v1.${exp}`;
+  const mac = await sessionMac(secret, payload);
+  return `${payload}.${mac}`;
+}
+
+async function sessionValid(secret, value) {
+  if (!secret || typeof value !== "string") return false;
+  const match = /^v1\.(\d+)\.([0-9a-f]{64})$/.exec(value);
+  if (!match) return false;
+  const exp = Number(match[1]);
+  if (!Number.isFinite(exp) || exp < Date.now() || exp > Date.now() + SESSION_MS + 5000) return false;
+  const expected = await sessionMac(secret, `v1.${match[1]}`);
+  return safeEqual(expected, match[2]);
+}
+
+function sessionHeader(request, value) {
+  const parts = [
+    `${SESSION_COOKIE}=${value}`,
+    "HttpOnly",
+    "SameSite=Lax",
+    "Path=/api/chat",
+    `Max-Age=${Math.round(SESSION_MS / 1000)}`,
+  ];
+  if (new URL(request.url).protocol === "https:") parts.push("Secure");
+  return parts.join("; ");
 }
 
 async function verifyTurnstile(request, env, token) {
@@ -51,37 +134,40 @@ async function verifyTurnstile(request, env, token) {
       ? { ok: true }
       : { ok: false, status: 503, error: "Chat is not configured yet. Please email connect@rockfortindustries.com.", reason: "not-configured" };
   }
+  if (await sessionValid(secret, readCookie(request, SESSION_COOKIE))) {
+    return { ok: true, session: true };
+  }
   if (typeof token !== "string" || !token.trim() || token.length > 2048) {
     console.log("turnstile missing-token");
     return { ok: false, status: 403, error: "The check didn't finish. Please retry.", reason: "missing-token" };
   }
   try {
+    // remoteip is omitted on purpose. iPhone Safari (Private Relay / Hide IP,
+    // or IPv6 for the widget and IPv4 for the page) solves Turnstile on a
+    // different address than CF-Connecting-IP. Binding that address makes
+    // Siteverify reject a token the widget already marked Success.
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         secret,
         response: token,
-        remoteip: request.headers.get("CF-Connecting-IP") || "",
       }),
       signal: AbortSignal.timeout(10000),
     });
     const result = await response.json();
+    const host = turnstileHost(result);
     if (!result.success) {
       const codes = turnstileCodes(result);
       const reason = codes.length ? `siteverify-rejected:${codes.join(",")}` : "siteverify-rejected";
-      console.log("turnstile", reason);
+      console.log("turnstile", reason, host ? `host=${host}` : "host=");
       return { ok: false, status: 403, error: "The check was rejected. Please retry.", reason };
     }
-    const allowed = String(env.TURNSTILE_HOSTNAMES || "")
-      .split(",")
-      .map((host) => host.trim())
-      .filter(Boolean);
-    if (allowed.length && result.hostname && !allowed.includes(result.hostname)) {
-      console.log("turnstile hostname-mismatch");
+    if (host && !allowedTurnstileHosts(env).has(host)) {
+      console.log("turnstile hostname-mismatch", `host=${host}`);
       return { ok: false, status: 403, error: "This page couldn't be verified. Please retry.", reason: "hostname-mismatch" };
     }
-    return { ok: true };
+    return { ok: true, fresh: true };
   } catch {
     console.log("turnstile siteverify-unreachable");
     return { ok: false, status: 403, error: "Verification could not be checked. Please retry.", reason: "siteverify-unreachable" };
@@ -141,8 +227,18 @@ async function handleChat(request, env) {
     if (turnstile.reason) failure.reason = turnstile.reason;
     return json(failure, turnstile.status);
   }
+  let sessionCookie = "";
+  if (turnstile.fresh && env.TURNSTILE_SECRET) {
+    sessionCookie = sessionHeader(request, await issueSession(env.TURNSTILE_SECRET));
+  }
+  const finish = (response) => {
+    if (!sessionCookie) return response;
+    const headers = new Headers(response.headers);
+    headers.set("Set-Cookie", sessionCookie);
+    return new Response(response.body, { status: response.status, headers });
+  };
   const photos = normalizePhotos(body.photos);
-  if (photos.error) return json({ error: photos.error }, 400);
+  if (photos.error) return finish(json({ error: photos.error }, 400));
   const preference = body.language === "en" || body.language === "ms" ? body.language : "auto";
   const result = await assistantReply(parsed.messages, preference, env);
   result.lead.photos = photos.photos;
@@ -167,14 +263,14 @@ async function handleChat(request, env) {
     if (emailSent) notifiedFingerprint = fp;
     else result.reply = deliveryNote(result.language, false);
   }
-  return json({
+  return finish(json({
     reply: result.reply,
     language: result.language,
     leadComplete: result.leadComplete,
     emailSent,
     notifiedFingerprint,
     choices: Array.isArray(result.choices) ? result.choices : [],
-  });
+  }));
 }
 
 function permanentRedirect(location) {

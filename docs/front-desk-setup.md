@@ -90,9 +90,12 @@ The Worker sends with the `EMAIL` binding (`send_email` in `wrangler.jsonc`). No
 ## 5. Turnstile
 
 1. Create a Turnstile widget (Managed or Invisible) for:
+   - `rockfortindustries.com`
+   - `www.rockfortindustries.com`
    - `rockfort-metals.rockfortmetals.workers.dev`
-   - `rockfortindustries.com` when that host is live
    - `localhost` only if you want local checks against the real widget
+
+The Worker does not send `remoteip` to Siteverify. iPhone Safari can solve the widget on a different address (Private Relay, Hide IP, or IPv6) than the address on the chat request. Binding those addresses rejects a token the widget already marked Success. After a token passes, the Worker sets a first-party `rf_desk` cookie for 10 minutes so later messages and photo uploads are not a second use of that token. Retry resets the widget with `turnstile.reset` and waits for a new token. Quick replies wait for the token instead of starting a second challenge.
 2. Invisible mode needs the Turnstile privacy-policy link. The widget footer already has it.
 3. Store the keys:
 
@@ -107,7 +110,7 @@ npx wrangler secret put TURNSTILE_SITEKEY
 npx wrangler secret put TURNSTILE_HOSTNAMES
 ```
 
-Use a comma-separated list such as `rockfort-metals.rockfortmetals.workers.dev,rockfortindustries.com`. Do not include `localhost` in production.
+Use a comma-separated list if you need an extra host. The Worker already allows `rockfortindustries.com`, `www.rockfortindustries.com`, and `rockfort-metals.rockfortmetals.workers.dev`. Do not include `localhost` in production.
 
 Until `TURNSTILE_SECRET` is set, `/api/chat` refuses requests that are not from localhost.
 
