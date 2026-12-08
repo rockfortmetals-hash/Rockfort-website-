@@ -203,7 +203,7 @@
 .rf-turnstile { padding: 0 0.75rem; background: #111827; }
 
 @media (max-width: 640px) {
-  .rf-launcher { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 54px; height: 54px; }
+  .rf-launcher { right: 14px; bottom: calc(62px + env(safe-area-inset-bottom)); width: 54px; height: 54px; }
   .rf-launcher[aria-expanded="true"] { display: none; }
   .rf-panel {
     inset: 0;

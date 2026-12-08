@@ -289,6 +289,33 @@ function redirectTarget(url) {
   return "";
 }
 
+function canonicalRedirect(url) {
+  const pathTarget = redirectTarget(url);
+  const www = url.hostname === "www.rockfortindustries.com";
+  if (!www && !pathTarget) return "";
+  if (www) {
+    const dest = new URL(url.href);
+    dest.hostname = "rockfortindustries.com";
+    if (pathTarget) {
+      const split = pathTarget.indexOf("?");
+      dest.pathname = split === -1 ? pathTarget : pathTarget.slice(0, split);
+      dest.search = split === -1 ? "" : pathTarget.slice(split);
+    }
+    return dest.toString();
+  }
+  return pathTarget;
+}
+
+function cacheHeaders(response, pathname) {
+  const headers = new Headers(response.headers);
+  if (/\.(?:webp|jpe?g|png|gif|ico|svg|css|js|woff2)$/i.test(pathname)) {
+    headers.set("cache-control", "public, max-age=604800");
+  } else if (pathname.endsWith(".html") || !pathname.includes(".")) {
+    headers.set("cache-control", "public, max-age=0, must-revalidate");
+  }
+  return headers;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -302,13 +329,25 @@ export default {
     if (url.pathname === "/api/chat" && request.method === "POST") return handleChat(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     if (request.method === "GET" || request.method === "HEAD") {
-      const target = redirectTarget(url);
+      const target = canonicalRedirect(url);
       if (target) return permanentRedirect(target);
     }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Not found", { status: 404 });
     if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return new Response("Not found", { status: 404 });
     const asset = await env.ASSETS.fetch(request);
-    if (request.method === "HEAD") return asset;
-    return rewriteHtml(asset);
+    if (asset.status === 404 && url.pathname !== "/404.html") {
+      const missing = await env.ASSETS.fetch(new Request(new URL("/404.html", request.url), request));
+      const page = await rewriteHtml(missing);
+      const headers = cacheHeaders(page, "/404.html");
+      return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
+    }
+    const headers = cacheHeaders(asset, url.pathname);
+    if (request.method === "HEAD") return new Response(null, { status: asset.status, headers });
+    if ((asset.headers.get("content-type") || "").includes("text/html")) {
+      const page = await rewriteHtml(asset);
+      const htmlHeaders = cacheHeaders(page, url.pathname);
+      return new Response(page.body, { status: page.status, headers: htmlHeaders });
+    }
+    return new Response(asset.body, { status: asset.status, headers });
   },
 };

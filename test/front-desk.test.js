@@ -25,7 +25,7 @@ function walk(dir, out = []) {
 
 test("served pages do not contain the personal mobile or WhatsApp links", () => {
   const files = walk(root).filter((path) => /\.(html|css|js)$/.test(path) && !path.includes(`${join("src")}`) && !path.includes(`${join("test")}`));
-  const banned = [personalIntl, personalLocal, "6016" + "2053556", "wa.me", "whatsapp-float", privateInbox];
+  const banned = [personalIntl, personalLocal, "6016" + "2053556", "wa.me/60" + "162053556", "whatsapp-float", privateInbox];
   for (const path of files) {
     const text = readFileSync(path, "utf8");
     for (const needle of banned) {

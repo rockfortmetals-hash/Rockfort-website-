@@ -102,14 +102,14 @@ const TOPICS = [
   {
     id: "location",
     test: /where are you|your address|alamat|lokasi bengkel|where is the workshop/i,
-    en: `The workshop is Rockfort Metal Coating Sdn Bhd, No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. The public email is ${PUBLIC_EMAIL}.`,
+    en: `The only workshop is Rockfort Metal Coating Sdn Bhd, No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. The office line is +603-3341 0644. The public email is ${PUBLIC_EMAIL}. There are no other branches.`,
     ms: `Bengkel Rockfort Metal Coating Sdn Bhd ada di No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. E-mel awam ialah ${PUBLIC_EMAIL}.`,
   },
   {
     id: "hours",
     test: /after-?hours|working hours|waktu bekerja|shutdown support|sokongan shutdown/i,
-    en: "The site offers after-hours and shutdown support when a stoppage cannot wait. Exact hours are not published.",
-    ms: "Laman ini menawarkan sokongan luar waktu dan shutdown apabila henti kerja tidak boleh tunggu. Waktu tepat tidak disiarkan.",
+    en: "The workshop is open Monday to Saturday, 08:00 to 17:30. After-hours and shutdown support are offered when a stoppage cannot wait.",
+    ms: "Bengkel dibuka Isnin hingga Sabtu, 08:00 hingga 17:30. Sokongan luar waktu dan shutdown ditawarkan apabila henti kerja tidak boleh tunggu.",
   },
   {
     id: "about",

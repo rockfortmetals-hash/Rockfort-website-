@@ -46,14 +46,42 @@ test("homepage names Rockfort Metal Coating Klang and does not add a phone or so
 
   const json = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)[1];
   const data = JSON.parse(json);
-  assert.deepEqual(data["@type"], ["LocalBusiness", "Organization"]);
+  assert.deepEqual(data["@type"], ["LocalBusiness", "ProfessionalService", "Organization"]);
   assert.deepEqual(data.alternateName, ["Rockfort", "Rockfort Metal Coating", "Rockfort Metal Coating Klang"]);
   assert.equal(data.geo.latitude, 3.050884);
   assert.equal(data.geo.longitude, 101.472664);
   assert.deepEqual(data.openingHoursSpecification.dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
   assert.equal(data.openingHoursSpecification.opens, "08:00");
   assert.equal(data.openingHoursSpecification.closes, "17:30");
-  assert.deepEqual(data.areaServed.map((place) => place.name), ["Klang", "Selangor"]);
-  assert.equal(Object.hasOwn(data, "telephone"), false);
+  assert.equal(data.telephone, "+603-3341 0644");
+  assert.ok(data.areaServed.some((place) => place.name === "Malaysia"));
+  assert.ok(data.areaServed.some((place) => place.name === "Selangor"));
+  assert.ok(data.areaServed.some((place) => place.name === "Kuala Lumpur"));
+  assert.ok(data.areaServed.some((place) => place.name === "Johor"));
   assert.equal(Object.hasOwn(data, "sameAs"), false);
+});
+
+test("www redirects to the apex and unknown pages use the 404", async () => {
+  const www = await worker.fetch(new Request("https://www.rockfortindustries.com/services/"), {
+    ASSETS: { fetch: async () => new Response("no", { status: 404, headers: { "content-type": "text/html" } }) },
+  });
+  assert.equal(www.status, 301);
+  assert.equal(www.headers.get("location"), "https://rockfortindustries.com/services");
+
+  const missing = await worker.fetch(new Request("https://rockfortindustries.com/not-a-page"), {
+    ASSETS: {
+      fetch: async (request) => {
+        const url = new URL(request.url);
+        if (url.pathname === "/404.html") {
+          return new Response("<html><body><h1>This page is not here</h1></body></html>", {
+            status: 200,
+            headers: { "content-type": "text/html" },
+          });
+        }
+        return new Response("missing", { status: 404, headers: { "content-type": "text/plain" } });
+      },
+    },
+  });
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /This page is not here/);
 });

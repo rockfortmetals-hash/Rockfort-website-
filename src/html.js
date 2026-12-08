@@ -10,7 +10,10 @@ const TEL_ANCHOR = new RegExp(
   "<a\\b[^>]*href=[\"']tel:[^\"']*" + INTL + "[^\"']*[\"'][^>]*>[\\s\\S]*?<\\/a>",
   "gi",
 );
-const WA_ANCHOR = /<a\b[^>]*(?:wa\.me|api\.whatsapp\.com|whatsapp-float)[^>]*>[\s\S]*?<\/a>/gi;
+const WA_ANCHOR = new RegExp(
+  "<a\\b[^>]*(?:wa\\.me\\/?" + INTL + "|api\\.whatsapp\\.com[^\"']*" + INTL + "|whatsapp-float)[^>]*>[\\s\\S]*?<\\/a>",
+  "gi",
+);
 const TELEPHONE_KEY = new RegExp(
   '"telephone"\\s*:\\s*"[^"]*(?:\\+?' + INTL + "|" + LOCAL + ')[^"]*"\\s*,?\\s*',
   "gi",
