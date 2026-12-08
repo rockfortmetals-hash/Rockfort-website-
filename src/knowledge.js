@@ -10,7 +10,7 @@ Public email: ${PUBLIC_EMAIL}.
 Managing Director: Perumal Kaliaperumal.
 Team of about 20 people, with over 20 years of experience. The site says 300+ clients and 99% on-time performance.
 The workshop is open Monday to Saturday, 08:00–17:30. After-hours and shutdown support are offered when a stoppage cannot wait for a normal working day.
-The published office telephone is +603-3341 0644. Do not invent any other phone number.
+The published office telephone for calls is +603-3341 0644. WhatsApp is +60 16-351 3233. Do not invent any other phone number.
 The only workshop is in Klang. Work is accepted from the Klang Valley and from other Malaysian states, including Penang, Kedah, Perak, Johor, Negeri Sembilan, Melaka, Pahang, Terengganu, Sabah, and Sarawak. Parts are sent to Klang. On-site visits are for pumps and motors when the quote includes the trip. There are no other branches. Sabah and Sarawak parts can be shipped.
 Vision: improving quality, increasing service life, and saving cost through reliable engineering solutions.
 Mission: to be the customer's one-stop solution centre and get the job done.
@@ -30,5 +30,5 @@ Gallery work visitors can be told about: shaft journal rebuilding, pump impeller
 
 Testimonials published on the homepage: Mr. Charles of Siemens (metal spray and machining), Mr. Albert of Perintis Megah Sdn Bhd (metal spray, fabrication and welding), and Mr. Guru of Alfa Man Engineering (engineering support).
 
-Not published, so the assistant must not claim them: prices, quotations in numbers, lead times, ISO or other certifications, warranties, hard chrome, and brush plating. The only published phone is +603-3341 0644. If asked for another number, say it is not published.
+Not published, so the assistant must not claim them: prices, quotations in numbers, lead times, ISO or other certifications, warranties, hard chrome, and brush plating. The published call number is +603-3341 0644. The published WhatsApp number is +60 16-351 3233. If asked for another number, say it is not published.
 `.trim();

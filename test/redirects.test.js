@@ -54,6 +54,9 @@ test("homepage names Rockfort Metal Coating Klang and does not add a phone or so
   assert.equal(data.openingHoursSpecification.opens, "08:00");
   assert.equal(data.openingHoursSpecification.closes, "17:30");
   assert.equal(data.telephone, "+603-3341 0644");
+  assert.match(html, /href="tel:\+60333410644"/);
+  assert.match(html, /href="https:\/\/wa\.me\/60163513233"/);
+  assert.doesNotMatch(html, /wa\.me\/60333410644/);
   assert.ok(data.areaServed.some((place) => place.name === "Malaysia"));
   assert.ok(data.areaServed.some((place) => place.name === "Selangor"));
   assert.ok(data.areaServed.some((place) => place.name === "Kuala Lumpur"));
