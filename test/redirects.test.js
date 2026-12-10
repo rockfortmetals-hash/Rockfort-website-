@@ -88,3 +88,33 @@ test("www redirects to the apex and unknown pages use the 404", async () => {
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /This page is not here/);
 });
+
+test("static assets cache for a year and pages inline style.css", async () => {
+  const css = "body{background:#0f766e}/*</style>*/";
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        const url = new URL(request.url);
+        if (url.pathname === "/css/style.css") {
+          return new Response(css, { headers: { "content-type": "text/css" } });
+        }
+        if (url.pathname === "/images/logo.webp") {
+          return new Response("img", { headers: { "content-type": "image/webp" } });
+        }
+        if (url.pathname === "/contact") {
+          return new Response('<html><head><link rel="stylesheet" href="css/style.css"></head><body></body></html>', {
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response("missing", { status: 404, headers: { "content-type": "text/plain" } });
+      },
+    },
+  };
+  const image = await worker.fetch(new Request("https://rockfortindustries.com/images/logo.webp"), env);
+  assert.equal(image.headers.get("cache-control"), "public, max-age=31536000, immutable");
+  const page = await worker.fetch(new Request("https://rockfortindustries.com/contact"), env);
+  const html = await page.text();
+  assert.equal(page.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+  assert.doesNotMatch(html, /href="css\/style\.css"/);
+  assert.match(html, /<style>body\{background:#0f766e\}\/\*<\\\/style>\*\/<\/style>/);
+});

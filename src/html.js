@@ -18,7 +18,8 @@ const TELEPHONE_KEY = new RegExp(
   '"telephone"\\s*:\\s*"[^"]*(?:\\+?' + INTL + "|" + LOCAL + ')[^"]*"\\s*,?\\s*',
   "gi",
 );
-const CHAT_TAG = '<script src="/js/front-desk.js" defer></script>';
+const ASSET_VERSION = "20261210";
+const CHAT_TAG = `<script src="/js/front-desk.js?v=${ASSET_VERSION}" defer></script>`;
 
 export function prepareHtml(html) {
   let next = String(html || "");
@@ -35,6 +36,7 @@ export function prepareHtml(html) {
   if (!next.includes("/js/front-desk.js") && /<\/body>/i.test(next)) {
     next = next.replace(/<\/body>/i, `  ${CHAT_TAG}\n</body>`);
   }
+  next = next.replace(/\/js\/front-desk\.js(?:\?v=\d+)?/g, `/js/front-desk.js?v=${ASSET_VERSION}`);
   return next;
 }
 

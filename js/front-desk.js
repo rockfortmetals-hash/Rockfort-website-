@@ -83,7 +83,7 @@
     if (document.querySelector("link[data-rockfort-chat]")) return;
     var link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/css/chat.css";
+    link.href = "/css/chat.css?v=20261210";
     link.setAttribute("data-rockfort-chat", "1");
     document.head.appendChild(link);
   }
@@ -217,6 +217,20 @@
     if (field) field.focus();
   }
 
+  var turnstileLoad = null;
+
+  function loadTurnstile() {
+    if (turnstileLoad) return turnstileLoad;
+    turnstileLoad = fetch("/api/chat-config")
+      .then(function (response) { return response.json(); })
+      .then(function (payload) {
+        mountTurnstile(payload.sitekey);
+        return state.sitekey;
+      })
+      .catch(function () { return ""; });
+    return turnstileLoad;
+  }
+
   function openPanel() {
     var panel = document.getElementById("rf-panel");
     var launcher = document.querySelector(".rf-launcher");
@@ -224,7 +238,7 @@
     launcher.setAttribute("aria-expanded", "true");
     var field = panel.querySelector("textarea");
     if (field) field.focus();
-    ensureWidget();
+    loadTurnstile().then(function () { ensureWidget(); });
   }
 
   function closePanel() {
@@ -336,7 +350,8 @@
   }
 
   function waitForToken() {
-    return new Promise(function (resolve) {
+    return loadTurnstile().then(function () {
+      return new Promise(function (resolve) {
       if (!state.sitekey) {
         resolve("");
         return;
@@ -373,6 +388,7 @@
           else if (Date.now() - started < 8000) setTimeout(poll, 100);
         })();
       }
+      });
     });
   }
 
@@ -665,11 +681,6 @@
       event.preventDefault();
       openPanel();
     });
-
-    fetch("/api/chat-config")
-      .then(function (response) { return response.json(); })
-      .then(function (payload) { mountTurnstile(payload.sitekey); })
-      .catch(function () { /* chat still opens; send will explain if verification is required */ });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);

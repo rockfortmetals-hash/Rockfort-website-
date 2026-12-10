@@ -50,7 +50,7 @@ test("html rewrite strips a leftover WhatsApp button and injects the shared scri
   assert.equal(clean.includes(personalIntl), false);
   assert.equal(clean.includes("whatsapp-float"), false);
   assert.equal(clean.includes("telephone"), false);
-  assert.match(clean, /\/js\/front-desk\.js/);
+  assert.match(clean, /\/js\/front-desk\.js\?v=20261210/);
   assert.match(clean, /connect@rockfortindustries.com/);
 });
 
@@ -460,6 +460,8 @@ test("the widget starts clean, offers New chat, and attaches photos from the pho
   assert.match(source, /turnstile\.reset/);
   assert.match(source, /credentials:\s*"same-origin"/);
   assert.match(source, /waitForToken/);
+  assert.match(source, /function loadTurnstile\(\)/);
+  assert.match(source, /function openPanel\(\) \{[\s\S]*?loadTurnstile\(\)/);
   assert.doesNotMatch(source, /interaction-only/);
   assert.doesNotMatch(source, /remoteip/);
 });

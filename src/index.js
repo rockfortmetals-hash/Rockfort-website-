@@ -306,14 +306,44 @@ function canonicalRedirect(url) {
   return pathTarget;
 }
 
+const STYLE_LINK = /<link rel="stylesheet" href="\/?css\/style\.css">/i;
+
+let cachedStyleCss = "";
+
 function cacheHeaders(response, pathname) {
   const headers = new Headers(response.headers);
   if (/\.(?:webp|jpe?g|png|gif|ico|svg|css|js|woff2)$/i.test(pathname)) {
-    headers.set("cache-control", "public, max-age=604800");
+    headers.set("cache-control", "public, max-age=31536000, immutable");
   } else if (pathname.endsWith(".html") || !pathname.includes(".")) {
     headers.set("cache-control", "public, max-age=0, must-revalidate");
   }
   return headers;
+}
+
+async function readStyleCss(env) {
+  if (cachedStyleCss) return cachedStyleCss;
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return "";
+  const response = await env.ASSETS.fetch(new Request("https://assets.local/css/style.css"));
+  if (!response.ok) return "";
+  const text = await response.text();
+  if (text) cachedStyleCss = text;
+  return text;
+}
+
+function inlineStyleCss(html, css) {
+  if (!css || !STYLE_LINK.test(html)) return html;
+  const safe = css.replace(/<\/style/gi, "<\\/style");
+  return html.replace(STYLE_LINK, () => `<style>${safe}</style>`);
+}
+
+async function renderHtml(response, env) {
+  const page = await rewriteHtml(response);
+  if (page.status !== 200) return page;
+  let html = await page.text();
+  if (STYLE_LINK.test(html)) html = inlineStyleCss(html, await readStyleCss(env));
+  const headers = new Headers(page.headers);
+  headers.delete("content-length");
+  return new Response(html, { status: page.status, headers });
 }
 
 export default {
@@ -337,7 +367,7 @@ export default {
     const asset = await env.ASSETS.fetch(request);
     if (asset.status === 404 && url.pathname !== "/404") {
       const missing = await env.ASSETS.fetch(new Request(new URL("/404", request.url)));
-      const page = await rewriteHtml(missing);
+      const page = await renderHtml(missing, env);
       const headers = cacheHeaders(page, "/404");
       headers.delete("location");
       return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
@@ -345,7 +375,7 @@ export default {
     const headers = cacheHeaders(asset, url.pathname);
     if (request.method === "HEAD") return new Response(null, { status: asset.status, headers });
     if ((asset.headers.get("content-type") || "").includes("text/html")) {
-      const page = await rewriteHtml(asset);
+      const page = await renderHtml(asset, env);
       const htmlHeaders = cacheHeaders(page, url.pathname);
       return new Response(page.body, { status: page.status, headers: htmlHeaders });
     }
