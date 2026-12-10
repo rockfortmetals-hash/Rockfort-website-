@@ -51,6 +51,12 @@ function turnstileCodes(result) {
   return codes.map((code) => String(code).slice(0, 80)).filter(Boolean).slice(0, 8);
 }
 
+const TURNSTILE_CONFIG_ERRORS = new Set(["invalid-input-secret", "missing-input-secret"]);
+
+function turnstileConfigError(codes) {
+  return codes.some((code) => TURNSTILE_CONFIG_ERRORS.has(code));
+}
+
 function turnstileHost(result) {
   const host = result && typeof result.hostname === "string" ? result.hostname.trim().toLowerCase() : "";
   return host.slice(0, 120);
@@ -158,20 +164,30 @@ async function verifyTurnstile(request, env, token) {
     });
     const result = await response.json();
     const host = turnstileHost(result);
-    if (!result.success) {
-      const codes = turnstileCodes(result);
-      const reason = codes.length ? `siteverify-rejected:${codes.join(",")}` : "siteverify-rejected";
-      console.log("turnstile", reason, host ? `host=${host}` : "host=");
-      return { ok: false, status: 403, error: "The check was rejected. Please retry.", reason };
-    }
     if (host && !allowedTurnstileHosts(env).has(host)) {
       console.log("turnstile hostname-mismatch", `host=${host}`);
       return { ok: false, status: 403, error: "This page couldn't be verified. Please retry.", reason: "hostname-mismatch" };
     }
+    if (!result.success) {
+      const codes = turnstileCodes(result);
+      if (turnstileConfigError(codes)) {
+        const sitekey = String(env.TURNSTILE_SITEKEY || "");
+        console.warn(
+          "turnstile config error, allowing the message",
+          codes.join(","),
+          host ? `host=${host}` : "host=",
+          sitekey ? `sitekey=${sitekey}` : "sitekey=",
+        );
+        return { ok: true, fresh: true };
+      }
+      const reason = codes.length ? `siteverify-rejected:${codes.join(",")}` : "siteverify-rejected";
+      console.log("turnstile", reason, host ? `host=${host}` : "host=");
+      return { ok: false, status: 403, error: "The check was rejected. Please retry.", reason };
+    }
     return { ok: true, fresh: true };
   } catch {
-    console.log("turnstile siteverify-unreachable");
-    return { ok: false, status: 403, error: "Verification could not be checked. Please retry.", reason: "siteverify-unreachable" };
+    console.warn("turnstile siteverify-unreachable, allowing the message");
+    return { ok: true, fresh: true };
   }
 }
 

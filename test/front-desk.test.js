@@ -583,6 +583,94 @@ test("turnstile failures name the reason and keep the secret out of the response
   }
 });
 
+test("a broken Turnstile secret fails open and a bad token does not", async () => {
+  const original = globalThis.fetch;
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => {
+    warnings.push(args.map((part) => String(part)).join(" "));
+  };
+  const secret = "super-secret-value";
+  const sitekey = "0x4AAAAAAGVvoJiQHL07OfNN";
+  function chat(env, token) {
+    return worker.fetch(new Request("https://rockfortindustries.com/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", "CF-Connecting-IP": "203.0.113.9" },
+      body: JSON.stringify({
+        messages: [{ role: "user", content: "Do you repair pump shafts in Klang?" }],
+        turnstileToken: token,
+      }),
+    }), env);
+  }
+  const env = {
+    TURNSTILE_SECRET: secret,
+    TURNSTILE_SITEKEY: sitekey,
+    TURNSTILE_HOSTNAMES: "rockfortindustries.com",
+  };
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["invalid-input-secret"],
+    }));
+    const opened = await chat(env, "real-widget-token");
+    const openedBody = await opened.json();
+    assert.equal(opened.status, 200);
+    assert.equal(typeof openedBody.reply, "string");
+    assert.ok(openedBody.reply.length > 0);
+    assert.doesNotMatch(openedBody.reply, /check was rejected/i);
+    assert.match(opened.headers.get("set-cookie") || "", /rf_desk=/);
+    assert.match(warnings.join("\n"), /invalid-input-secret/);
+    assert.match(warnings.join("\n"), new RegExp(sitekey));
+    assert.equal(warnings.join("\n").includes(secret), false);
+    assert.equal(JSON.stringify(openedBody).includes(secret), false);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["invalid-input-response"],
+      hostname: "rockfortindustries.com",
+    }));
+    const badToken = await (await chat(env, "not-a-real-token")).json();
+    assert.equal(badToken.reason, "siteverify-rejected:invalid-input-response");
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["missing-input-secret"],
+    }));
+    assert.equal((await chat(env, "real-widget-token")).status, 200);
+
+    globalThis.fetch = async () => {
+      throw new Error("network down");
+    };
+    assert.equal((await chat(env, "real-widget-token")).status, 200);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["invalid-input-secret"],
+      hostname: "evil.example",
+    }));
+    const foreign = await (await chat(env, "real-widget-token")).json();
+    assert.equal(foreign.reason, "hostname-mismatch");
+
+    let siteverifyCalls = 0;
+    globalThis.fetch = async () => {
+      siteverifyCalls += 1;
+      return new Response(JSON.stringify({
+        success: false,
+        "error-codes": ["invalid-input-secret"],
+      }));
+    };
+    const limited = await chat({
+      ...env,
+      CHAT_RATE_LIMIT: { limit: async () => ({ success: false }) },
+    }, "real-widget-token");
+    assert.equal(limited.status, 429);
+    assert.equal(siteverifyCalls, 0);
+  } finally {
+    globalThis.fetch = original;
+    console.warn = originalWarn;
+  }
+});
+
 test("a made-up price from the model is replaced", () => {
   const safe = sanitizeReply("The coating costs RM 450 per inch.", "en");
   assert.match(safe, /do not publish prices/i);
