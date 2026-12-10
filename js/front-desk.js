@@ -83,7 +83,7 @@
     if (document.querySelector("link[data-rockfort-chat]")) return;
     var link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/css/chat.css?v=20261210";
+    link.href = "/css/chat.css?v=20261211";
     link.setAttribute("data-rockfort-chat", "1");
     document.head.appendChild(link);
   }
@@ -218,6 +218,7 @@
   }
 
   var turnstileLoad = null;
+  var turnstileIssued = false;
 
   function loadTurnstile() {
     if (turnstileLoad) return turnstileLoad;
@@ -238,7 +239,9 @@
     launcher.setAttribute("aria-expanded", "true");
     var field = panel.querySelector("textarea");
     if (field) field.focus();
-    loadTurnstile().then(function () { ensureWidget(); });
+    loadTurnstile().then(function () {
+      requestAnimationFrame(function () { ensureWidget(); });
+    });
   }
 
   function closePanel() {
@@ -280,16 +283,18 @@
     state.solving = false;
     state.token = value || "";
     state.tokenAt = state.token ? Date.now() : 0;
+    if (state.token) turnstileIssued = true;
     if (!state.tokenWaiters.length) return;
     var waiters = state.tokenWaiters;
     state.tokenWaiters = [];
     var issued = state.token;
     state.token = "";
+    state.tokenAt = 0;
     waiters.forEach(function (fn) { fn(issued); });
-    if (issued) setTimeout(refreshWidget, 0);
   }
 
   function kickWidget() {
+    if (turnstileIssued) return;
     if (!window.turnstile || state.widgetId === null || state.solving || state.token) return;
     state.solving = true;
     try {
@@ -316,6 +321,7 @@
         callback: function (value) { deliverToken(value); },
         "error-callback": function () { deliverToken(""); },
         "expired-callback": function () {
+          if (state.sending) return;
           state.token = "";
           state.solving = false;
           refreshWidget();
@@ -329,6 +335,7 @@
   }
 
   function refreshWidget() {
+    turnstileIssued = false;
     state.token = "";
     state.solving = false;
     if (!window.turnstile || state.widgetId === null) {
@@ -360,7 +367,7 @@
       if (fresh) {
         var ready = state.token;
         state.token = "";
-        setTimeout(refreshWidget, 0);
+        state.tokenAt = 0;
         resolve(ready);
         return;
       }
@@ -402,7 +409,10 @@
     var script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
-    script.onload = function () { ensureWidget(); };
+    script.onload = function () {
+      var panel = document.getElementById("rf-panel");
+      if (panel && !panel.hidden) requestAnimationFrame(function () { ensureWidget(); });
+    };
     document.head.appendChild(script);
   }
 

@@ -127,8 +127,12 @@ function sessionHeader(request, value) {
   return parts.join("; ");
 }
 
+function turnstileSecret(env) {
+  return String(env.TURNSTILE_SECRET || "").trim();
+}
+
 async function verifyTurnstile(request, env, token) {
-  const secret = env.TURNSTILE_SECRET || "";
+  const secret = turnstileSecret(env);
   if (!secret) {
     return isLocal(request)
       ? { ok: true }
@@ -149,10 +153,7 @@ async function verifyTurnstile(request, env, token) {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        secret,
-        response: token,
-      }),
+      body: `secret=${encodeURIComponent(secret)}&response=${encodeURIComponent(token.trim())}`,
       signal: AbortSignal.timeout(10000),
     });
     const result = await response.json();
@@ -228,8 +229,8 @@ async function handleChat(request, env) {
     return json(failure, turnstile.status);
   }
   let sessionCookie = "";
-  if (turnstile.fresh && env.TURNSTILE_SECRET) {
-    sessionCookie = sessionHeader(request, await issueSession(env.TURNSTILE_SECRET));
+  if (turnstile.fresh && turnstileSecret(env)) {
+    sessionCookie = sessionHeader(request, await issueSession(turnstileSecret(env)));
   }
   const finish = (response) => {
     if (!sessionCookie) return response;

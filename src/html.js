@@ -18,7 +18,7 @@ const TELEPHONE_KEY = new RegExp(
   '"telephone"\\s*:\\s*"[^"]*(?:\\+?' + INTL + "|" + LOCAL + ')[^"]*"\\s*,?\\s*',
   "gi",
 );
-const ASSET_VERSION = "20261210";
+const ASSET_VERSION = "20261211";
 const CHAT_TAG = `<script src="/js/front-desk.js?v=${ASSET_VERSION}" defer></script>`;
 
 export function prepareHtml(html) {

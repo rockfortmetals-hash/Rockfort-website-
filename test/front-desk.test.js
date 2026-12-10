@@ -50,7 +50,7 @@ test("html rewrite strips a leftover WhatsApp button and injects the shared scri
   assert.equal(clean.includes(personalIntl), false);
   assert.equal(clean.includes("whatsapp-float"), false);
   assert.equal(clean.includes("telephone"), false);
-  assert.match(clean, /\/js\/front-desk\.js\?v=20261210/);
+  assert.match(clean, /\/js\/front-desk\.js\?v=20261211/);
   assert.match(clean, /connect@rockfortindustries.com/);
 });
 
@@ -458,6 +458,8 @@ test("the widget starts clean, offers New chat, and attaches photos from the pho
   assert.match(source, /appearance: "always"/);
   assert.match(source, /"rf-retry", "Retry"/);
   assert.match(source, /turnstile\.reset/);
+  assert.doesNotMatch(source, /setTimeout\(refreshWidget/);
+  assert.match(source, /turnstileIssued/);
   assert.match(source, /credentials:\s*"same-origin"/);
   assert.match(source, /waitForToken/);
   assert.match(source, /function loadTurnstile\(\)/);
@@ -523,12 +525,34 @@ test("turnstile failures name the reason and keep the secret out of the response
     assert.equal(accepted.status, 200);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].includes("remoteip"), false);
+    assert.match(calls[0], /secret=super-secret-value/);
+    assert.match(calls[0], /response=dummy-token-value/);
     const setCookie = accepted.headers.get("set-cookie") || "";
     assert.match(setCookie, /rf_desk=/);
     assert.match(setCookie, /HttpOnly/);
     assert.match(setCookie, /SameSite=Lax/);
     assert.equal(setCookie.includes(secret), false);
     assert.equal(setCookie.includes(token), false);
+
+    const padded = [];
+    globalThis.fetch = async (_url, init) => {
+      padded.push(String(init.body));
+      return new Response(JSON.stringify({ success: true, hostname: "rockfortindustries.com" }));
+    };
+    const trimmed = await worker.fetch(new Request("https://rockfortindustries.com/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        messages: [{ role: "user", content: "hello" }],
+        turnstileToken: "a+b&c",
+      }),
+    }), {
+      TURNSTILE_SECRET: "  super-secret-value\n",
+      TURNSTILE_SITEKEY: sitekey,
+      TURNSTILE_HOSTNAMES: "rockfortindustries.com",
+    });
+    assert.equal(trimmed.status, 200);
+    assert.equal(padded[0], "secret=super-secret-value&response=a%2Bb%26c");
 
     globalThis.fetch = async () => {
       throw new Error("siteverify should not run during the session");
