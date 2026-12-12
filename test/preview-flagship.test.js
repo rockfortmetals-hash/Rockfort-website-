@@ -34,6 +34,7 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /id="industries"/);
   assert.match(preview, /Oil &amp; Gas &amp; Marine/);
   assert.match(preview, /Food &amp; Beverage Processing/);
+  assert.match(preview, /On-Site Selective Brush Plating/);
   assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(preview, /tel:\+60333410644/);
   assert.match(preview, /03-3341 0644/);

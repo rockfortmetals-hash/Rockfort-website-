@@ -37,6 +37,7 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /https:\/\/wa\.me\/60163513233/);
   assert.match(about, /Oil &amp; Gas &amp; Marine/);
   assert.match(about, /Food &amp; Beverage Processing/);
+  assert.match(about, /On-Site Selective Brush Plating/);
   assert.match(about, /Sungai Rasau/);
   assert.match(css, /#0f172a/);
   assert.match(css, /#0f766e/);
