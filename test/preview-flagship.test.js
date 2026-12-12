@@ -30,6 +30,10 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /Vacuum pump service and repair/);
   assert.match(preview, /Ceramic coating impeller/);
   assert.match(preview, /Shaft fabrication/);
+  assert.match(preview, /on site shaft repair/);
+  assert.match(preview, /hydraulic shaft repair/);
+  assert.match(preview, /laser alignment during pump and motor installation/);
+  assert.doesNotMatch(preview, new RegExp(String.fromCharCode(115, 104, 97, 102, 116, 32, 97, 108, 105, 103, 110, 109, 101, 110, 116), "i"));
   assert.match(preview, /fabrication &amp; welding/);
   assert.doesNotMatch(preview, /<img\b[^>]*alt=""/);
   assert.match(preview, /id="how"/);

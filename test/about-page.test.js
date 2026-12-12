@@ -50,6 +50,10 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /Vacuum pump service and repair/);
   assert.match(about, /Ceramic coating impeller/);
   assert.match(about, /Shaft fabrication/);
+  assert.match(about, /on site shaft repair/);
+  assert.match(about, /hydraulic shaft repair/);
+  assert.match(about, /laser alignment during pump and motor installation/);
+  assert.doesNotMatch(about, new RegExp(String.fromCharCode(115, 104, 97, 102, 116, 32, 97, 108, 105, 103, 110, 109, 101, 110, 116), "i"));
   assert.match(css, /#0f172a/);
   assert.match(css, /#0f766e/);
   assert.match(css, /#0b1320/);

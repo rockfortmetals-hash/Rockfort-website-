@@ -171,6 +171,7 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 .cap:nth-child(2) img { object-position: center 18%; }
 .cap div { padding: 18px 18px 20px; }
 .cap p { margin-top: 8px; color: var(--body); }
+.cap strong { font-weight: 600; }
 .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .faq article {
   background: #fff;
