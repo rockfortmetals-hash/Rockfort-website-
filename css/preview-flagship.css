@@ -324,7 +324,7 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 .modes { justify-content: center; margin-top: 14px; }
 .caption { margin: 14px auto 4px; max-width: 62ch; text-align: center; color: var(--body); font-size: 1.0625rem; }
 
-.industries { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.industries { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .industries article {
   min-height: 180px;
   padding: 22px;
