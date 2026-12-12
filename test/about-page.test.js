@@ -7,7 +7,7 @@ import { prepareHtml } from "../src/html.js";
 const root = join(import.meta.dirname, "..");
 
 test("the about page is public and uses the light workshop design", () => {
-  const about = readFileSync(join(root, "about.html"), "utf8");
+  const about = readFileSync(join(root, "preview-about.html"), "utf8");
   const css = readFileSync(join(root, "css/about.css"), "utf8");
   const home = readFileSync(join(root, "index.html"), "utf8");
   const robots = readFileSync(join(root, "robots.txt"), "utf8");
@@ -23,7 +23,11 @@ test("the about page is public and uses the light workshop design", () => {
     "i"
   );
 
-  assert.doesNotMatch(about, /noindex/);
+  assert.match(about, /noindex,\s*nofollow/);
+  assert.match(about, /href="\/preview-flagship#capabilities"/);
+  assert.match(about, /href="\/preview-flagship#restorations"/);
+  assert.match(about, /href="\/preview-flagship#industries"/);
+  assert.match(robots, /Disallow:\s*\/preview-about/);
   assert.match(about, /rockfort-chat" content="off"/);
   assert.match(about, /rel="canonical" href="https:\/\/rockfortindustries\.com\/about"/);
   assert.match(about, /"@type": "AboutPage"/);
@@ -65,4 +69,16 @@ test("the about page is public and uses the light workshop design", () => {
   assert.equal(prepareHtml(about).includes("front-desk.js"), false);
   assert.equal(home.includes("about-light"), false);
   assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.equal(readFileSync(join(root, "sitemap.xml"), "utf8").includes("preview-about"), false);
+});
+
+test("the public about page is the version from before the redesign", () => {
+  const about = readFileSync(join(root, "about.html"), "utf8");
+  assert.match(about, /<h1>About Rockfort Metal Coating<\/h1>/);
+  assert.match(about, /Our Vision/);
+  assert.match(about, /css\/style\.css/);
+  assert.doesNotMatch(about, /noindex/);
+  assert.doesNotMatch(about, /preview-flagship/);
+  assert.doesNotMatch(about, /From precision shafts/);
+  assert.doesNotMatch(about, /Request for Quote/);
 });
