@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { prepareHtml } from "../src/html.js";
 
 const root = join(import.meta.dirname, "..");
 
-test("the flagship preview is a hidden visual playground", () => {
+test("the flagship preview is a hidden precision site", () => {
   const preview = readFileSync(join(root, "preview-flagship.html"), "utf8");
   const css = readFileSync(join(root, "css/preview-flagship.css"), "utf8");
   const script = readFileSync(join(root, "js/preview-flagship.js"), "utf8");
@@ -17,32 +18,37 @@ test("the flagship preview is a hidden visual playground", () => {
   const blob = preview + css + script;
 
   assert.match(preview, /noindex,\s*nofollow/);
+  assert.match(preview, /rockfort-chat" content="off"/);
   assert.match(preview, /images\/logo\.webp/);
-  assert.match(preview, /Engineering beyond/);
-  assert.match(preview, /replacement\./);
-  assert.match(preview, /id="spray-lab"/);
-  assert.match(preview, /id="balance-lab"/);
-  assert.match(preview, /id="spray-canvas"/);
+  assert.match(preview, /Precision surface engineering\./);
+  assert.match(preview, /id="restorations"/);
+  assert.match(preview, /id="capabilities"/);
+  assert.match(preview, /id="quote-studio"/);
   assert.match(preview, /Launch Instant Photo Quote/);
   assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(preview, /tel:\+60333410644/);
   assert.match(preview, /03-3341 0644/);
   assert.match(preview, /https:\/\/wa\.me\/60163513233/);
-  assert.match(preview, /shaft-journal-rebuilt-after/);
-  assert.match(script, /shaft-journal-worn-before/);
-  assert.match(script, /pump-impeller-corroded-before/);
-  assert.match(script, /pump-housing-machined-after/);
-  assert.match(script, /setPointerCapture/);
-  assert.match(css, /touch-action:\s*none/);
-  assert.match(css, /#0b0e12|#0e1114/);
-  assert.match(css, /#2dd4bf/);
-  assert.match(css, /#f59e0b/);
+  assert.match(preview, /shaft-journal-rebuilt-after\.webp/);
+  assert.match(preview, /pump-housing-machined-after\.webp/);
+  assert.match(script, /shaft-journal-worn-before\.webp/);
+  assert.match(script, /pump-impeller-corroded-before\.webp/);
+  assert.match(script, /pump-housing-machined-after\.webp/);
   assert.match(preview, /href="\/thermal-spray-selangor"/);
   assert.match(preview, /href="\/machining-klang"/);
   assert.match(preview, /href="\/dynamic-balancing-klang"/);
+  assert.match(preview, /href="\/about"/);
+  assert.match(css, /max-width:\s*1240px/);
+  assert.match(css, /#07080a/);
+  assert.match(css, /#0f1217/);
+  assert.match(css, /#f4f6f9/);
+  assert.match(css, /Plus Jakarta Sans/);
+  assert.doesNotMatch(preview, /-640\.webp/);
+  assert.doesNotMatch(preview, /front-desk\.js/);
   assert.doesNotMatch(preview, /<iframe/);
-  assert.doesNotMatch(preview, /<p[\s>]/);
+  assert.doesNotMatch(blob, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
   assert.doesNotMatch(blob, /HVOF|powder coating|cylindrical|CNC|plasma|hard chrome|ceramic|PETRONAS/i);
+  assert.equal(prepareHtml(preview).includes("front-desk.js"), false);
   assert.equal(home.includes("preview-flagship"), false);
   assert.equal(twin.includes("preview-flagship"), false);
   assert.equal(antropi.includes("preview-flagship"), false);

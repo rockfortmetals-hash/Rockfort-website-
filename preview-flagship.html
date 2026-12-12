@@ -5,147 +5,212 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Flagship preview | Rockfort Metal Coating, Klang</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Hidden preview. Spray a worn part back, balance a rotor, then snap a photo quote.">
+  <meta name="rockfort-chat" content="off">
+  <meta name="description" content="Hidden preview. Precision surface engineering for shafts, rotors, and housings in Klang.">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@1,500&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/preview-flagship.css">
 </head>
 <body>
-  <header class="mast">
-    <a class="brand" href="#top">
-      <img src="/images/logo.webp" alt="" width="64" height="36">
-      <span>Rockfort</span>
-    </a>
-    <nav class="mast-nav" aria-label="On this page">
-      <a href="#spray-lab">Restore</a>
-      <a href="#balance-lab">Balance</a>
-      <a href="#quote-studio">Quote</a>
-    </nav>
-    <a class="btn glow" href="#quote-studio">Snap &amp; Quote</a>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="/images/logo.webp" alt="" width="54" height="30">
+        <span>Rockfort</span>
+      </a>
+      <nav class="nav-links" aria-label="On this page">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#restorations">Restorations</a>
+        <a href="#quote-studio">Photo Quote</a>
+        <a href="#company">Company</a>
+      </nav>
+      <div class="nav-end">
+        <a class="nav-phone" href="tel:+60333410644">03-3341 0644</a>
+        <a class="btn btn-sm" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Instant Photo Quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M7 4.5h4.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
   </header>
 
   <main id="top">
     <section class="hero" id="hero">
-      <img class="hero-photo" src="/images/projects/shaft-journal-rebuilt-after-640.webp"
-        srcset="/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w"
-        sizes="100vw" width="1050" height="1400" alt="Restored shaft journal from the Klang workshop.">
-      <div class="sheen" id="sheen" aria-hidden="true"></div>
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i> Klang · Est. 2003</span>
-        <h1>Engineering beyond <em>replacement.</em></h1>
-        <div class="hero-actions">
-          <a class="btn glow" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Snap &amp; Quote a Part ↗</a>
-          <a class="btn btn-ghost" href="#spray-lab">Try Spray Restore ↓</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="lab" id="spray-lab">
-      <div class="lab-head">
-        <h2>Spray it back to life.</h2>
-        <span class="hint">Drag across the worn part to thermal-spray &amp; restore it.</span>
-      </div>
-      <div class="pills" role="tablist" aria-label="Parts">
-        <button type="button" data-part="shaft" aria-selected="true">Shaft journal</button>
-        <button type="button" data-part="impeller" aria-selected="false">Pump impeller</button>
-        <button type="button" data-part="housing" aria-selected="false">Pump housing</button>
-      </div>
-      <div class="modes" role="toolbar" aria-label="Restore mode">
-        <button type="button" data-mode="torch" aria-pressed="true">Torch spray</button>
-        <button type="button" data-mode="wipe" aria-pressed="false">Wipe slider</button>
-        <button type="button" data-mode="flip" aria-pressed="false">Before / After</button>
-      </div>
-      <div class="stage" id="spray-stage">
-        <canvas id="spray-canvas" aria-label="Drag to spray the worn part and reveal the restored surface"></canvas>
-        <div class="progress" id="restore-pill">0% restored</div>
-        <div class="restored" id="restored-badge" hidden>Restored ✓</div>
-        <button type="button" class="btn reset" id="spray-reset" hidden>Reset</button>
-        <div class="flip-tools" id="flip-tools" hidden>
-          <button type="button" data-flip="before" aria-pressed="true">Before</button>
-          <button type="button" data-flip="after" aria-pressed="false">After</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="lab dark" id="balance-lab">
-      <div class="lab-head">
-        <h2>Feel the balance.</h2>
-        <span class="hint">Drag the counterweight until the vibration stops.</span>
-      </div>
-      <div class="instrument">
-        <div class="rotor-field" id="rotor-field">
-          <div class="rotor" id="rotor"><i class="hub"></i></div>
-          <b class="heavy" id="heavy" aria-hidden="true"></b>
-          <button type="button" class="weight" id="weight" aria-label="Drag the counterweight around the rotor"></button>
-          <strong class="balanced" id="balanced-badge" hidden>Balanced ✓</strong>
-        </div>
-        <div class="scope-wrap">
-          <canvas id="scope" aria-hidden="true"></canvas>
-          <div class="vibe-row">
-            <span>Vibration</span>
-            <strong id="vibe">0.0</strong>
+      <div class="wrap hero-wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="status"><i></i> Klang, Malaysia · Est. 2003</p>
+            <h1>Precision surface engineering.</h1>
+            <p class="lede">Restoring critical shafts, rotors, and industrial housings in Klang through thermal spray, precision machining, and dynamic balancing.</p>
+            <div class="actions">
+              <a class="btn" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Get Instant Photo Quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M7 4.5h4.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn-glass" href="#restorations">View Restorations</a>
+            </div>
           </div>
-          <button type="button" class="btn btn-ghost" id="auto-balance">Auto-balance</button>
+          <div class="stage" id="stage">
+            <img class="stage-photo" id="stage-photo" src="/images/projects/shaft-journal-rebuilt-after.webp" width="1050" height="1400" alt="Restored shaft bearing journal from the Klang workshop.">
+            <canvas id="shaft" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <dl class="metrics">
+          <div>
+            <dt>20+ Years</dt>
+            <dd>Sungai Rasau, Klang since 2003</dd>
+          </div>
+          <div>
+            <dt>60-Sec Estimate</dt>
+            <dd>Live Photo Repair Quote tool</dd>
+          </div>
+          <div>
+            <dt>RF/EWR QC</dt>
+            <dd>Incoming, in-process &amp; final photo proof</dd>
+          </div>
+          <div>
+            <dt>Nationwide</dt>
+            <dd>Serving plants across Malaysia</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="restorations">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Restoration archive</p>
+          <h2>See the difference.</h2>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Restoration pairs">
+          <button type="button" role="tab" id="tab-shaft" aria-selected="true" aria-controls="compare">Shaft bearing journal</button>
+          <button type="button" role="tab" id="tab-impeller" aria-selected="false" aria-controls="compare">Pump impeller</button>
+          <button type="button" role="tab" id="tab-housing" aria-selected="false" aria-controls="compare">Pump housing</button>
+        </div>
+        <figure class="compare" id="compare" data-frame="shaft" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="54" aria-label="Drag to compare before and after">
+          <img class="after" id="cmp-after" src="/images/projects/shaft-journal-rebuilt-after.webp" width="1050" height="1400" alt="Rebuilt shaft bearing journal after metal spray and machining.">
+          <img class="before" id="cmp-before" src="/images/projects/shaft-journal-worn-before.webp" width="1050" height="1400" alt="Scored shaft bearing journal before rebuild.">
+          <span class="tag tag-before">Before</span>
+          <span class="tag tag-after">After</span>
+          <div class="handle" id="cmp-handle" aria-hidden="true"><i></i></div>
+        </figure>
+        <div class="modes" role="group" aria-label="Comparison view">
+          <button type="button" data-view="before">Before</button>
+          <button type="button" data-view="compare" aria-pressed="true">Compare</button>
+          <button type="button" data-view="after">After</button>
+        </div>
+        <p class="caption" id="cmp-caption">Scored shaft bearing journal, rebuilt and machined in the Klang workshop.</p>
+      </div>
+    </section>
+
+    <section id="capabilities">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Workshop capabilities</p>
+          <h2>Built around rotating equipment.</h2>
+        </header>
+        <div class="bento">
+          <a class="bento-card span-7" href="/thermal-spray-selangor">
+            <img src="/images/projects/shaft-journal-rebuilt-after.webp" width="1050" height="1400" alt="Rebuilt shaft bearing journal.">
+            <div class="bento-copy">
+              <h3>Thermal Spray Metalizing</h3>
+              <p>DE &amp; NDE bearing journals, coupling extensions, seal seats, and housing bores.</p>
+            </div>
+          </a>
+          <a class="bento-card span-5" href="/machining-klang">
+            <img src="/images/projects/pump-housing-machined-after.webp" width="1400" height="1400" alt="Machined pump housing bore.">
+            <div class="bento-copy">
+              <h3>Precision Machining</h3>
+              <p>Conventional turning, bore machining, and flange/face restoration to tight fits.</p>
+            </div>
+          </a>
+          <article class="bento-card span-4">
+            <img src="/images/projects/pump-housing-weld-buildup-before.webp" width="1400" height="1400" alt="Pump housing interior with weld build-up.">
+            <div class="bento-copy">
+              <h3>Bearing &amp; Pump Housings</h3>
+              <p>Bore spray and machining, sleeve and bush inserts, and weld repair.</p>
+            </div>
+          </article>
+          <a class="bento-card span-4" href="/dynamic-balancing-klang">
+            <img src="/images/projects/custom-impeller-fan-rotor.webp" width="1205" height="1400" alt="Fabricated impeller rotor.">
+            <div class="bento-copy">
+              <h3>Shaft &amp; Rotor Reconditioning</h3>
+              <p>Keyway weld and re-mill, shaft straightening, and dynamic rotor balancing.</p>
+            </div>
+          </a>
+          <article class="bento-card span-4">
+            <img src="/images/projects/connecting-rod-bore-inspection.webp" width="1400" height="1400" alt="Bore inspection on the workshop bench.">
+            <div class="bento-copy">
+              <h3>Photo QC Reports</h3>
+              <p>Incoming and outgoing dimensional reports with stage-by-stage workshop photos. RF/EWR.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="studio" id="quote-studio">
-      <h2>Snap. Mark. Estimate.</h2>
-      <div class="quote-card">
-        <ol class="icons">
-          <li><span aria-hidden="true">📷</span> Snap</li>
-          <li><span aria-hidden="true">🎯</span> Mark zones</li>
-          <li><span aria-hidden="true">⚡</span> Instant RM</li>
-        </ol>
-        <a class="btn glow xl" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Launch Instant Photo Quote ↗</a>
-        <button type="button" class="inline-link" id="preview-inline" aria-pressed="false">Preview inline</button>
-        <div class="frame" id="quote-frame" hidden>
-          <div id="quote-slot"></div>
+    <section id="quote-studio">
+      <div class="wrap">
+        <div class="quote-shell">
+          <div class="quote-card">
+            <div class="phone" aria-hidden="true">
+              <div class="phone-side"></div>
+              <div class="phone-screen">
+                <img src="/images/projects/shaft-journal-rebuilt-after.webp" width="1050" height="1400" alt="">
+                <svg class="zone" viewBox="0 0 260 520">
+                  <rect x="28" y="214" width="204" height="92" rx="10" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+                  <text x="42" y="236" fill="#f4f6f9" font-size="13" font-family="JetBrains Mono, ui-monospace, monospace">Z1</text>
+                </svg>
+                <span class="chip chip-dim">Overall Ø &amp; Length</span>
+                <span class="chip chip-live"><i></i> Live RM Estimate</span>
+              </div>
+            </div>
+            <div class="quote-copy">
+              <p class="eyebrow">Live digital estimator</p>
+              <h2>Snap your worn part. Get an estimate in 60 seconds.</h2>
+              <ol class="steps">
+                <li><span>01</span><p><strong>Upload or snap a photo</strong> of your worn shaft, rotor, impeller, or housing.</p></li>
+                <li><span>02</span><p><strong>Mark the worn zones</strong> and enter overall part dimensions and repair zone sizes.</p></li>
+                <li><span>03</span><p><strong>Receive an instant RM guide range</strong> and a ready-to-send WhatsApp repair brief.</p></li>
+              </ol>
+              <a class="btn" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Launch Instant Photo Quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M7 4.5h4.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="services" aria-label="Services">
-      <div class="cards">
-        <a class="card" href="/thermal-spray-selangor">
-          <img src="/images/projects/shaft-journal-rebuilt-after-640.webp" alt="" width="1050" height="1400">
-          <strong>Thermal Spray</strong>
-          <span>Rebuild worn metal surfaces</span>
-        </a>
-        <a class="card" href="/machining-klang">
-          <img src="/images/projects/pump-housing-machined-after-640.webp" alt="" width="1400" height="1400">
-          <strong>Precision Machining</strong>
-          <span>Turn &amp; restore tight fits</span>
-        </a>
-        <a class="card" href="/machining-klang">
-          <img src="/images/projects/pump-housing-weld-buildup-before-640.webp" alt="" width="1400" height="1400">
-          <strong>Housing Restoration</strong>
-          <span>Bores, sleeves &amp; flanges</span>
-        </a>
-        <a class="card" href="/dynamic-balancing-klang">
-          <img src="/images/projects/custom-impeller-fan-rotor-640.webp" alt="" width="1205" height="1400">
-          <strong>Shaft &amp; Rotor</strong>
-          <span>Keyways, straightening &amp; balancing</span>
-        </a>
-        <a class="card" href="/contact">
-          <img src="/images/projects/connecting-rod-bore-inspection-640.webp" alt="" width="1400" height="1400">
-          <strong>Photo QC Reports</strong>
-          <span>Stage-by-stage visual proof</span>
-        </a>
+    <section id="company">
+      <div class="wrap company">
+        <p class="eyebrow">Established in Klang since 2003</p>
+        <p class="company-line"><a href="/about">Rockfort Metal Coating Sdn Bhd</a> restores shafts, rotors, and housings for electric motor overhaul workshops, industrial pump and fluid handling, gearbox specialists, and heavy manufacturing across Malaysia.</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="banner">
+          <h2>Have a worn component?</h2>
+          <div class="actions">
+            <a class="btn" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Instant Photo Quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M7 4.5h4.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-glass" href="https://wa.me/60163513233" rel="noopener">WhatsApp Rockfort</a>
+            <a class="btn btn-glass" href="tel:+60333410644">Call 03-3341 0644</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="foot-line">Rockfort Metal Coating · Sungai Rasau, Klang · Est. 2003</div>
-    <div class="foot-actions">
-      <a class="btn glow" href="#quote-studio">Photo Quote</a>
-      <a class="btn btn-ghost" href="https://wa.me/60163513233" rel="noopener">WhatsApp</a>
-      <a class="btn btn-ghost" href="tel:+60333410644">Call 03-3341 0644</a>
+    <div class="wrap foot-inner">
+      <a class="brand" href="#top">
+        <img src="/images/logo.webp" alt="" width="54" height="30">
+        <span>Rockfort</span>
+      </a>
+      <p>Rockfort Metal Coating · Sungai Rasau, Klang · Est. 2003</p>
+      <nav aria-label="Workshop">
+        <a href="/about">About</a>
+        <a href="/thermal-spray-selangor">Thermal spray</a>
+        <a href="/machining-klang">Machining</a>
+        <a href="/dynamic-balancing-klang">Dynamic balancing</a>
+        <a href="/contact">Contact</a>
+      </nav>
     </div>
   </footer>
 

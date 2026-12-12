@@ -33,10 +33,13 @@ export function prepareHtml(html) {
   next = next.replace(/Call Kana, send a WhatsApp message, or email/gi, "Use the chat button or email");
   next = next.replace(/(^|[\s>])Tel:\s*(?:\|\s*)?/gi, "$1");
   next = next.replace(/\(\s*Kana\s*\)/gi, "");
-  if (!next.includes("/js/front-desk.js") && /<\/body>/i.test(next)) {
+  const chatOff = /<meta\b[^>]*name=["']rockfort-chat["'][^>]*content=["']off["']/i.test(next);
+  if (!chatOff && !next.includes("/js/front-desk.js") && /<\/body>/i.test(next)) {
     next = next.replace(/<\/body>/i, `  ${CHAT_TAG}\n</body>`);
   }
-  next = next.replace(/\/js\/front-desk\.js(?:\?v=\d+)?/g, `/js/front-desk.js?v=${ASSET_VERSION}`);
+  if (!chatOff) {
+    next = next.replace(/\/js\/front-desk\.js(?:\?v=\d+)?/g, `/js/front-desk.js?v=${ASSET_VERSION}`);
+  }
   return next;
 }
 

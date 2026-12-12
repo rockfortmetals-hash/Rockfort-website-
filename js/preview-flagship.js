@@ -1,397 +1,466 @@
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var pairs = {
-    shaft: ["/images/projects/shaft-journal-worn-before.webp", "/images/projects/shaft-journal-rebuilt-after.webp"],
-    impeller: ["/images/projects/pump-impeller-corroded-before.webp", "/images/projects/pump-impeller-coated-after.webp"],
-    housing: ["/images/projects/pump-housing-weld-buildup-before.webp", "/images/projects/pump-housing-machined-after.webp"]
-  };
 
-  var hero = document.getElementById("hero");
-  var sheen = document.getElementById("sheen");
-  if (hero && sheen && !reduce) {
-    hero.addEventListener("pointermove", function (event) {
-      var rect = hero.getBoundingClientRect();
-      sheen.style.setProperty("--sx", ((event.clientX - rect.left) / rect.width * 100) + "%");
-      sheen.style.setProperty("--sy", ((event.clientY - rect.top) / rect.height * 100) + "%");
-    });
-  }
+  function initStudio() {
+    var stage = document.getElementById("stage");
+    var canvas = document.getElementById("shaft");
+    var photo = document.getElementById("stage-photo");
+    if (!stage || !canvas) return;
+    var gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
+    if (!gl) return;
 
-  var canvas = document.getElementById("spray-canvas");
-  var stage = canvas && canvas.parentElement;
-  var pill = document.getElementById("restore-pill");
-  var badge = document.getElementById("restored-badge");
-  var resetBtn = document.getElementById("spray-reset");
-  var flipTools = document.getElementById("flip-tools");
-  var ctx = canvas.getContext("2d");
-  var beforeImg = new Image();
-  var afterImg = new Image();
-  var coat = document.createElement("canvas");
-  var coatCtx = coat.getContext("2d");
-  var mode = "torch";
-  var flip = "before";
-  var wipe = 0.55;
-  var dragging = false;
-  var cols = 36;
-  var rows = 22;
-  var grid = new Uint8Array(cols * rows);
-  var partKey = "shaft";
-  var sparks = [];
-  var lastSpray = null;
-  var ready = false;
+    var vsSrc = [
+      "attribute vec3 aPos;",
+      "attribute vec3 aNrm;",
+      "attribute float aKind;",
+      "attribute float aPolish;",
+      "uniform mat4 uMvp;",
+      "uniform mat4 uModel;",
+      "varying vec3 vN;",
+      "varying vec3 vP;",
+      "varying float vKind;",
+      "varying float vPolish;",
+      "void main() {",
+      "  vec4 world = uModel * vec4(aPos, 1.0);",
+      "  vP = world.xyz;",
+      "  vN = mat3(uModel) * aNrm;",
+      "  vKind = aKind;",
+      "  vPolish = aPolish;",
+      "  gl_Position = uMvp * vec4(aPos, 1.0);",
+      "}"
+    ].join("\n");
+    var fsSrc = [
+      "precision mediump float;",
+      "varying vec3 vN;",
+      "varying vec3 vP;",
+      "varying float vKind;",
+      "varying float vPolish;",
+      "void main() {",
+      "  vec3 N = normalize(vN);",
+      "  vec3 V = normalize(vec3(0.35, 0.85, 4.6) - vP);",
+      "  vec3 L1 = normalize(vec3(3.2, 4.4, 2.8));",
+      "  vec3 L2 = normalize(vec3(-3.4, 1.4, 2.2));",
+      "  vec3 L3 = normalize(vec3(-0.4, 2.2, -3.0));",
+      "  float d1 = max(dot(N, L1), 0.0);",
+      "  float d2 = max(dot(N, L2), 0.0);",
+      "  float d3 = max(dot(N, L3), 0.0);",
+      "  vec3 steel = mix(vec3(0.70, 0.73, 0.76), vec3(0.46, 0.50, 0.54), clamp(vKind, 0.0, 1.0));",
+      "  vec3 col = steel * (0.08 + d1 * 0.92 + d2 * 0.2 + d3 * 0.08);",
+      "  vec3 H = normalize(L1 + V);",
+      "  float spec = pow(max(dot(N, H), 0.0), mix(48.0, 140.0, vPolish));",
+      "  float streak = pow(max(N.y, 0.0), 18.0);",
+      "  float fres = pow(1.0 - max(dot(N, V), 0.0), 2.4);",
+      "  col += vec3(1.0, 0.99, 0.96) * spec * (0.55 + vPolish * 0.7);",
+      "  col += vec3(0.9, 0.94, 0.98) * streak * 0.7;",
+      "  col += vec3(0.25, 0.72, 0.66) * fres * 0.18;",
+      "  gl_FragColor = vec4(col, 1.0);",
+      "}"
+    ].join("\n");
 
-  function loadPair(key) {
-    partKey = key;
-    ready = false;
-    var urls = pairs[key];
-    var left = 0;
-    function done() {
-      left += 1;
-      if (left < 2) return;
-      ready = true;
-      resetSpray();
+    function shader(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
     }
-    beforeImg = new Image();
-    afterImg = new Image();
-    beforeImg.onload = done;
-    afterImg.onload = done;
-    beforeImg.src = urls[0];
-    afterImg.src = urls[1];
-  }
+    var vs = shader(gl.VERTEX_SHADER, vsSrc);
+    var fs = shader(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return;
+    var program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
 
-  function fit() {
-    var rect = canvas.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, Math.floor(rect.width * dpr));
-    var h = Math.max(1, Math.floor(rect.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      coat.width = w;
-      coat.height = h;
-      if (ready) resetSpray();
-      return;
+    var mesh = { pos: [], nrm: [], kind: [], pol: [] };
+    function push(p, n, kind, polish) {
+      mesh.pos.push(p[0], p[1], p[2]);
+      mesh.nrm.push(n[0], n[1], n[2]);
+      mesh.kind.push(kind);
+      mesh.pol.push(polish);
     }
-    draw();
-  }
+    function addLathe(profile, slices, kind, polish, keyway) {
+      var rings = [];
+      for (var i = 0; i < profile.length; i++) {
+        var prev = profile[Math.max(0, i - 1)];
+        var next = profile[Math.min(profile.length - 1, i + 1)];
+        var dx = next.x - prev.x || 1;
+        var dr = next.r - prev.r;
+        var len = Math.hypot(dx, dr) || 1;
+        var nAxis = -dr / len;
+        var nRad = dx / len;
+        var ring = [];
+        for (var j = 0; j <= slices; j++) {
+          var a = (j / slices) * Math.PI * 2;
+          var r = profile[i].r;
+          var pol = polish;
+          if (keyway && profile[i].x > keyway.x0 && profile[i].x < keyway.x1) {
+            var da = Math.atan2(Math.sin(a - keyway.angle), Math.cos(a - keyway.angle));
+            if (Math.abs(da) < keyway.half) {
+              r -= keyway.depth * (1 - Math.abs(da) / keyway.half);
+              pol = 0.08;
+            }
+          }
+          var c = Math.cos(a);
+          var s = Math.sin(a);
+          ring.push({
+            p: [profile[i].x, c * r, s * r],
+            n: [nAxis, c * nRad, s * nRad],
+            pol: pol
+          });
+        }
+        rings.push(ring);
+      }
+      for (var r = 0; r < rings.length - 1; r++) {
+        for (var s = 0; s < slices; s++) {
+          var a = rings[r][s];
+          var b = rings[r][s + 1];
+          var c = rings[r + 1][s];
+          var d = rings[r + 1][s + 1];
+          push(a.p, a.n, kind, a.pol);
+          push(c.p, c.n, kind, c.pol);
+          push(b.p, b.n, kind, b.pol);
+          push(b.p, b.n, kind, b.pol);
+          push(c.p, c.n, kind, c.pol);
+          push(d.p, d.n, kind, d.pol);
+        }
+      }
+    }
+    function addFin(x, angle) {
+      var inner = 0.28;
+      var outer = 0.7;
+      var halfT = 0.01;
+      var halfA = 0.055;
+      var sweep = 0.42;
+      var c0 = Math.cos(angle);
+      var s0 = Math.sin(angle);
+      var c1 = Math.cos(angle + sweep);
+      var s1 = Math.sin(angle + sweep);
+      function P(rad, side, ax, outerEnd) {
+        var c = outerEnd ? c1 : c0;
+        var s = outerEnd ? s1 : s0;
+        var tc = outerEnd ? -s1 : -s0;
+        var ts = outerEnd ? c1 : c0;
+        return [x + ax, c * rad + tc * side, s * rad + ts * side];
+      }
+      var v = [
+        P(inner, -halfT, -halfA, false), P(outer, -halfT, -halfA, true), P(outer, halfT, -halfA, true), P(inner, halfT, -halfA, false),
+        P(inner, -halfT, halfA, false), P(outer, -halfT, halfA, true), P(outer, halfT, halfA, true), P(inner, halfT, halfA, false)
+      ];
+      function tri(i, j, k, n) {
+        push(v[i], n, 1, 0.85);
+        push(v[j], n, 1, 0.85);
+        push(v[k], n, 1, 0.85);
+      }
+      var axial = [1, 0, 0];
+      var back = [-1, 0, 0];
+      var radial = [0, c1, s1];
+      var inward = [0, -c0, -s0];
+      var sideA = [0, -s0, c0];
+      var sideB = [0, s0, -c0];
+      tri(4, 5, 6, axial); tri(4, 6, 7, axial);
+      tri(0, 2, 1, back); tri(0, 3, 2, back);
+      tri(1, 2, 6, radial); tri(1, 6, 5, radial);
+      tri(0, 4, 7, inward); tri(0, 7, 3, inward);
+      tri(3, 7, 6, sideA); tri(3, 6, 2, sideA);
+      tri(0, 1, 5, sideB); tri(0, 5, 4, sideB);
+    }
 
-  function coverImage(image, target, width, height) {
-    var scale = Math.max(width / image.width, height / image.height);
-    var dw = image.width * scale;
-    var dh = image.height * scale;
-    target.drawImage(image, (width - dw) / 2, (height - dh) / 2, dw, dh);
-  }
+    addLathe([
+      { x: -1.28, r: 0.2 },
+      { x: -1.16, r: 0.2 },
+      { x: -1.14, r: 0.46 },
+      { x: -1.08, r: 0.46 },
+      { x: -1.06, r: 0.28 },
+      { x: 0.18, r: 0.28 },
+      { x: 0.2, r: 0.48 },
+      { x: 0.26, r: 0.48 },
+      { x: 0.28, r: 0.22 },
+      { x: 0.92, r: 0.22 },
+      { x: 0.96, r: 0.12 },
+      { x: 1.22, r: 0.12 },
+      { x: 1.26, r: 0.05 }
+    ], 96, 0, 1, { x0: -0.7, x1: -0.15, angle: 0.9, half: 0.11, depth: 0.03 });
+    addLathe([
+      { x: 0.98, r: 0.12 },
+      { x: 1.02, r: 0.4 },
+      { x: 1.07, r: 0.4 },
+      { x: 1.11, r: 0.12 }
+    ], 64, 0, 0.8, null);
+    for (var fin = 0; fin < 7; fin++) addFin(1.045, fin * Math.PI * 2 / 7);
 
-  function paintCoatFull() {
-    if (!ready) return;
-    coatCtx.globalCompositeOperation = "source-over";
-    coatCtx.clearRect(0, 0, coat.width, coat.height);
-    coverImage(beforeImg, coatCtx, coat.width, coat.height);
-  }
-
-  function draw() {
-    if (!ready) return;
-    var w = canvas.width;
-    var h = canvas.height;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, w, h);
-    if (mode === "flip") {
-      coverImage(flip === "after" ? afterImg : beforeImg, ctx, w, h);
-      return;
+    function buffer(data, size) {
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      return { buf: buf, size: size };
     }
-    coverImage(afterImg, ctx, w, h);
-    if (mode === "wipe") {
-      var cut = Math.round(w * wipe);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, cut, h);
-      ctx.clip();
-      coverImage(beforeImg, ctx, w, h);
-      ctx.restore();
-      ctx.fillStyle = "#2dd4bf";
-      ctx.fillRect(cut - 1, 0, 2, h);
-      return;
-    }
-    ctx.drawImage(coat, 0, 0);
-    if (!reduce && lastSpray && lastSpray.life > 0) {
-      var glow = ctx.createRadialGradient(lastSpray.x, lastSpray.y, 2, lastSpray.x, lastSpray.y, 54);
-      glow.addColorStop(0, "rgba(255,248,230," + lastSpray.life + ")");
-      glow.addColorStop(0.4, "rgba(245,158,11," + (lastSpray.life * 0.75) + ")");
-      glow.addColorStop(1, "rgba(45,212,191,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(lastSpray.x, lastSpray.y, 54, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (!reduce) {
-      sparks.forEach(function (spark) {
-        ctx.globalAlpha = spark.life;
-        ctx.fillStyle = spark.hot ? "#f59e0b" : "#2dd4bf";
-        ctx.fillRect(spark.x, spark.y, spark.hot ? 3 : 2, spark.hot ? 8 : 3);
-      });
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function localPoint(event) {
-    var rect = canvas.getBoundingClientRect();
-    var dpr = canvas.width / rect.width;
-    return {
-      x: (event.clientX - rect.left) * dpr,
-      y: (event.clientY - rect.top) * dpr,
-      nx: (event.clientX - rect.left) / rect.width
+    var buffers = {
+      pos: buffer(mesh.pos, 3),
+      nrm: buffer(mesh.nrm, 3),
+      kind: buffer(mesh.kind, 1),
+      pol: buffer(mesh.pol, 1)
     };
+    var count = mesh.pos.length / 3;
+    gl.useProgram(program);
+    function bind(name, item) {
+      var loc = gl.getAttribLocation(program, name);
+      gl.bindBuffer(gl.ARRAY_BUFFER, item.buf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, item.size, gl.FLOAT, false, 0, 0);
+    }
+    bind("aPos", buffers.pos);
+    bind("aNrm", buffers.nrm);
+    bind("aKind", buffers.kind);
+    bind("aPolish", buffers.pol);
+    var uMvp = gl.getUniformLocation(program, "uMvp");
+    var uModel = gl.getUniformLocation(program, "uModel");
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 0);
+
+    function mul(a, b) {
+      var o = new Float32Array(16);
+      for (var c = 0; c < 4; c++) {
+        for (var r = 0; r < 4; r++) {
+          o[c * 4 + r] =
+            a[r] * b[c * 4] +
+            a[4 + r] * b[c * 4 + 1] +
+            a[8 + r] * b[c * 4 + 2] +
+            a[12 + r] * b[c * 4 + 3];
+        }
+      }
+      return o;
+    }
+    function perspective(fovy, aspect, near, far) {
+      var f = 1 / Math.tan(fovy / 2);
+      var nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    function lookAt(eye, center, up) {
+      var zx = eye[0] - center[0];
+      var zy = eye[1] - center[1];
+      var zz = eye[2] - center[2];
+      var zl = Math.hypot(zx, zy, zz) || 1;
+      zx /= zl; zy /= zl; zz /= zl;
+      var xx = up[1] * zz - up[2] * zy;
+      var xy = up[2] * zx - up[0] * zz;
+      var xz = up[0] * zy - up[1] * zx;
+      var xl = Math.hypot(xx, xy, xz) || 1;
+      xx /= xl; xy /= xl; xz /= xl;
+      var yx = zy * xz - zz * xy;
+      var yy = zz * xx - zx * xz;
+      var yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, xy, xz, 0,
+        yx, yy, yz, 0,
+        zx, zy, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    }
+    function rotX(a) {
+      var c = Math.cos(a);
+      var s = Math.sin(a);
+      return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
+    }
+    function rotY(a) {
+      var c = Math.cos(a);
+      var s = Math.sin(a);
+      return new Float32Array([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]);
+    }
+    function scaled(s) {
+      return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
+    }
+
+    var yaw = 0.15;
+    var tilt = 0.18;
+    var targetYaw = 0;
+    var targetTilt = 0;
+    var running = true;
+    var queued = false;
+    stage.addEventListener("pointermove", function (event) {
+      var rect = stage.getBoundingClientRect();
+      targetYaw = ((event.clientX - rect.left) / rect.width - 0.5) * 0.7;
+      targetTilt = ((event.clientY - rect.top) / rect.height - 0.5) * -0.35;
+    });
+    stage.addEventListener("pointerleave", function () {
+      targetYaw = 0;
+      targetTilt = 0;
+    });
+
+    function fit() {
+      var rect = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(1, Math.floor(rect.width * dpr));
+      var h = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    function kick() {
+      if (queued || !running) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        frame();
+      });
+    }
+    function frame() {
+      if (!running) return;
+      fit();
+      if (!reduce) yaw += 0.004;
+      var scroll = 0;
+      var hero = document.getElementById("hero");
+      if (hero) {
+        var top = hero.getBoundingClientRect().top;
+        scroll = Math.max(0, Math.min(1, -top / window.innerHeight));
+      }
+      var spin = mul(rotX(tilt + targetTilt + scroll * 0.08), rotY(yaw + targetYaw + scroll * 0.25));
+      var model = mul(spin, scaled(1.05));
+      var aspect = canvas.width / Math.max(1, canvas.height);
+      var proj = perspective(0.46, aspect, 0.1, 30);
+      var view = lookAt([0.2, 0.55, 5.1], [0.05, 0, 0], [0, 1, 0]);
+      var mvp = mul(proj, mul(view, model));
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(uModel, false, model);
+      gl.uniformMatrix4fv(uMvp, false, mvp);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (!stage.classList.contains("is-live")) {
+        stage.classList.add("is-live");
+        if (photo) photo.alt = "";
+      }
+      kick();
+    }
+    if (window.IntersectionObserver) {
+      var observer = new IntersectionObserver(function (entries) {
+        running = entries[0].isIntersecting;
+        kick();
+      });
+      observer.observe(stage);
+    }
+    kick();
   }
 
-  function stamp(point) {
-    if (mode === "wipe") {
-      wipe = Math.max(0, Math.min(1, point.nx));
-      draw();
-      return;
-    }
-    if (mode !== "torch") return;
-    var radius = Math.max(42, canvas.width * 0.12);
-    coatCtx.globalCompositeOperation = "destination-out";
-    coatCtx.beginPath();
-    coatCtx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-    coatCtx.fill();
-    var gx0 = Math.floor(((point.x - radius) / canvas.width) * cols);
-    var gx1 = Math.floor(((point.x + radius) / canvas.width) * cols);
-    var gy0 = Math.floor(((point.y - radius) / canvas.height) * rows);
-    var gy1 = Math.floor(((point.y + radius) / canvas.height) * rows);
-    for (var y = gy0; y <= gy1; y += 1) {
-      for (var x = gx0; x <= gx1; x += 1) {
-        if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
-        var cx = ((x + 0.5) / cols) * canvas.width;
-        var cy = ((y + 0.5) / rows) * canvas.height;
-        var dx = cx - point.x;
-        var dy = cy - point.y;
-        if (dx * dx + dy * dy <= radius * radius) grid[y * cols + x] = 1;
+  function initCompare() {
+    var card = document.getElementById("compare");
+    var before = document.getElementById("cmp-before");
+    var after = document.getElementById("cmp-after");
+    var handle = document.getElementById("cmp-handle");
+    var caption = document.getElementById("cmp-caption");
+    if (!card || !before || !after || !handle) return;
+    var pairs = {
+      shaft: {
+        frame: "shaft",
+        before: "/images/projects/shaft-journal-worn-before.webp",
+        after: "/images/projects/shaft-journal-rebuilt-after.webp",
+        beforeAlt: "Scored shaft bearing journal before rebuild.",
+        afterAlt: "Rebuilt shaft bearing journal after metal spray and machining.",
+        caption: "Scored shaft bearing journal, rebuilt and machined in the Klang workshop."
+      },
+      impeller: {
+        frame: "part",
+        before: "/images/projects/pump-impeller-corroded-before.webp",
+        after: "/images/projects/pump-impeller-coated-after.webp",
+        beforeAlt: "Corroded pump impeller before restoration.",
+        afterAlt: "Pump impeller after metal spray restoration.",
+        caption: "Corroded pump impeller, then restored with metal spray."
+      },
+      housing: {
+        frame: "part",
+        before: "/images/projects/pump-housing-weld-buildup-before.webp",
+        after: "/images/projects/pump-housing-machined-after.webp",
+        beforeAlt: "Pump housing interior with weld build-up before machining.",
+        afterAlt: "Pump housing bore after machining.",
+        caption: "Pump housing with weld build-up, then machined to a clean bore."
       }
+    };
+    var wipe = 0.54;
+    var drag = false;
+    function paint() {
+      var shown = Math.max(0, Math.min(1, wipe));
+      before.style.clipPath = "inset(0 " + ((1 - shown) * 100) + "% 0 0)";
+      handle.style.left = (shown * 100) + "%";
+      card.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
     }
-    if (!reduce) {
-      lastSpray = { x: point.x, y: point.y, life: 1 };
-      for (var i = 0; i < 12; i += 1) {
-        sparks.push({
-          x: point.x + (Math.random() - 0.5) * 16,
-          y: point.y,
-          vx: (Math.random() - 0.5) * 4.2,
-          vy: -2.2 - Math.random() * 5,
-          life: 1,
-          hot: Math.random() > 0.4
+    function setWipe(value) {
+      wipe = value;
+      paint();
+    }
+    function fromEvent(event) {
+      var rect = card.getBoundingClientRect();
+      setWipe((event.clientX - rect.left) / rect.width);
+    }
+    card.addEventListener("pointerdown", function (event) {
+      drag = true;
+      card.setPointerCapture(event.pointerId);
+      fromEvent(event);
+    });
+    card.addEventListener("pointermove", function (event) {
+      if (!drag) return;
+      fromEvent(event);
+    });
+    card.addEventListener("pointerup", function () { drag = false; });
+    card.addEventListener("pointercancel", function () { drag = false; });
+    card.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") setWipe(wipe - 0.06);
+      if (event.key === "ArrowRight") setWipe(wipe + 0.06);
+    });
+    document.querySelectorAll("[data-view]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var view = button.getAttribute("data-view");
+        if (view === "before") setWipe(1);
+        else if (view === "after") setWipe(0);
+        else setWipe(0.54);
+        document.querySelectorAll("[data-view]").forEach(function (entry) {
+          entry.setAttribute("aria-pressed", entry === button ? "true" : "false");
         });
-      }
-    }
-    updateProgress();
-    draw();
-  }
-
-  function restoredRatio() {
-    var hit = 0;
-    for (var i = 0; i < grid.length; i += 1) if (grid[i]) hit += 1;
-    return hit / grid.length;
-  }
-
-  function updateProgress() {
-    var pct = Math.min(100, Math.round(restoredRatio() * 100));
-    pill.textContent = pct + "% restored";
-    var done = pct >= 85;
-    badge.hidden = !done;
-    resetBtn.hidden = !done;
-    stage.classList.toggle("celebrate", done && !reduce);
-  }
-
-  function resetSpray() {
-    grid = new Uint8Array(cols * rows);
-    sparks = [];
-    lastSpray = null;
-    wipe = 0.55;
-    paintCoatFull();
-    badge.hidden = true;
-    resetBtn.hidden = true;
-    stage.classList.remove("celebrate");
-    pill.textContent = "0% restored";
-    draw();
-  }
-
-  function setMode(next) {
-    mode = next;
-    document.querySelectorAll("[data-mode]").forEach(function (button) {
-      button.setAttribute("aria-pressed", button.getAttribute("data-mode") === next ? "true" : "false");
-    });
-    flipTools.hidden = next !== "flip";
-    canvas.style.cursor = next === "torch" ? "crosshair" : "ew-resize";
-    draw();
-  }
-
-  canvas.addEventListener("pointerdown", function (event) {
-    dragging = true;
-    canvas.setPointerCapture(event.pointerId);
-    if (event.cancelable) event.preventDefault();
-    stamp(localPoint(event));
-  }, { passive: false });
-  canvas.addEventListener("pointermove", function (event) {
-    if (!dragging) return;
-    stamp(localPoint(event));
-  });
-  canvas.addEventListener("pointerup", function () { dragging = false; });
-  canvas.addEventListener("pointercancel", function () { dragging = false; });
-  document.querySelectorAll("[data-part]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      document.querySelectorAll("[data-part]").forEach(function (entry) {
-        entry.setAttribute("aria-selected", entry === button ? "true" : "false");
       });
-      loadPair(button.getAttribute("data-part"));
     });
-  });
-  document.querySelectorAll("[data-mode]").forEach(function (button) {
-    button.addEventListener("click", function () { setMode(button.getAttribute("data-mode")); });
-  });
-  document.querySelectorAll("[data-flip]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      flip = button.getAttribute("data-flip");
-      document.querySelectorAll("[data-flip]").forEach(function (entry) {
-        entry.setAttribute("aria-pressed", entry === button ? "true" : "false");
+    document.querySelectorAll("[role='tab']").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var key = tab.id.replace("tab-", "");
+        var pair = pairs[key];
+        if (!pair) return;
+        before.src = pair.before;
+        after.src = pair.after;
+        before.alt = pair.beforeAlt;
+        after.alt = pair.afterAlt;
+        caption.textContent = pair.caption;
+        card.setAttribute("data-frame", pair.frame);
+        document.querySelectorAll("[role='tab']").forEach(function (entry) {
+          entry.setAttribute("aria-selected", entry === tab ? "true" : "false");
+        });
+        setWipe(0.54);
       });
-      draw();
     });
-  });
-  resetBtn.addEventListener("click", resetSpray);
-  window.addEventListener("resize", fit);
-  loadPair("shaft");
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
-
-  var field = document.getElementById("rotor-field");
-  var rotor = document.getElementById("rotor");
-  var weight = document.getElementById("weight");
-  var heavy = document.getElementById("heavy");
-  var vibeEl = document.getElementById("vibe");
-  var scope = document.getElementById("scope");
-  var scopeCtx = scope.getContext("2d");
-  var balanced = document.getElementById("balanced-badge");
-  var auto = document.getElementById("auto-balance");
-  var heavyAngle = 210;
-  var weightAngle = 118;
-  var holding = false;
-  var phase = 0;
-
-  function place(el, angle, ratio) {
-    var size = field.clientWidth || 300;
-    var rad = angle * Math.PI / 180;
-    var radius = size * ratio;
-    el.style.left = (size / 2 + Math.cos(rad) * radius) + "px";
-    el.style.top = (size / 2 + Math.sin(rad) * radius) + "px";
+    paint();
   }
 
-  function gap(a, b) {
-    var diff = Math.abs(a - b) % 360;
-    return diff > 180 ? 360 - diff : diff;
-  }
-
-  function vibeValue() {
-    return gap(weightAngle, heavyAngle + 180) / 18;
-  }
-
-  function angleFrom(event) {
-    var rect = field.getBoundingClientRect();
-    var dx = event.clientX - (rect.left + rect.width / 2);
-    var dy = event.clientY - (rect.top + rect.height / 2);
-    return Math.atan2(dy, dx) * 180 / Math.PI;
-  }
-
-  function layoutBalance() {
-    place(heavy, heavyAngle, 0.34);
-    place(weight, weightAngle, 0.46);
-    var value = vibeValue();
-    var locked = value < 0.25;
-    vibeEl.textContent = locked ? "0.0" : value.toFixed(1);
-    vibeEl.classList.toggle("good", locked);
-    balanced.hidden = !locked;
-    field.classList.toggle("locked", locked);
-    if (!reduce) rotor.classList.toggle("spin", !locked);
-    else rotor.classList.remove("spin");
-  }
-
-  weight.addEventListener("pointerdown", function (event) {
-    holding = true;
-    weight.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  });
-  window.addEventListener("pointermove", function (event) {
-    if (!holding) return;
-    weightAngle = angleFrom(event);
-    layoutBalance();
-  });
-  window.addEventListener("pointerup", function () { holding = false; });
-  auto.addEventListener("click", function () { weightAngle = heavyAngle + 180; layoutBalance(); });
-
-  function frame() {
-    if (!reduce) {
-      if (lastSpray) {
-        lastSpray.life -= 0.06;
-        if (lastSpray.life <= 0) lastSpray = null;
-      }
-      sparks = sparks.filter(function (spark) {
-        spark.x += spark.vx;
-        spark.y += spark.vy;
-        spark.vy += 0.08;
-        spark.life -= 0.035;
-        return spark.life > 0;
+  function initSpotlight() {
+    document.querySelectorAll(".bento-card").forEach(function (card) {
+      card.addEventListener("pointermove", function (event) {
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (event.clientX - rect.left) + "px");
+        card.style.setProperty("--my", (event.clientY - rect.top) + "px");
       });
-      if (sparks.length || dragging) draw();
-      phase += 0.18;
-      var amp = vibeValue();
-      if (amp >= 0.25) {
-        field.style.transform = "translate(" + (Math.sin(phase) * amp * 1.4) + "px," + (Math.cos(phase * 1.3) * amp) + "px)";
-      } else field.style.transform = "none";
-    }
-    var width = scope.clientWidth;
-    var height = scope.clientHeight;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (scope.width !== Math.floor(width * dpr)) {
-      scope.width = Math.floor(width * dpr);
-      scope.height = Math.floor(height * dpr);
-    }
-    scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    scopeCtx.clearRect(0, 0, width, height);
-    scopeCtx.beginPath();
-    var vibe = vibeValue();
-    var ampPx = Math.min(height * 0.42, vibe * 6);
-    scopeCtx.strokeStyle = vibe < 0.25 ? "#2dd4bf" : vibe > 3.2 ? "#ef4444" : "#f59e0b";
-    scopeCtx.shadowColor = scopeCtx.strokeStyle;
-    scopeCtx.shadowBlur = vibe < 0.25 ? 8 : 0;
-    scopeCtx.lineWidth = 2;
-    for (var x = 0; x <= width; x += 3) {
-      var y = height / 2 + Math.sin((x + phase * 40) * 0.08) * ampPx;
-      if (vibe >= 0.25) y += Math.sin(x * 0.63 + phase * 3) * vibe * 1.6;
-      if (x === 0) scopeCtx.moveTo(x, y);
-      else scopeCtx.lineTo(x, y);
-    }
-    scopeCtx.stroke();
-    requestAnimationFrame(frame);
-  }
-
-  layoutBalance();
-  if (window.ResizeObserver) new ResizeObserver(layoutBalance).observe(field);
-  requestAnimationFrame(frame);
-
-  var inlineBtn = document.getElementById("preview-inline");
-  var quoteFrame = document.getElementById("quote-frame");
-  var quoteSlot = document.getElementById("quote-slot");
-  if (inlineBtn) {
-    inlineBtn.addEventListener("click", function () {
-      if (!window.matchMedia("(min-width: 900px)").matches) return;
-      if (!quoteSlot.querySelector("iframe")) {
-        var iframe = document.createElement("iframe");
-        iframe.title = "Rockfort photo repair quote";
-        iframe.src = "https://sonak.rockfortmetals.workers.dev/quote";
-        iframe.loading = "lazy";
-        iframe.setAttribute("allow", "camera; clipboard-write");
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        quoteSlot.appendChild(iframe);
-      }
-      var open = quoteFrame.hidden;
-      quoteFrame.hidden = !open;
-      inlineBtn.setAttribute("aria-pressed", open ? "true" : "false");
     });
   }
+
+  initStudio();
+  initCompare();
+  initSpotlight();
 })();
