@@ -14,14 +14,14 @@
 </head>
 <body id="top">
   <header class="bar">
-    <a class="mark" href="#top">Rockfort <span>Metal Coating</span></a>
+    <a class="mark" href="#top"><img src="/images/logo.webp" alt="" width="76" height="42">Rockfort <em>Metal Coating</em></a>
     <button type="button" class="btn" data-open-chat>Request a Quote</button>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="kicker"><span>Klang</span> Selangor · Malaysia</p>
+        <p class="kicker"><span>Est. 2003</span> Sungai Rasau · Klang</p>
         <h1 id="hero-title">Restore critical parts.<br>Without the wait.</h1>
         <p class="lede">Thermal spray coating, shaft journal repair, and dynamic balancing — engineered from Klang.</p>
         <button type="button" class="btn btn-solid" data-open-chat>Send your job details</button>
@@ -177,7 +177,7 @@
 
     <section class="pulse" aria-labelledby="pulse-title">
       <div class="pulse-copy">
-        <p class="kicker">One workshop</p>
+        <p class="kicker"><span>Since 2003</span> One workshop</p>
         <h2 id="pulse-title">Klang Valley to all of Malaysia.</h2>
         <p class="lede">The only workshop is in Sungai Rasau, Klang. Jobs come from the Klang Valley and from other states. There are no other branches.</p>
         <ul class="places">
@@ -199,6 +199,52 @@
       </div>
     </section>
 
+    <section class="bench" id="bench" aria-labelledby="bench-title">
+      <div class="bench-head">
+        <p class="kicker"><span>Hands on</span> The repair, in three passes</p>
+        <h2 id="bench-title">Restore this shaft.</h2>
+        <p class="lede">Spray the worn journal, grind the rebuilt surface, then balance the rotor. The same order the Klang workshop uses.</p>
+      </div>
+      <ol class="stage-rail">
+        <li id="stage-label-spray" aria-current="step"><span>01</span> Thermal spray</li>
+        <li id="stage-label-grind"><span>02</span> Precision grinding</li>
+        <li id="stage-label-balance"><span>03</span> Dynamic balancing</li>
+      </ol>
+      <div class="bench-body">
+        <div class="work" id="work-spray">
+          <div class="journal" id="spray-journal" tabindex="0" role="application" aria-label="Drag or tap across the journal to build the coating">
+            <div class="journal-bore" id="journal-cells"></div>
+          </div>
+          <div class="meter">
+            <span id="meter-label">Coverage</span>
+            <strong id="spray-readout">0%</strong>
+            <div class="meter-track" aria-hidden="true"><i id="spray-fill"></i></div>
+          </div>
+          <p class="hint" id="bench-hint">Drag, hold, or tap across the worn journal.</p>
+        </div>
+        <div class="work" id="work-balance" hidden>
+          <div class="rotor-field" id="rotor-field">
+            <div class="rotor" id="rotor-disc" aria-hidden="true"><i></i></div>
+            <button type="button" class="weight" id="balance-weight" aria-label="Drag the correction around the rotor"></button>
+          </div>
+          <div class="meter">
+            <span>Out of balance</span>
+            <strong id="vibe-readout">—</strong>
+            <div class="meter-track" aria-hidden="true"><i id="vibe-fill"></i></div>
+          </div>
+          <p class="hint">Spin is live. Move the correction until the indicator settles green.</p>
+        </div>
+        <div class="bench-done" id="bench-done" hidden>
+          <p class="index">In balance</p>
+          <p class="score" id="balance-score">Balance score 100</p>
+          <div class="close-actions">
+            <button type="button" class="btn" id="play-again">Play again</button>
+            <button type="button" class="btn btn-solid" data-open-chat>Have a real part like this? Request a Quote</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="close" aria-labelledby="close-title">
       <p class="kicker">Quote</p>
       <h2 id="close-title">Your worn part.<br>Back in service.</h2>
@@ -211,7 +257,8 @@
   </main>
 
   <footer class="foot">
-    <p>Rockfort Metal Coating Sdn Bhd · Klang, Selangor</p>
+    <img src="/images/logo.webp" alt="" width="64" height="36">
+    <p><strong>Rockfort Metal Coating Sdn Bhd</strong><br>Established 2003 · Sungai Rasau, Klang</p>
   </footer>
 
   <script src="/js/preview-antropi.js" defer></script>

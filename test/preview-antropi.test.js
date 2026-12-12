@@ -19,7 +19,10 @@ test("the Antropi sample is hidden and leaves the live site navigation alone", (
   assert.match(preview, /\/js\/front-desk\.js/);
   assert.match(preview, /tel:\+60333410644/);
   assert.match(preview, /03-3341 0644/);
+  assert.match(preview, /images\/logo\.webp/);
+  assert.match(preview, /Established 2003/);
   assert.match(preview, /Restore critical parts/);
+  assert.match(css, /#14b8a6/);
   assert.match(preview, /01 \/ 04/);
   assert.match(preview, /Thermal spray coating/);
   assert.match(preview, /Shaft journal repair/);
@@ -32,6 +35,13 @@ test("the Antropi sample is hidden and leaves the live site navigation alone", (
   assert.match(preview, /Johor/);
   assert.match(preview, /Pahang/);
   assert.match(preview, /Your worn part/);
+  assert.match(preview, /id="spray-journal"/);
+  assert.match(preview, /Play again/);
+  assert.match(preview, /Have a real part like this\? Request a Quote/);
+  assert.match(script, /Coverage/);
+  assert.match(script, /setPointerCapture/);
+  assert.match(css, /\.spark/);
+  assert.doesNotMatch(preview + script, /\bRPM\b|\bmicrons?\b|\bkg\b/i);
   assert.match(preview, /shaft-journal-rebuilt-after/);
   assert.match(css, /prefers-reduced-motion/);
   assert.doesNotMatch(preview + css + script, /HVOF|powder coating/i);
