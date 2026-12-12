@@ -1,13 +1,19 @@
 (function () {
-  var badge = document.getElementById("part-badge");
-  document.querySelectorAll("[data-part]").forEach(function (button) {
+  var badge = document.getElementById("service-badge");
+  function paintServices() {
+    if (!badge) return;
+    var names = [];
+    document.querySelectorAll("[data-service][aria-pressed='true']").forEach(function (button) {
+      names.push(button.getAttribute("data-service"));
+    });
+    var lead = names.length ? names.join(", ") : "Select a service";
+    badge.textContent = lead + " · Dimensions + optional photo → Send Request to Rockfort";
+  }
+  document.querySelectorAll("[data-service]").forEach(function (button) {
     button.addEventListener("click", function () {
-      document.querySelectorAll("[data-part]").forEach(function (entry) {
-        entry.setAttribute("aria-pressed", entry === button ? "true" : "false");
-      });
-      if (badge) {
-        badge.textContent = button.getAttribute("data-part") + " · Overall Ø + Length + Worn Zone → Instant RM Guide Range";
-      }
+      var on = button.getAttribute("aria-pressed") === "true";
+      button.setAttribute("aria-pressed", on ? "false" : "true");
+      paintServices();
     });
   });
 
