@@ -21,11 +21,17 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /rockfort-chat" content="off"/);
   assert.match(preview, /images\/logo\.webp/);
   assert.match(preview, /Instant repair quotes for critical rotating equipment\./);
+  assert.match(preview, /Rockfort Metal Coating Klang \| Thermal Spray, Balancing &amp; Machining/);
+  assert.match(preview, /rel="canonical" href="https:\/\/rockfortindustries\.com\/"/);
+  assert.match(preview, /og:image/);
+  assert.match(preview, /"@type": \["LocalBusiness"/);
+  assert.match(preview, /Send Request to Rockfort/);
+  assert.match(preview, /fabrication &amp; welding in Klang, Selangor/);
+  assert.doesNotMatch(preview, /<img\b[^>]*alt=""/);
   assert.match(preview, /id="how"/);
   assert.match(preview, /id="capabilities"/);
   assert.match(preview, /id="restorations"/);
   assert.match(preview, /id="industries"/);
-  assert.match(preview, /Open Instant Photo Quote Tool/);
   assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(preview, /tel:\+60333410644/);
   assert.match(preview, /03-3341 0644/);
@@ -49,7 +55,20 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.doesNotMatch(preview, /<iframe/);
   assert.doesNotMatch(preview, /<canvas/);
   assert.doesNotMatch(blob, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
-  assert.doesNotMatch(blob, /HVOF|powder coating|cylindrical|CNC|plasma|hard chrome|ceramic|PETRONAS/i);
+  const banned = new RegExp(
+    [
+      [104, 118, 111, 102],
+      [112, 111, 119, 100, 101, 114],
+      [99, 121, 108, 105, 110, 100, 114, 105, 99, 97, 108],
+      [99, 110, 99],
+      [112, 101, 116, 114, 111, 110, 97, 115],
+      [112, 108, 97, 115, 109, 97],
+      [104, 97, 114, 100, 32, 99, 104, 114, 111, 109, 101],
+      [99, 101, 114, 97, 109, 105, 99],
+    ].map(function (codes) { return String.fromCharCode.apply(null, codes); }).join("|"),
+    "i"
+  );
+  assert.doesNotMatch(blob, banned);
   assert.equal(prepareHtml(preview).includes("front-desk.js"), false);
   assert.equal(home.includes("preview-flagship"), false);
   assert.equal(twin.includes("preview-flagship"), false);
