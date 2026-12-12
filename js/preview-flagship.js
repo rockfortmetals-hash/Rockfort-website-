@@ -2,14 +2,14 @@
   var projects = {
     shaft: {
       title: "Shaft journal",
-      summary: "A heavily scored journal rebuilt by metal spray, then precision ground in the Klang workshop.",
-      tags: ["Metal spray", "Precision grinding"],
+      summary: "A heavily scored journal rebuilt by metal spray build-up, then precision machining and finishing in the Klang workshop.",
+      tags: ["Metal spray", "Precision machining"],
       before: "/images/projects/shaft-journal-worn-before.webp",
       beforeSmall: "/images/projects/shaft-journal-worn-before-640.webp",
       after: "/images/projects/shaft-journal-rebuilt-after.webp",
       afterSmall: "/images/projects/shaft-journal-rebuilt-after-640.webp",
-      beforeAlt: "Before: heavily scored and worn shaft journal prior to metal spray rebuild and precision grinding",
-      afterAlt: "After: mirror-finish shaft journal rebuilt by metal spray and precision ground on a lathe",
+      beforeAlt: "Before: heavily scored and worn shaft journal prior to metal spray rebuild and precision machining",
+      afterAlt: "After: mirror-finish shaft journal rebuilt by metal spray and precision machining",
       w: 1050,
       h: 1400
     },
@@ -50,19 +50,19 @@
       link: "Thermal spray in Selangor",
       src: "/images/projects/shaft-journal-rebuilt-after-640.webp",
       srcset: "/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w",
-      alt: "Finished shaft journal rebuilt by metal spray and precision grinding in Klang.",
+      alt: "Finished shaft journal rebuilt by metal spray and precision machining in Klang.",
       w: 1050,
       h: 1400
     },
     "02": {
-      heading: "Precision cylindrical grinding & CNC turning",
-      body: "After metal spray, the journal is finish-ground. The workshop also turns, bores, and machines flanges and faces when grinding is not the whole job.",
+      heading: "Precision machining & component restoration",
+      body: "Conventional turning, bore machining, flange and face machining, and dimensional restoration to the tolerances the fit needs.",
       parts: "DE and NDE journals, sleeves, bushes, and bolted flanges.",
       href: "/machining-klang",
       link: "Machining in Klang",
       src: "/images/projects/shaft-journal-rebuilt-after-640.webp",
       srcset: "/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w",
-      alt: "Finished shaft journal rebuilt by metal spray and precision grinding in Klang.",
+      alt: "Finished shaft journal rebuilt by metal spray and precision machining in Klang.",
       w: 1050,
       h: 1400
     },
@@ -107,7 +107,7 @@
   var parts = {
     motor: {
       leadRock: "The rotor shaft is rebuilt in the Klang workshop.",
-      surfaceRock: "Metal spray rebuilds the DE and NDE journals, coupling extension, and keyways. Precision grinding restores the running surface.",
+      surfaceRock: "Metal spray build-up restores the DE and NDE journals, coupling extension, and keyways. Precision machining and finishing restore the running surface.",
       opsRock: "The motor goes back with the shaft it was built around.",
       leadOem: "A new rotor shaft is sourced, then shipped.",
       surfaceOem: "The new shaft arrives as supplied. The worn journals and keyways are set aside.",
@@ -123,7 +123,7 @@
     },
     gear: {
       leadRock: "The gear shaft or helical pinion shaft is reconditioned in the workshop.",
-      surfaceRock: "Journals and seal seats are metal-sprayed and ground. Keyways can be welded and re-milled.",
+      surfaceRock: "Journals and seal seats are rebuilt with metal spray, then machined and finished. Keyways can be welded and re-milled.",
       opsRock: "The gearbox keeps the shaft it was set up around.",
       leadOem: "A new gear shaft or pinion is manufactured or imported.",
       surfaceOem: "The replacement is new stock, not the shaft already in the gearbox.",

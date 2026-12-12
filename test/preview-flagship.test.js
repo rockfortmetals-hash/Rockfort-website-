@@ -45,7 +45,8 @@ test("the flagship preview is hidden and only uses published routes", () => {
   assert.match(css, /#0e1114/);
   assert.match(css, /#eeeae1/);
   assert.match(css, /#2dd4bf/);
-  assert.doesNotMatch(preview + css + script, /HVOF|powder coating|plasma|hard chrome|ceramic/i);
+  assert.match(preview, /Precision machining &amp; component restoration/);
+  assert.doesNotMatch(preview + css + script, /HVOF|powder coating|plasma|hard chrome|ceramic|cylindrical|CNC/i);
   assert.equal(home.includes("preview-flagship"), false);
   assert.equal(twin.includes("preview-flagship"), false);
   assert.equal(antropi.includes("preview-flagship"), false);
