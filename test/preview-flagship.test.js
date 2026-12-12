@@ -42,6 +42,12 @@ test("the flagship preview is a hidden precision site", () => {
   assert.match(css, /#07080a/);
   assert.match(css, /#0f1217/);
   assert.match(css, /#f4f6f9/);
+  assert.match(css, /#a4afbf/);
+  assert.match(css, /clamp\(56px, 7vw, 88px\)/);
+  assert.match(preview, /Shaft bearing journal/);
+  assert.match(preview, /Thermal spray build-up/);
+  assert.doesNotMatch(preview, /<canvas/);
+  assert.doesNotMatch(blob, /webgl|getContext/i);
   assert.match(css, /Plus Jakarta Sans/);
   assert.doesNotMatch(preview, /-640\.webp/);
   assert.doesNotMatch(preview, /front-desk\.js/);
