@@ -61,7 +61,8 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /href="\/thermal-spray-selangor"/);
   assert.match(preview, /href="\/machining-klang"/);
   assert.match(preview, /href="\/dynamic-balancing-klang"/);
-  assert.match(preview, /href="\/about"/);
+  assert.match(preview, /href="\/preview-about"/);
+  assert.doesNotMatch(preview, /href="\/about"/);
   assert.match(preview, /href="\/contact"/);
   assert.match(css, /max-width:\s*1220px/);
   assert.match(css, /#0f172a/);
