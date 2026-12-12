@@ -27,6 +27,7 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /"@type": \["LocalBusiness"/);
   assert.match(preview, /Send Request to Rockfort/);
   assert.match(preview, /From precision shafts to complete industrial fabrication\./);
+  assert.doesNotMatch(preview, /Common repair requests/);
   assert.match(preview, /Vacuum pump service and repair/);
   assert.match(preview, /Ceramic coating impeller/);
   assert.match(preview, /Shaft fabrication/);

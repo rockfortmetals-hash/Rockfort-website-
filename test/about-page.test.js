@@ -51,6 +51,7 @@ test("the about page is public and uses the light workshop design", () => {
   assert.doesNotMatch(about.replace(/<head[\s\S]*<\/head>/i, ""), /selective brush plating|brush plating/i);
   assert.match(about, /Sungai Rasau/);
   assert.match(about, /From precision shafts to complete industrial fabrication\./);
+  assert.doesNotMatch(about, /Common repair requests/);
   assert.match(about, /Vacuum pump service and repair/);
   assert.match(about, /Ceramic coating impeller/);
   assert.match(about, /Shaft fabrication/);
