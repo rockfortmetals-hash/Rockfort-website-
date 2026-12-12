@@ -35,6 +35,10 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /Oil &amp; Gas &amp; Marine/);
   assert.match(preview, /Food &amp; Beverage Processing/);
   assert.match(preview, /On-Site Repair &amp; Mechanical Works/);
+  assert.match(preview, /Inconel/);
+  assert.match(preview, /cast iron/);
+  assert.match(preview, /ID fans and blowers/);
+  assert.match(preview, /Any part size/);
   assert.match(preview, /selective brush plating repair/);
   assert.match(preview, /on-site brush plating repair/);
   assert.doesNotMatch(preview.replace(/<head[\s\S]*<\/head>/i, ""), /selective brush plating|brush plating/i);
