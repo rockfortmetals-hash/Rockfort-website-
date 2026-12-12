@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /preview-3d
 Disallow: /preview-antropi
+Disallow: /preview-flagship
 
 Sitemap: https://rockfortindustries.com/sitemap.xml

@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import test from "node:test";
+
+const root = join(import.meta.dirname, "..");
+
+test("the flagship preview is hidden and only uses published routes", () => {
+  const preview = readFileSync(join(root, "preview-flagship.html"), "utf8");
+  const css = readFileSync(join(root, "css/preview-flagship.css"), "utf8");
+  const script = readFileSync(join(root, "js/preview-flagship.js"), "utf8");
+  const home = readFileSync(join(root, "index.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  const robots = readFileSync(join(root, "robots.txt"), "utf8");
+  const twin = readFileSync(join(root, "preview-3d.html"), "utf8");
+  const antropi = readFileSync(join(root, "preview-antropi.html"), "utf8");
+
+  assert.match(preview, /noindex,\s*nofollow/);
+  assert.match(preview, /images\/logo\.webp/);
+  assert.match(preview, /Engineering/);
+  assert.match(preview, /beyond/);
+  assert.match(preview, /replacement\./);
+  assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
+  assert.match(preview, /Open Instant Photo Quote/);
+  assert.match(preview, /Preview Live Tool Inline/);
+  assert.match(script, /allow", "camera; clipboard-write"/);
+  assert.doesNotMatch(preview, /<iframe/);
+  assert.match(preview + script, /RF\/EWR/);
+  assert.match(preview + script, /DE and NDE/);
+  assert.match(preview, /Electric motor rotor shaft/);
+  assert.match(preview, /helical pinion/);
+  assert.match(preview, /tel:\+60333410644/);
+  assert.match(preview, /03-3341 0644/);
+  assert.match(preview, /https:\/\/wa\.me\/60163513233/);
+  assert.match(preview, /shaft-journal-worn-before/);
+  assert.match(preview, /shaft-journal-rebuilt-after/);
+  assert.match(preview + script, /pump-impeller-corroded-before/);
+  assert.match(preview + script, /pump-housing-machined-after/);
+  assert.match(preview, /href="\/thermal-spray-selangor"/);
+  assert.match(script, /href: "\/dynamic-balancing-klang"/);
+  assert.match(preview, /href="\/about"/);
+  assert.match(preview, /href="\/contact"/);
+  assert.match(script, /ArrowLeft/);
+  assert.match(script, /setPointerCapture/);
+  assert.match(css, /#0e1114/);
+  assert.match(css, /#eeeae1/);
+  assert.match(css, /#2dd4bf/);
+  assert.doesNotMatch(preview + css + script, /HVOF|powder coating|plasma|hard chrome|ceramic/i);
+  assert.equal(home.includes("preview-flagship"), false);
+  assert.equal(twin.includes("preview-flagship"), false);
+  assert.equal(antropi.includes("preview-flagship"), false);
+  assert.equal(sitemap.includes("preview-flagship"), false);
+  assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.match(robots, /Disallow:\s*\/preview-antropi/);
+});

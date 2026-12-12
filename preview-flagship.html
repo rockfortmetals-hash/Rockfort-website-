@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flagship preview | Rockfort Metal Coating, Klang</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Hidden preview of Rockfort Metal Coating in Klang: restoration archive, photo quote, and workshop capabilities.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,480&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/preview-flagship.css">
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="#top">
+      <img src="/images/logo.webp" alt="" width="72" height="40">
+      <span>Rockfort</span>
+    </a>
+    <nav class="mast-nav" aria-label="On this page">
+      <a href="#repairs">Repair Archive</a>
+      <a href="#quote-studio">Photo Quote</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#company">Company</a>
+    </nav>
+    <div class="mast-actions">
+      <a class="phone" href="tel:+60333410644">03-3341 0644</a>
+      <a class="btn" href="#quote-studio">Instant Photo Quote</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i> Klang, Malaysia · Est. 2003</p>
+        <h1 id="hero-title">Engineering<br>beyond<br><em>replacement.</em></h1>
+        <p class="sub">Surface engineering, thermal spray, precision machining and dynamic balancing for critical rotating equipment.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#quote-studio">Get Instant Photo Quote</a>
+          <a class="btn btn-ghost" href="#repairs">See the restoration</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img
+          src="/images/projects/shaft-journal-rebuilt-after-640.webp"
+          srcset="/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w"
+          sizes="(min-width: 900px) 48vw, 100vw"
+          width="1050"
+          height="1400"
+          alt="Finished shaft journal rebuilt by metal spray and precision grinding in Klang.">
+        <figcaption>Shaft journal · metal spray · Klang</figcaption>
+      </figure>
+      <ul class="trust">
+        <li>Est. 2003 · Sungai Rasau, Klang</li>
+        <li>Thermal spray &amp; precision grinding</li>
+        <li>Serving Malaysian industry nationwide</li>
+      </ul>
+    </section>
+
+    <section class="archive" id="repairs" aria-labelledby="archive-title">
+      <div class="archive-head">
+        <p class="eyebrow dark"><i></i> The repair archive</p>
+        <h2 id="archive-title">Look closer.</h2>
+        <p>Drag across real Rockfort workshop restorations to inspect what changed.</p>
+      </div>
+      <div class="picker" role="tablist" aria-label="Restorations">
+        <button type="button" role="tab" id="pick-shaft" data-project="shaft" aria-selected="true">Shaft journal</button>
+        <button type="button" role="tab" id="pick-impeller" data-project="impeller" aria-selected="false">Pump impeller</button>
+        <button type="button" role="tab" id="pick-housing" data-project="housing" aria-selected="false">Pump housing</button>
+      </div>
+      <div class="archive-grid">
+        <div class="stage-wrap">
+          <div class="modes" role="toolbar" aria-label="Compare view">
+            <button type="button" data-mode="slide" aria-pressed="true">Slide compare</button>
+            <button type="button" data-mode="before" aria-pressed="false">Before</button>
+            <button type="button" data-mode="after" aria-pressed="false">After</button>
+            <button type="button" data-mode="side" aria-pressed="false">Side-by-side</button>
+            <button type="button" data-mode="full" aria-pressed="false">Full size</button>
+          </div>
+          <div class="stage" id="compare-stage" tabindex="0" role="application" aria-label="Drag to compare before and after. Left and right arrow keys move the divider.">
+            <img class="shot after" id="shot-after" alt="After: mirror-finish shaft journal rebuilt by metal spray and precision ground on a lathe" width="1050" height="1400"
+              src="/images/projects/shaft-journal-rebuilt-after-640.webp"
+              srcset="/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w">
+            <img class="shot before" id="shot-before" alt="Before: heavily scored and worn shaft journal prior to metal spray rebuild and precision grinding" width="1050" height="1400"
+              src="/images/projects/shaft-journal-worn-before-640.webp"
+              srcset="/images/projects/shaft-journal-worn-before-640.webp 640w, /images/projects/shaft-journal-worn-before.webp 1050w">
+            <div class="divider" id="compare-divider" aria-hidden="true"><span></span></div>
+            <span class="chip chip-before">Before</span>
+            <span class="chip chip-after">After</span>
+          </div>
+        </div>
+        <aside class="record" aria-live="polite">
+          <p class="eyebrow dark"><i></i> Restoration record</p>
+          <h3 id="record-title">Shaft journal</h3>
+          <p id="record-summary">A heavily scored journal rebuilt by metal spray, then precision ground in the Klang workshop.</p>
+          <ul class="tags" id="record-tags">
+            <li>Metal spray</li>
+            <li>Precision grinding</li>
+          </ul>
+          <a class="text-link" href="#quote-studio">Have a similar part? Estimate repair →</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="studio" id="quote-studio" aria-labelledby="studio-title">
+      <p class="eyebrow"><i></i> Instant visual estimator · live tool</p>
+      <h2 id="studio-title">Snap the worn part.<br>Estimate in 60 seconds.</h2>
+      <div class="showcase" id="quote-showcase">
+        <div class="showcase-steps" role="tablist" aria-label="Photo quote steps">
+          <button type="button" data-step="1" aria-pressed="true">01 Snap or upload</button>
+          <button type="button" data-step="2" aria-pressed="false">02 Mark Z1, Z2</button>
+          <button type="button" data-step="3" aria-pressed="false">03 OD, ID, length</button>
+          <button type="button" data-step="4" aria-pressed="false">04 RM guide</button>
+        </div>
+        <p class="showcase-detail" id="step-detail">Photograph the worn journal, housing bore, or shaft, or upload a picture you already have.</p>
+        <div class="showcase-actions">
+          <a class="btn" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Open Instant Photo Quote ↗</a>
+          <button type="button" class="btn btn-ghost inline-toggle" id="preview-inline" aria-pressed="false">Preview Live Tool Inline</button>
+        </div>
+      </div>
+      <div class="frame" id="quote-frame" hidden>
+        <div class="frame-bar">
+          <span>Live estimator · Rockfort photo quote</span>
+          <a href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Open fullscreen ↗</a>
+        </div>
+        <div id="quote-slot"></div>
+      </div>
+      <p class="reassure">Mark one or multiple worn zones directly on your part photo and get an immediate ballpark RM estimate before our Klang engineers confirm final scope.</p>
+    </section>
+
+    <section class="caps" id="capabilities" aria-labelledby="caps-title">
+      <p class="eyebrow"><i></i> Inside the workshop</p>
+      <h2 id="caps-title">Built around the component.</h2>
+      <p class="cap-intro">Electric motor overhaul and rewind workshops, industrial pump overhaul and fluid handling, including Oil &amp; Gas, gearbox and power transmission specialists, and heavy manufacturing and M&amp;E plant maintenance across Klang, Selangor and Malaysia.</p>
+      <div class="caps-grid">
+        <div class="cap-list" role="tablist" aria-label="Capabilities">
+          <button type="button" role="tab" id="cap-01" data-cap="01" aria-selected="true" aria-controls="cap-panel">
+            <span>01</span> Thermal spray metal coating
+          </button>
+          <button type="button" role="tab" id="cap-02" data-cap="02" aria-selected="false" aria-controls="cap-panel" tabindex="-1">
+            <span>02</span> Cylindrical grinding &amp; CNC turning
+          </button>
+          <button type="button" role="tab" id="cap-03" data-cap="03" aria-selected="false" aria-controls="cap-panel" tabindex="-1">
+            <span>03</span> Bearing &amp; pump housing restoration
+          </button>
+          <button type="button" role="tab" id="cap-04" data-cap="04" aria-selected="false" aria-controls="cap-panel" tabindex="-1">
+            <span>04</span> Shaft &amp; rotor reconditioning
+          </button>
+          <button type="button" role="tab" id="cap-05" data-cap="05" aria-selected="false" aria-controls="cap-panel" tabindex="-1">
+            <span>05</span> Repair reports &amp; photo QC
+          </button>
+        </div>
+        <article class="cap-panel" id="cap-panel" role="tabpanel" aria-labelledby="cap-01">
+          <img id="cap-photo" width="1050" height="1400" alt="Finished shaft journal rebuilt by metal spray and precision grinding in Klang."
+            src="/images/projects/shaft-journal-rebuilt-after-640.webp"
+            srcset="/images/projects/shaft-journal-rebuilt-after-640.webp 640w, /images/projects/shaft-journal-rebuilt-after.webp 1050w">
+          <div>
+            <h3 id="cap-heading">Thermal spray metal coating (metalizing)</h3>
+            <p id="cap-body">Metal spray rebuilds DE and NDE bearing journals, coupling and shaft extensions, seal seats, and worn bearing housing bores.</p>
+            <p class="cap-parts" id="cap-parts">Electric motor rotor shafts, pump and bearing housings, and seal seats that have lost material.</p>
+            <p class="cap-links">
+              <a id="cap-service" href="/thermal-spray-selangor">Thermal spray in Selangor</a>
+              <a href="#quote-studio">Quote this service →</a>
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="reality" id="repair-vs-replace" aria-labelledby="reality-title">
+      <p class="eyebrow dark"><i></i> Repair or replace</p>
+      <h2 id="reality-title">The part you already have.</h2>
+      <div class="reality-picks" role="tablist" aria-label="Components">
+        <button type="button" data-part="motor" aria-selected="true">Electric motor rotor shaft</button>
+        <button type="button" data-part="housing" aria-selected="false">Pump &amp; bearing housing</button>
+        <button type="button" data-part="gear" aria-selected="false">Gear shaft &amp; helical pinion</button>
+        <button type="button" data-part="impeller" aria-selected="false">Impeller, sleeve &amp; bush</button>
+      </div>
+      <div class="reality-table" id="reality-table">
+        <div class="col">
+          <h3>Rockfort restoration</h3>
+          <p data-field="lead-rock">The rotor shaft is rebuilt in the Klang workshop.</p>
+          <p data-field="surface-rock">Metal spray rebuilds the DE and NDE journals, coupling extension, and keyways. Precision grinding restores the running surface.</p>
+          <p data-field="ops-rock">The motor goes back with the shaft it was built around.</p>
+        </div>
+        <div class="col muted-col">
+          <h3>OEM replacement</h3>
+          <p data-field="lead-oem">A new rotor shaft is sourced, then shipped.</p>
+          <p data-field="surface-oem">The new shaft arrives as supplied. The worn journals and keyways are set aside.</p>
+          <p data-field="ops-oem">The motor waits while the replacement is found and fitted.</p>
+        </div>
+      </div>
+      <p class="reality-keys"><span>Lead time</span><span>Surface durability</span><span>Operational impact</span></p>
+      <a class="btn" href="#quote-studio">Estimate this component →</a>
+    </section>
+
+    <section class="company" id="company">
+      <p class="eyebrow"><i></i> Company</p>
+      <h2>Established in Klang.<br>Engineering since 2003.</h2>
+      <p>Rockfort Metal Coating Sdn Bhd works from one workshop in Sungai Rasau Industrial Park, Klang. There are no other branches. The work serves electric motor overhaul and rewind workshops, industrial pump overhaul and fluid handling, including Oil &amp; Gas, gearbox and power transmission specialists, and heavy manufacturing and M&amp;E plant maintenance across Klang, Selangor and Malaysia.</p>
+      <a class="text-link light" href="/about">Company background</a>
+    </section>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div>
+      <img src="/images/logo.webp" alt="" width="64" height="36">
+      <h2>Discuss a repair.</h2>
+    </div>
+    <div class="foot-actions">
+      <a class="btn" href="#quote-studio">Instant Photo Quote</a>
+      <a class="btn btn-ghost" href="https://wa.me/60163513233" rel="noopener">WhatsApp Rockfort</a>
+      <a class="btn btn-ghost" href="tel:+60333410644">Call 03-3341 0644</a>
+      <a class="text-link light" href="/contact">Contact the workshop</a>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" aria-label="Full size restoration photo">
+    <button type="button" id="lightbox-close">Close</button>
+    <img id="lightbox-img" alt="">
+  </dialog>
+
+  <script src="/js/preview-flagship.js" defer></script>
+</body>
+</html>
