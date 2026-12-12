@@ -26,7 +26,11 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /og:image/);
   assert.match(preview, /"@type": \["LocalBusiness"/);
   assert.match(preview, /Send Request to Rockfort/);
-  assert.match(preview, /fabrication &amp; welding in Klang, Selangor/);
+  assert.match(preview, /From precision shafts to complete industrial fabrication\./);
+  assert.match(preview, /Vacuum pump service and repair/);
+  assert.match(preview, /Ceramic coating impeller/);
+  assert.match(preview, /Shaft fabrication/);
+  assert.match(preview, /fabrication &amp; welding/);
   assert.doesNotMatch(preview, /<img\b[^>]*alt=""/);
   assert.match(preview, /id="how"/);
   assert.match(preview, /id="capabilities"/);
@@ -39,8 +43,8 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /cast iron/);
   assert.match(preview, /ID fans and blowers/);
   assert.match(preview, /Any part size/);
-  assert.match(preview, /selective brush plating repair/);
-  assert.match(preview, /on-site brush plating repair/);
+  assert.match(preview, /selective brush plating repair/i);
+  assert.match(preview, /on-site brush plating repair/i);
   assert.doesNotMatch(preview.replace(/<head[\s\S]*<\/head>/i, ""), /selective brush plating|brush plating/i);
   assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(preview, /tel:\+60333410644/);
@@ -74,7 +78,6 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
       [112, 101, 116, 114, 111, 110, 97, 115],
       [112, 108, 97, 115, 109, 97],
       [104, 97, 114, 100, 32, 99, 104, 114, 111, 109, 101],
-      [99, 101, 114, 97, 109, 105, 99],
     ].map(function (codes) { return String.fromCharCode.apply(null, codes); }).join("|"),
     "i"
   );
