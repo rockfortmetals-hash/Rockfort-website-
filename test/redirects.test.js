@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import worker from "../src/index.js";
@@ -34,6 +34,110 @@ test("old pages and trailing slashes redirect with 301", async () => {
   assert.equal(head.headers.get("location"), "/contact");
   const home = await worker.fetch(new Request("http://127.0.0.1/"), {});
   assert.notEqual(home.status, 301);
+});
+
+test("html addresses redirect once with 301 to the clean URL", async () => {
+  const cases = [
+    ["/index.html", "/"],
+    ["/index.html/", "/"],
+    ["/index.html?utm=quote", "/?utm=quote"],
+    ["/about.html", "/about"],
+    ["/about.html/", "/about"],
+    ["/about.html?ref=old", "/about?ref=old"],
+    ["/contact.html", "/contact"],
+    ["/dynamic-balancing-klang.html", "/dynamic-balancing-klang"],
+    ["/services.html/", "/services"],
+    ["/about-us.html", "/about"],
+    ["/projects.html/", "/gallery"],
+    ["/404.html", "/404"],
+  ];
+  for (const [path, location] of cases) {
+    const result = await statusOf(path);
+    assert.equal(result.status, 301, path);
+    assert.notEqual(result.status, 307, path);
+    assert.equal(result.location, location, path);
+    const next = await statusOf(location);
+    assert.notEqual(next.status, 301, `${path} looped to ${location}`);
+    assert.notEqual(next.status, 307, `${path} followed into a 307`);
+  }
+  const head = await worker.fetch(new Request("http://127.0.0.1/index.html", { method: "HEAD" }), {});
+  assert.equal(head.status, 301);
+  assert.equal(head.headers.get("location"), "/");
+
+  const www = await worker.fetch(new Request("https://www.rockfortindustries.com/about.html"), {});
+  assert.equal(www.status, 301);
+  assert.equal(www.headers.get("location"), "https://rockfortindustries.com/about");
+
+  const seen = [];
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        const pathname = new URL(request.url).pathname;
+        seen.push(pathname);
+        if (pathname.endsWith(".html")) {
+          return new Response(null, { status: 307, headers: { location: pathname.slice(0, -5) } });
+        }
+        if (pathname === "/about" || pathname === "/") {
+          return new Response("<html><head><title>Rockfort</title></head><body>ok</body></html>", {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response("missing", { status: 404, headers: { "content-type": "text/plain" } });
+      },
+    },
+  };
+  const about = await worker.fetch(new Request("https://rockfortindustries.com/about"), env);
+  assert.equal(about.status, 200);
+  assert.match(await about.text(), /Rockfort/);
+  const homePage = await worker.fetch(new Request("https://rockfortindustries.com/"), env);
+  assert.equal(homePage.status, 200);
+  const htmlRequest = await worker.fetch(new Request("https://rockfortindustries.com/about.html"), env);
+  assert.equal(htmlRequest.status, 301);
+  assert.equal(htmlRequest.headers.get("location"), "/about");
+  assert.deepEqual(seen, ["/about", "/"]);
+});
+
+test("public pages link to clean URLs and canonicals match the sitemap", () => {
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.doesNotMatch(sitemap, /\.html/);
+  assert.doesNotMatch(sitemap, /preview-/);
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
+  assert.ok(locs.length >= 25);
+  const expected = new Map(locs.map(([, loc, lastmod]) => {
+    assert.equal(lastmod, "2026-12-14");
+    const url = new URL(loc);
+    assert.equal(url.origin, "https://rockfortindustries.com");
+    assert.equal(url.pathname.endsWith("/"), url.pathname === "/");
+    return [url.pathname === "/" ? "index.html" : `${url.pathname.slice(1)}.html`, loc];
+  }));
+
+  const pages = readdirSync(root).filter((name) => name.endsWith(".html") && !name.startsWith("preview-"));
+  for (const name of pages) {
+    const html = readFileSync(join(root, name), "utf8");
+    const hrefs = [...html.matchAll(/href=(["'])([^"']+)\1/gi)].map((match) => match[2]);
+    for (const href of hrefs) {
+      if (/^(https?:|mailto:|tel:|\/\/)/i.test(href)) continue;
+      assert.doesNotMatch(href, /\.html(?:$|[?#])/i, `${name} ${href}`);
+    }
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)">/);
+    assert.ok(canonical, name);
+    if (expected.has(name)) assert.equal(canonical[1], expected.get(name), name);
+    else assert.equal(canonical[1], `https://rockfortindustries.com/${name.replace(/\.html$/, "")}`, name);
+  }
+  for (const name of expected.keys()) assert.ok(pages.includes(name), name);
+
+  for (const preview of ["preview-flagship.html", "preview-about.html"]) {
+    const html = readFileSync(join(root, preview), "utf8");
+    assert.match(html, /noindex,\s*nofollow/);
+    const hrefs = [...html.matchAll(/href=(["'])([^"']+)\1/gi)].map((match) => match[2]);
+    for (const href of hrefs) {
+      if (/^(https?:|mailto:|tel:|\/\/)/i.test(href)) continue;
+      assert.doesNotMatch(href, /\.html(?:$|[?#])/i, `${preview} ${href}`);
+    }
+  }
+  assert.match(readFileSync(join(root, "robots.txt"), "utf8"), /Disallow:\s*\/preview-flagship/);
+  assert.match(readFileSync(join(root, "robots.txt"), "utf8"), /Disallow:\s*\/preview-about/);
 });
 
 test("homepage names Rockfort Metal Coating Klang and does not add a phone or social links", () => {
