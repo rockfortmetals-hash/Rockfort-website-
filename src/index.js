@@ -376,8 +376,15 @@ async function renderHtml(response, env) {
   return new Response(html, { status: page.status, headers });
 }
 
-export default {
-  async fetch(request, env) {
+function applyWorkersDevRobots(request, response) {
+  const host = new URL(request.url).hostname.toLowerCase();
+  if (!host.endsWith(".workers.dev")) return response;
+  const headers = new Headers(response.headers);
+  headers.set("X-Robots-Tag", "noindex");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat-config" && request.method === "GET") {
       return json({ sitekey: env.TURNSTILE_SITEKEY || "" });
@@ -410,5 +417,10 @@ export default {
       return new Response(page.body, { status: page.status, headers: htmlHeaders });
     }
     return new Response(asset.body, { status: asset.status, headers });
+}
+
+export default {
+  async fetch(request, env) {
+    return applyWorkersDevRobots(request, await handleRequest(request, env));
   },
 };
