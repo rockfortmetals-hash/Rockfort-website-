@@ -297,13 +297,26 @@ function permanentRedirect(location) {
   });
 }
 
+const LEGACY_PATHS = {
+  "/about-us": "/about",
+  "/projects": "/gallery",
+};
+
+// Assets html_handling serves /about from about.html, but a request for the
+// .html file itself is a 307. Answer that here as a 301 so the hop is permanent
+// and does not chain with the trailing-slash or legacy-address redirects.
+function extensionlessPath(pathname) {
+  let path = pathname;
+  if (path.length > 1) path = path.replace(/\/+$/, "");
+  if (/\.html$/i.test(path)) path = path.slice(0, -5);
+  if (path === "" || path.toLowerCase() === "/index") path = "/";
+  return LEGACY_PATHS[path] || path;
+}
+
 function redirectTarget(url) {
-  const path = url.pathname;
-  const search = url.search;
-  if (path === "/about-us" || path === "/about-us/") return `/about${search}`;
-  if (path === "/projects" || path === "/projects/") return `/gallery${search}`;
-  if (path.length > 1 && path.endsWith("/")) return `${path.replace(/\/+$/, "")}${search}`;
-  return "";
+  const cleaned = extensionlessPath(url.pathname);
+  if (cleaned === url.pathname) return "";
+  return `${cleaned}${url.search}`;
 }
 
 function canonicalRedirect(url) {
