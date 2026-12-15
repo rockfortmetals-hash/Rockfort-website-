@@ -300,6 +300,10 @@ function permanentRedirect(location) {
 const LEGACY_PATHS = {
   "/about-us": "/about",
   "/projects": "/gallery",
+  "/preview-guide-pump-shaft": "/guides/pump-shaft",
+  "/preview-guide-housing-bore": "/guides/housing-bore",
+  "/preview-guide-rotor-balancing": "/guides/rotor-balancing",
+  "/preview-guide-weld-or-new": "/guides/weld-or-new",
 };
 
 // Assets html_handling serves /about from about.html, but a request for the

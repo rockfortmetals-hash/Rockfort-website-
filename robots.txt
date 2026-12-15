@@ -4,9 +4,5 @@ Disallow: /preview-3d
 Disallow: /preview-antropi
 Disallow: /preview-flagship
 Disallow: /preview-about
-Disallow: /preview-guide-pump-shaft
-Disallow: /preview-guide-housing-bore
-Disallow: /preview-guide-rotor-balancing
-Disallow: /preview-guide-weld-or-new
 
 Sitemap: https://rockfortindustries.com/sitemap.xml

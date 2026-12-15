@@ -5,12 +5,6 @@ import test from "node:test";
 import worker from "../src/index.js";
 
 const root = join(import.meta.dirname, "..");
-const guides = [
-  "preview-guide-pump-shaft",
-  "preview-guide-housing-bore",
-  "preview-guide-rotor-balancing",
-  "preview-guide-weld-or-new",
-];
 
 const banned = new RegExp(
   [
@@ -39,6 +33,10 @@ test("llms.txt states that Rockfort repairs parts and makes new ones", () => {
   assert.match(text, /rockfortmetalcoating@gmail.com/);
   assert.match(text, /https:\/\/sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(text, /https:\/\/rockfortindustries.com\/services/);
+  assert.match(text, /https:\/\/rockfortindustries.com\/guides\/pump-shaft/);
+  assert.match(text, /https:\/\/rockfortindustries.com\/guides\/housing-bore/);
+  assert.match(text, /https:\/\/rockfortindustries.com\/guides\/rotor-balancing/);
+  assert.match(text, /https:\/\/rockfortindustries.com\/guides\/weld-or-new/);
   assert.doesNotMatch(text, banned);
   assert.doesNotMatch(text, /preview-guide/);
 });
@@ -100,26 +98,51 @@ test("the homepage and services page add FAQ markup without a visible change", (
   assert.match(services, /<h1>Our Services<\/h1>/);
 });
 
-test("repair guides stay hidden and out of the public nav", () => {
+test("repair guides are public and the old preview addresses redirect", async () => {
   const robots = read("robots.txt");
   const sitemap = read("sitemap.xml");
   const home = read("index.html");
+  const about = read("about.html");
+  const flagship = read("preview-flagship.html");
+  const aboutPreview = read("preview-about.html");
   assert.doesNotMatch(sitemap, /preview-guide/);
-  assert.doesNotMatch(home, /preview-guide/);
-  for (const slug of guides) {
-    assert.match(robots, new RegExp(`Disallow:\\s*\\/${slug}`));
+  assert.match(sitemap, /https:\/\/rockfortindustries.com\/guides\/pump-shaft/);
+  assert.doesNotMatch(home, /preview-guide|\/guides\//);
+  assert.doesNotMatch(about, /\/guides\//);
+  assert.doesNotMatch(flagship, /\/guides\//);
+  assert.doesNotMatch(aboutPreview, /\/guides\//);
+  assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/guides/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/preview-guide/);
+  const publicSlugs = {
+    "preview-guide-pump-shaft": "guides/pump-shaft",
+    "preview-guide-housing-bore": "guides/housing-bore",
+    "preview-guide-rotor-balancing": "guides/rotor-balancing",
+    "preview-guide-weld-or-new": "guides/weld-or-new",
+  };
+  for (const [preview, slug] of Object.entries(publicSlugs)) {
+    const hidden = read(`${preview}.html`);
+    assert.match(hidden, /noindex,\s*nofollow/);
     const html = read(`${slug}.html`);
-    assert.match(html, /noindex,\s*nofollow/);
+    assert.doesNotMatch(html, /noindex|nofollow/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://rockfortindustries.com/${slug}">`));
-    assert.match(html, /css\/style\.css/);
+    assert.match(html, /href="\/css\/style\.css"/);
+    assert.match(html, /src="\/images\//);
     assert.match(html, /https:\/\/wa\.me\/60163513233/);
     assert.match(html, /sonak\.rockfortmetals\.workers\.dev\/quote/);
     assert.match(html, /Repair it, or make a new one/);
     assert.doesNotMatch(html, banned);
+    assert.doesNotMatch(html, /preview-guide/);
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)[1]);
     const types = data["@graph"].map((node) => node["@type"]);
     assert.ok(types.includes("Article"));
     assert.ok(types.includes("FAQPage"));
-    assert.equal(html.includes('href="/preview-flagship"'), false);
+    const redirected = await worker.fetch(new Request(`https://rockfortindustries.com/${preview}`), {});
+    assert.equal(redirected.status, 301);
+    assert.equal(redirected.headers.get("location"), `/${slug}`);
   }
+  const index = read("guides.html");
+  assert.doesNotMatch(index, /noindex|nofollow/);
+  assert.match(index, /<link rel="canonical" href="https:\/\/rockfortindustries.com\/guides">/);
+  assert.match(index, /href="\/guides\/pump-shaft"/);
 });
