@@ -34,6 +34,14 @@ Send a photo of the part on WhatsApp or through the quote tool. Name the part an
 - Impeller, fan, or rotor vibration: dynamic balancing in the Klang workshop. A damaged rotor can be repaired or made new, then balanced.
 - Cracked or broken part: weld it when the part is still in one piece. Fabricate a new part when it is broken or missing.
 
+## Repair or replace guides
+
+- Repair or replace: https://rockfortindustries.com/guides
+- Worn pump shaft: https://rockfortindustries.com/guides/pump-shaft
+- Worn housing bore: https://rockfortindustries.com/guides/housing-bore
+- Impeller, fan, or rotor vibration: https://rockfortindustries.com/guides/rotor-balancing
+- Cracked or broken part: https://rockfortindustries.com/guides/weld-or-new
+
 ## Pages
 
 - Home: https://rockfortindustries.com/

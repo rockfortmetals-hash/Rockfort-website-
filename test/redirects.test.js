@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import worker from "../src/index.js";
@@ -105,8 +105,9 @@ test("public pages link to clean URLs and canonicals match the sitemap", () => {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
   assert.ok(locs.length >= 25);
   const expected = new Map(locs.map(([, loc, lastmod]) => {
-    assert.equal(lastmod, "2026-12-14");
     const url = new URL(loc);
+    const isGuide = url.pathname === "/guides" || url.pathname.startsWith("/guides/");
+    assert.equal(lastmod, isGuide ? "2026-12-15" : "2026-12-14");
     assert.equal(url.origin, "https://rockfortindustries.com");
     assert.equal(url.pathname.endsWith("/"), url.pathname === "/");
     return [url.pathname === "/" ? "index.html" : `${url.pathname.slice(1)}.html`, loc];
@@ -125,7 +126,7 @@ test("public pages link to clean URLs and canonicals match the sitemap", () => {
     if (expected.has(name)) assert.equal(canonical[1], expected.get(name), name);
     else assert.equal(canonical[1], `https://rockfortindustries.com/${name.replace(/\.html$/, "")}`, name);
   }
-  for (const name of expected.keys()) assert.ok(pages.includes(name), name);
+  for (const name of expected.keys()) assert.ok(existsSync(join(root, name)), name);
 
   for (const preview of ["preview-flagship.html", "preview-about.html"]) {
     const html = readFileSync(join(root, preview), "utf8");
