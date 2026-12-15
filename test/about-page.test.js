@@ -70,8 +70,13 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /On-site welding \(TIG, MIG\)/);
   assert.match(about, /Epoxy lining for chemical sumps/);
   assert.match(about, /CIDB-certified on-site team/);
-  assert.match(about, /Plant shutdown maintenance and on-site servicing of pumps, blowers, gearboxes, and conveyors\./);
+  assert.match(about, /Laser alignment for pump and motor installs\./);
+  assert.match(about, /Shutdown and after-hours support\./);
+  assert.match(about, /fabricate shafts, sleeves, blower fans, enclosures and custom parts for plants and all kinds of engineering work/);
+  assert.match(about, /id="onsite"/);
+  assert.doesNotMatch(about, /a plant needs next|what your plant needs next/);
   const aboutBody = about.replace(/<head[\s\S]*<\/head>/i, "");
+  assert.doesNotMatch(aboutBody, /before-and-after alignment report/);
   assert.doesNotMatch(aboutBody, /trilobe|epoxy lining|CIDB-certified on-site team|hydraulic hose replacement|rotary valve/i);
   assert.match(about, /CIDB-certified team/);
   assert.match(about, /Repair or replace\. We do both\./);

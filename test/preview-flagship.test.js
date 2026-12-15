@@ -46,8 +46,12 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /On-site welding \(TIG, MIG\)/);
   assert.match(preview, /Epoxy lining for chemical sumps/);
   assert.match(preview, /CIDB-certified on-site team/);
-  assert.match(preview, /Plant shutdown maintenance and on-site servicing of pumps, blowers, gearboxes, and conveyors\./);
+  assert.match(preview, /Laser alignment for pump and motor installs\./);
+  assert.match(preview, /Shutdown and after-hours support\./);
+  assert.match(preview, /fabricate shafts, sleeves, blower fans, enclosures and custom parts for plants and all kinds of engineering work/);
+  assert.doesNotMatch(preview, /a plant needs next|what your plant needs next/);
   const flagshipBody = preview.replace(/<head[\s\S]*<\/head>/i, "");
+  assert.doesNotMatch(flagshipBody, /before-and-after alignment report/);
   assert.doesNotMatch(flagshipBody, /trilobe|epoxy lining|CIDB-certified|hydraulic hose replacement|rotary valve|Hastelloy/i);
   JSON.parse(preview.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)[1]);
   assert.doesNotMatch(preview, new RegExp(String.fromCharCode(115, 104, 97, 102, 116, 32, 97, 108, 105, 103, 110, 109, 101, 110, 116), "i"));
