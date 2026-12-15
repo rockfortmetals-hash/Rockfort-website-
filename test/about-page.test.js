@@ -87,6 +87,7 @@ test("the about page is public and uses the light workshop design", () => {
   assert.doesNotMatch(about, new RegExp(String.fromCharCode(115, 104, 97, 102, 116, 32, 97, 108, 105, 103, 110, 109, 101, 110, 116), "i"));
   assert.match(css, /#0f172a/);
   assert.match(css, /#0f766e/);
+  assert.match(css, /\.photo-grid img \{[^}]*height:\s*auto[^}]*aspect-ratio:\s*4\s*\/\s*3[^}]*object-fit:\s*cover/);
   assert.match(css, /#0b1320/);
   assert.match(css, /Plus Jakarta Sans/);
   assert.doesNotMatch(about, /<img\b[^>]*alt=""/);
