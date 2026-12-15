@@ -215,6 +215,32 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
   .nav .btn-sm { width: auto; }
   .industries { grid-template-columns: 1fr; }
 }
+.addon { margin: 18px 0 0; font-weight: 600; letter-spacing: -0.02em; }
+.addon + .addon { margin-top: 4px; }
+.cap p.lines { margin-top: 4px; color: var(--ink); font-weight: 600; font-size: 0.98rem; }
+#onsite .lines, .team-lines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.team-lines { margin-top: 18px; }
+#onsite .lines p, .team-lines p { margin: 0; padding: 14px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; font-weight: 600; line-height: 1.35; }
+.photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.onsite-photos { margin-top: 22px; }
+.photo-grid figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-grid figcaption { padding: 10px 12px 12px; color: var(--body); font-size: 0.92rem; font-weight: 600; }
+#why, #workshop { padding: clamp(64px, 8vw, 96px) 0; }
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.why p { margin: 0; padding: 18px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; font-weight: 600; line-height: 1.35; }
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.team article { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+.team .mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--mint); color: var(--teal); font-weight: 700; }
+.team h3 { margin-top: 12px; font-size: 1.05rem; }
+.team p { margin-top: 4px; color: var(--body); }
+@media (max-width: 980px) {
+  .why, .team, #onsite .lines, .team-lines, .photo-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .why, .team, #onsite .lines, .team-lines { grid-template-columns: 1fr; }
+  .photo-grid { grid-template-columns: 1fr 1fr; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cap:hover { transform: none; }

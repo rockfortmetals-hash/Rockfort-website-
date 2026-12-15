@@ -72,7 +72,12 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /CIDB-certified on-site team/);
   assert.match(about, /Plant shutdown maintenance and on-site servicing of pumps, blowers, gearboxes, and conveyors\./);
   const aboutBody = about.replace(/<head[\s\S]*<\/head>/i, "");
-  assert.doesNotMatch(aboutBody, /trilobe|epoxy lining|CIDB-certified|hydraulic hose replacement|rotary valve/i);
+  assert.doesNotMatch(aboutBody, /trilobe|epoxy lining|CIDB-certified on-site team|hydraulic hose replacement|rotary valve/i);
+  assert.match(about, /CIDB-certified team/);
+  assert.match(about, /Repair or replace\. We do both\./);
+  assert.match(about, /Our Team/);
+  assert.match(about, /Engineering Vendors/);
+  assert.doesNotMatch(about, /Repair, don't replace/);
   JSON.parse(about.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)[1]);
   assert.doesNotMatch(about, new RegExp(String.fromCharCode(115, 104, 97, 102, 116, 32, 97, 108, 105, 103, 110, 109, 101, 110, 116), "i"));
   assert.match(css, /#0f172a/);
