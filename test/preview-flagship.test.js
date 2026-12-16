@@ -96,6 +96,18 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /Brush plating on a shaft/);
   assert.match(preview, /Engine flywheel area/);
   assert.match(preview, /balancing-machine\.webp/);
+  assert.match(preview, /Sample and custom fabrication/);
+  assert.match(preview, /gallery-sample-worn-top\.webp/);
+  assert.match(preview, /gallery-sample-worn-inside\.webp/);
+  assert.match(preview, /gallery-fabrication-block\.webp/);
+  assert.match(preview, /gallery-fabrication-curved\.webp/);
+  assert.match(preview, /gallery-fabrication-front\.webp/);
+  assert.match(preview, /gallery-fabrication-side\.webp/);
+  assert.match(css, /figure\.ba-fab img/);
+  assert.equal(home.includes("gallery-sample-worn"), false);
+  assert.equal(home.includes("gallery-fabrication-"), false);
+  assert.equal(readFileSync(join(root, "gallery.html"), "utf8").includes("gallery-sample-worn"), false);
+  assert.equal(readFileSync(join(root, "gallery.html"), "utf8").includes("Sample and custom fabrication"), false);
   assert.doesNotMatch(preview, /gallery-dynamic-balancing-setup\.webp/);
   assert.doesNotMatch(preview, /Thermal spray on a shaft/);
   assert.doesNotMatch(preview, /Housing bore repair/);

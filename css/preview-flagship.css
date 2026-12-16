@@ -402,6 +402,12 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 .ba-grid figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
 .ba-grid img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .ba-grid figure.ba-balance img { aspect-ratio: 16 / 9; object-fit: contain; object-position: center; background: #f4f6f8; }
+.ba-grid figure.ba-fab { grid-column: 1 / -1; }
+.ba-fab div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; align-items: start; background: #fff; }
+.ba-grid figure.ba-fab img { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 10px; background: #f4f6f8; }
+.ba-fab img:nth-child(4),
+.ba-fab img:nth-child(5) { order: 2; }
+.ba-fab img:nth-child(6) { order: 1; }
 .ba-pair div { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); }
 .ba-grid figcaption { padding: 12px 14px 14px; color: var(--body); font-size: 0.95rem; font-weight: 600; }
 .promise-strip { padding: 28px 0 36px; }
@@ -413,6 +419,10 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 }
 @media (max-width: 640px) {
   .ba-grid, .promises { grid-template-columns: 1fr; }
+  .ba-fab div { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+  .ba-fab img:nth-child(4),
+  .ba-fab img:nth-child(5),
+  .ba-fab img:nth-child(6) { order: 0; }
 }
 .workshop {
   padding: clamp(64px, 8vw, 96px) 0 0;
