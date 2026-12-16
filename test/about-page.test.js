@@ -37,9 +37,12 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /<h1>/);
   assert.match(about, /sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(about, /Request for Quote/);
-  assert.match(about, /\+60 16-351 3233/);
-  assert.match(about, /03-3341 0644/);
-  assert.match(about, /https:\/\/wa\.me\/60163513233/);
+  assert.match(about, /https:\/\/wa\.me\/601174141489/);
+  assert.match(about, />Contact on WhatsApp</);
+  assert.doesNotMatch(about, /\+60 16-351 3233/);
+  assert.doesNotMatch(about, /03-3341 0644/);
+  assert.doesNotMatch(about, /60163513233/);
+  assert.doesNotMatch(about, /tel:/);
   assert.match(about, /Oil &amp; Gas &amp; Marine/);
   assert.match(about, /Food &amp; Beverage Processing/);
   assert.match(about, /On-Site Repair &amp; Mechanical Works/);

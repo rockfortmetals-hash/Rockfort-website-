@@ -17,8 +17,10 @@ test("the Antropi sample is hidden and leaves the live site navigation alone", (
   assert.match(preview, /noindex,\s*nofollow/);
   assert.match(preview, /data-open-chat/);
   assert.match(preview, /\/js\/front-desk\.js/);
-  assert.match(preview, /tel:\+60333410644/);
-  assert.match(preview, /03-3341 0644/);
+  assert.match(preview, /https:\/\/wa\.me\/601174141489/);
+  assert.match(preview, />WhatsApp</);
+  assert.doesNotMatch(preview, /tel:\+60333410644/);
+  assert.doesNotMatch(preview, /03-3341 0644/);
   assert.match(preview, /images\/logo\.webp/);
   assert.match(preview, /Established 2003/);
   assert.match(preview, /Restore critical parts/);

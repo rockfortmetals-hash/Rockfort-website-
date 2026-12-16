@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
@@ -39,4 +39,40 @@ test("light sample pages stay hidden and share the sample navigation", () => {
   const galleryCss = readFileSync(join(root, "css/preview-site.css"), "utf8");
   assert.match(galleryCss, /grid-template-areas:\s*"before arrow after"/);
   assert.match(galleryCss, /flex-wrap:\s*wrap/);
+});
+
+function previewHtmlFiles(dir = root, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules" || name === ".git") continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) previewHtmlFiles(path, out);
+    else if (name.endsWith(".html") && (name.startsWith("preview-") || dir.includes(`${join("preview-")}`))) out.push(path);
+  }
+  return out;
+}
+
+test("hidden preview pages contact Sonak on WhatsApp and show no phone number", () => {
+  const files = previewHtmlFiles();
+  assert.ok(files.length >= 35);
+  const sonak = "https://wa.me/601174141489";
+  for (const path of files) {
+    const html = readFileSync(path, "utf8");
+    assert.match(html, /noindex,\s*nofollow/, path);
+    assert.doesNotMatch(html, /60163513233|03-3341 0644|\+603-3341|016-351 3233|16-351 3233|tel:/, path);
+    assert.doesNotMatch(html, /11-7414|7414 1489/, path);
+    assert.equal(html.replaceAll(sonak, "").includes("601174141489"), false, path);
+    if (html.includes("wa.me")) {
+      assert.match(html, /https:\/\/wa\.me\/601174141489/, path);
+      assert.doesNotMatch(html, /https:\/\/wa\.me\/(?!601174141489)/, path);
+    }
+    const visible = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ");
+    assert.doesNotMatch(visible, /601174141489|60163513233|03-3341|16-351|11-7414|\+60/, path);
+  }
+  const liveContact = readFileSync(join(root, "contact.html"), "utf8");
+  assert.match(liveContact, /03-3341 0644/);
+  assert.match(liveContact, /https:\/\/wa\.me\/60163513233/);
+  assert.doesNotMatch(liveContact, /601174141489/);
+  const liveHome = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(liveHome, /https:\/\/wa\.me\/60163513233/);
+  assert.doesNotMatch(liveHome, /601174141489/);
 });
