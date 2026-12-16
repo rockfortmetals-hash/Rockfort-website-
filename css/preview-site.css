@@ -173,6 +173,14 @@ section { padding: clamp(20px, 3vw, 36px) 0 clamp(48px, 6vw, 80px); }
   border: 1px solid var(--line);
   background: var(--slate-2);
 }
+/* One-frame repairs are tall composites. Show the whole photo across the card. */
+.project-grid-2 figure { margin: 0; }
+.project-grid-2 .photo-btn img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
 .ba-compare {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2.4rem minmax(0, 1fr);
