@@ -240,9 +240,12 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .cap:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08); }
-.cap img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 52%; }
+.cap img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 50%; }
 .cap:nth-child(2) img { object-position: center 18%; }
 .cap:nth-child(3) img { object-position: center 45%; }
+.cap:nth-child(4) img { object-position: center 50%; }
+.cap:nth-child(5) img { object-position: center 30%; }
+.cap:nth-child(6) img { object-position: center 50%; }
 .cap div { padding: 18px 18px 20px; }
 .cap p { margin-top: 8px; color: var(--body); font-size: 1rem; }
 .cap strong { font-weight: 600; }
