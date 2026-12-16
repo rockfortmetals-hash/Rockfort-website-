@@ -27,12 +27,20 @@
       "email": "connect@rockfortindustries.com",
       "image": "https://rockfortindustries.com/images/og-image.jpg",
       "geo": {"@type": "GeoCoordinates", "latitude": 3.050884, "longitude": 101.472664},
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-        "opens": "08:00",
-        "closes": "17:30"
+      "openingHoursSpecification": [
+      {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:00",
+          "closes": "17:00"
       },
+      {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Saturday"],
+          "opens": "08:00",
+          "closes": "14:00"
+      }
+      ],
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge",

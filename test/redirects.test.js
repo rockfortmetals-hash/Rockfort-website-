@@ -155,9 +155,12 @@ test("homepage names Rockfort Metal Coating Klang and does not add a phone or so
   assert.deepEqual(data.alternateName, ["Rockfort", "Rockfort Metal Coating", "Rockfort Metal Coating Klang"]);
   assert.equal(data.geo.latitude, 3.050884);
   assert.equal(data.geo.longitude, 101.472664);
-  assert.deepEqual(data.openingHoursSpecification.dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
-  assert.equal(data.openingHoursSpecification.opens, "08:00");
-  assert.equal(data.openingHoursSpecification.closes, "17:30");
+  assert.deepEqual(data.openingHoursSpecification[0].dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
+  assert.equal(data.openingHoursSpecification[0].opens, "08:00");
+  assert.equal(data.openingHoursSpecification[0].closes, "17:00");
+  assert.deepEqual(data.openingHoursSpecification[1].dayOfWeek, ["Saturday"]);
+  assert.equal(data.openingHoursSpecification[1].opens, "08:00");
+  assert.equal(data.openingHoursSpecification[1].closes, "14:00");
   assert.equal(data.telephone, "+603-3341 0644");
   assert.match(html, /href="tel:\+60333410644"/);
   assert.match(html, /href="https:\/\/wa\.me\/60163513233"/);
