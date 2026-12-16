@@ -127,9 +127,19 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /gallery-drum-bench\.webp/);
   assert.match(preview, /gallery-drum-coated\.webp/);
   assert.match(preview, /gallery-drum-checked\.webp/);
+  assert.match(preview, /gallery-pump-casing-before\.webp/);
   assert.match(preview, /gallery-pump-casing\.webp/);
   assert.match(preview, /Large drum/);
-  assert.match(preview, /Pump casing/);
+  assert.match(preview, /Pump casing, before &amp; after/);
+  const previewGallery = readFileSync(join(root, "preview-gallery.html"), "utf8");
+  const previewMachining = readFileSync(join(root, "preview-machining-klang.html"), "utf8");
+  assert.match(previewGallery, /Pump casing, before and after/);
+  assert.match(previewGallery, /gallery-pump-casing-before\.webp/);
+  assert.match(previewMachining, /Pump casing, before and after/);
+  assert.match(previewMachining, /gallery-pump-casing-before\.webp/);
+  for (const file of ["index.html", "gallery.html", "about.html", "services.html", "contact.html"]) {
+    assert.equal(readFileSync(join(root, file), "utf8").includes("gallery-pump-casing-before"), false, file);
+  }
   for (const token of ["gallery-sample-worn", "gallery-fabrication-", "gallery-flange-", "gallery-housing-", "gallery-ring-", "gallery-drum-", "gallery-pump-casing", "Sample and custom fabrication", "Before - process - after"]) {
     assert.equal(home.includes(token), false, token);
     assert.equal(liveGallery.includes(token), false, token);
