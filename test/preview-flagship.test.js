@@ -120,7 +120,17 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(css, /figure\.ba-fab img/);
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.ba-fab div \{ grid-template-columns: 1fr 1fr/);
   const liveGallery = readFileSync(join(root, "gallery.html"), "utf8");
-  for (const token of ["gallery-sample-worn", "gallery-fabrication-", "gallery-flange-", "gallery-housing-", "gallery-ring-", "Sample and custom fabrication", "Before - process - after"]) {
+  assert.match(preview, /cap-photos/);
+  assert.match(preview, /onsite-1-pump-team\.webp/);
+  assert.match(preview, /onsite-2-blower\.webp/);
+  assert.match(preview, /onsite-5-plating-in-progress\.webp/);
+  assert.match(preview, /gallery-drum-bench\.webp/);
+  assert.match(preview, /gallery-drum-coated\.webp/);
+  assert.match(preview, /gallery-drum-checked\.webp/);
+  assert.match(preview, /gallery-pump-casing\.webp/);
+  assert.match(preview, /Large drum/);
+  assert.match(preview, /Pump casing/);
+  for (const token of ["gallery-sample-worn", "gallery-fabrication-", "gallery-flange-", "gallery-housing-", "gallery-ring-", "gallery-drum-", "gallery-pump-casing", "Sample and custom fabrication", "Before - process - after"]) {
     assert.equal(home.includes(token), false, token);
     assert.equal(liveGallery.includes(token), false, token);
   }
