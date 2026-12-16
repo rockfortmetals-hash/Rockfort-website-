@@ -140,12 +140,20 @@
     "latitude": 3.050884,
     "longitude": 101.472664
   },
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    "opens": "08:00",
-    "closes": "17:30"
+  "openingHoursSpecification": [
+  {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "08:00",
+      "closes": "17:00"
   },
+  {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Saturday"],
+      "opens": "08:00",
+      "closes": "14:00"
+  }
+  ],
   "areaServed": [
     { "@type": "Country", "name": "Malaysia" },
     { "@type": "State", "name": "Selangor" },

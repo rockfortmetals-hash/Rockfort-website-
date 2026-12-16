@@ -108,8 +108,8 @@ const TOPICS = [
   {
     id: "hours",
     test: /after-?hours|working hours|waktu bekerja|shutdown support|sokongan shutdown/i,
-    en: "The workshop is open Monday to Saturday, 08:00 to 17:30. After-hours and shutdown support are offered when a stoppage cannot wait.",
-    ms: "Bengkel dibuka Isnin hingga Sabtu, 08:00 hingga 17:30. Sokongan luar waktu dan shutdown ditawarkan apabila henti kerja tidak boleh tunggu.",
+    en: "The workshop is open Monday to Friday, 08:00 to 17:00, and Saturday, 08:00 to 14:00. Sunday is closed. After-hours and shutdown support are offered when a stoppage cannot wait.",
+    ms: "Bengkel dibuka Isnin hingga Jumaat, 08:00 hingga 17:00, dan Sabtu, 08:00 hingga 14:00. Ahad tutup. Sokongan luar waktu dan shutdown ditawarkan apabila henti kerja tidak boleh tunggu.",
   },
   {
     id: "about",
