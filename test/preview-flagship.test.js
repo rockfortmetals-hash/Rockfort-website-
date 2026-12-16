@@ -97,17 +97,33 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /Engine flywheel area/);
   assert.match(preview, /balancing-machine\.webp/);
   assert.match(preview, /Sample and custom fabrication/);
+  const fab = preview.slice(preview.indexOf('class="ba-fab"'), preview.indexOf('class="ba-quad"'));
+  assert.ok(fab.indexOf("Sample and custom fabrication") < fab.indexOf("<img"));
   assert.match(preview, /gallery-sample-worn-top\.webp/);
   assert.match(preview, /gallery-sample-worn-inside\.webp/);
   assert.match(preview, /gallery-fabrication-block\.webp/);
   assert.match(preview, /gallery-fabrication-curved\.webp/);
   assert.match(preview, /gallery-fabrication-front\.webp/);
   assert.match(preview, /gallery-fabrication-side\.webp/);
+  assert.match(preview, /gallery-flange-before-top\.webp/);
+  assert.match(preview, /gallery-flange-before-back\.webp/);
+  assert.match(preview, /gallery-flange-after-top\.webp/);
+  assert.match(preview, /gallery-flange-after-back\.webp/);
+  assert.match(preview, /gallery-housing-before\.webp/);
+  assert.match(preview, /gallery-housing-after\.webp/);
+  assert.match(preview, /gallery-ring-before\.webp/);
+  assert.match(preview, /gallery-ring-lathe\.webp/);
+  assert.match(preview, /gallery-ring-sparks\.webp/);
+  assert.match(preview, /gallery-ring-coated\.webp/);
+  assert.match(preview, /gallery-ring-polished\.webp/);
+  assert.match(preview, /Before - process - after/);
   assert.match(css, /figure\.ba-fab img/);
-  assert.equal(home.includes("gallery-sample-worn"), false);
-  assert.equal(home.includes("gallery-fabrication-"), false);
-  assert.equal(readFileSync(join(root, "gallery.html"), "utf8").includes("gallery-sample-worn"), false);
-  assert.equal(readFileSync(join(root, "gallery.html"), "utf8").includes("Sample and custom fabrication"), false);
+  assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.ba-fab div \{ grid-template-columns: 1fr 1fr/);
+  const liveGallery = readFileSync(join(root, "gallery.html"), "utf8");
+  for (const token of ["gallery-sample-worn", "gallery-fabrication-", "gallery-flange-", "gallery-housing-", "gallery-ring-", "Sample and custom fabrication", "Before - process - after"]) {
+    assert.equal(home.includes(token), false, token);
+    assert.equal(liveGallery.includes(token), false, token);
+  }
   assert.doesNotMatch(preview, /gallery-dynamic-balancing-setup\.webp/);
   assert.doesNotMatch(preview, /Thermal spray on a shaft/);
   assert.doesNotMatch(preview, /Housing bore repair/);
