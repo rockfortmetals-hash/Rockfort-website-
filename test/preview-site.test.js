@@ -35,5 +35,8 @@ test("light sample pages stay hidden and share the sample navigation", () => {
   }
   const contact = readFileSync(join(root, "preview-contact.html"), "utf8");
   assert.match(contact, /Monday to Friday, 08:00–17:00\. Saturday, 08:00–14:00\. Sunday closed\./);
-  assert.match(readFileSync(join(root, "contact.html"), "utf8"), /Monday to Saturday, 08:00–17:30\./);
+  assert.match(readFileSync(join(root, "contact.html"), "utf8"), /Monday to Friday, 08:00–17:00\. Saturday, 08:00–14:00\. Sunday closed\./);
+  const galleryCss = readFileSync(join(root, "css/preview-site.css"), "utf8");
+  assert.match(galleryCss, /grid-template-areas:\s*"before arrow after"/);
+  assert.match(galleryCss, /flex-wrap:\s*wrap/);
 });
