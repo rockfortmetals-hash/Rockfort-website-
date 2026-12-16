@@ -24,9 +24,10 @@ test("the about page is public and uses the light workshop design", () => {
   );
 
   assert.match(about, /noindex,\s*nofollow/);
-  assert.match(about, /href="\/preview-flagship#capabilities"/);
-  assert.match(about, /href="\/preview-flagship#restorations"/);
-  assert.match(about, /href="\/preview-flagship#industries"/);
+  assert.match(about, /href="\/preview-services"/);
+  assert.match(about, /href="\/preview-gallery"/);
+  assert.match(about, /href="\/preview-guides"/);
+  assert.match(about, /href="\/preview-contact"/);
   assert.match(robots, /Disallow:\s*\/preview-about/);
   assert.match(about, /rockfort-chat" content="off"/);
   assert.match(about, /rel="canonical" href="https:\/\/rockfortindustries\.com\/about"/);
