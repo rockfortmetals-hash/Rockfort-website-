@@ -1,4 +1,26 @@
 (function () {
+  var stage = document.querySelector("[data-workshop-stage]");
+  if (stage) {
+    var seen = false;
+    function loadWorkshop() {
+      if (seen) return;
+      seen = true;
+      import("/js/workshop-clay.js").then(function (mod) {
+        return mod.mountWorkshop(stage);
+      }).catch(function () {});
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+        io.disconnect();
+        loadWorkshop();
+      }, { rootMargin: "360px 0px" });
+      io.observe(stage);
+    } else {
+      loadWorkshop();
+    }
+  }
+
   var badge = document.getElementById("service-badge");
   function paintServices() {
     if (!badge) return;
