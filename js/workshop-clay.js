@@ -26,6 +26,16 @@ export function mountWorkshop(stage) {
   scene.fog = new THREE.Fog(0xf3f0ea, 210, 420);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.3, 700);
   build(scene);
+  scene.updateMatrixWorld(true);
+  const workshopBox = new THREE.Box3();
+  scene.traverse((obj) => {
+    if (!obj.isMesh || obj.visible === false) return;
+    const piece = new THREE.Box3().setFromObject(obj);
+    const size = piece.getSize(new THREE.Vector3());
+    if (size.x > 80 || size.z > 160) return;
+    workshopBox.union(piece);
+  });
+  workshopBox.expandByScalar(1.2);
 
   scene.add(new THREE.HemisphereLight(0xfffaf4, 0xcfc6ba, 0.95));
   const sun = new THREE.DirectionalLight(0xfff6ee, 2.15);
@@ -33,7 +43,7 @@ export function mountWorkshop(stage) {
   sun.target.position.set(-2, 0, -8);
   scene.add(sun.target);
   sun.castShadow = true;
-  const map = stage.clientWidth < 760 ? 1024 : 2048;
+  const map = 2048;
   sun.shadow.mapSize.set(map, map);
   Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 90, bottom: -90, near: 8, far: 260 });
   sun.shadow.bias = -0.00035;
@@ -52,14 +62,53 @@ export function mountWorkshop(stage) {
   let narrow = false;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-  function setHome(isNarrow) {
-    const pos = isNarrow ? new THREE.Vector3(54, 48, 92) : new THREE.Vector3(72, 62, 102);
-    const tgt = isNarrow ? new THREE.Vector3(-1, 1, 12) : new THREE.Vector3(-2, 0, -10);
+  const desktopPos = new THREE.Vector3(72, 62, 102);
+  const desktopTgt = new THREE.Vector3(-2, 0, -10);
+  const phoneDir = new THREE.Vector3(1, 0.7, 0.24).normalize();
+  const phoneCenter = workshopBox.getCenter(new THREE.Vector3());
+  const phoneCorners = [
+    new THREE.Vector3(workshopBox.min.x, workshopBox.min.y, workshopBox.min.z),
+    new THREE.Vector3(workshopBox.min.x, workshopBox.min.y, workshopBox.max.z),
+    new THREE.Vector3(workshopBox.min.x, workshopBox.max.y, workshopBox.min.z),
+    new THREE.Vector3(workshopBox.min.x, workshopBox.max.y, workshopBox.max.z),
+    new THREE.Vector3(workshopBox.max.x, workshopBox.min.y, workshopBox.min.z),
+    new THREE.Vector3(workshopBox.max.x, workshopBox.min.y, workshopBox.max.z),
+    new THREE.Vector3(workshopBox.max.x, workshopBox.max.y, workshopBox.min.z),
+    new THREE.Vector3(workshopBox.max.x, workshopBox.max.y, workshopBox.max.z)
+  ];
+  function place(pos, tgt) {
     target.copy(tgt);
     const d = pos.clone().sub(tgt);
     radius = d.length();
     pol = Math.acos(clamp(d.y / radius, -1, 1));
     az = Math.atan2(d.x, d.z);
+  }
+  function phoneExtent(distance) {
+    cam.fov = 34;
+    cam.aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
+    cam.position.copy(phoneCenter).addScaledVector(phoneDir, distance);
+    cam.lookAt(phoneCenter);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    const proj = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const clip = new THREE.Vector4();
+    let maxAbs = 0;
+    for (const corner of phoneCorners) {
+      clip.set(corner.x, corner.y, corner.z, 1).applyMatrix4(proj);
+      if (clip.w <= 0) return 99;
+      maxAbs = Math.max(maxAbs, Math.abs(clip.x / clip.w), Math.abs(clip.y / clip.w));
+    }
+    return maxAbs;
+  }
+  function fitPhone() {
+    let lo = 40;
+    let hi = 900;
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) / 2;
+      if (phoneExtent(mid) > 0.9) lo = mid;
+      else hi = mid;
+    }
+    place(phoneCenter.clone().addScaledVector(phoneDir, hi), phoneCenter);
   }
   function applyCam() {
     cam.position.set(
@@ -91,13 +140,14 @@ export function mountWorkshop(stage) {
     const h = stage.clientHeight;
     if (!w || !h) return;
     const next = w < 760;
-    if (!framed || (!dragged && next !== narrow)) setHome(next);
+    if (!dragged && next) fitPhone();
+    else if (!dragged && (!framed || narrow)) place(desktopPos, desktopTgt);
     framed = true;
     narrow = next;
     cam.aspect = w / h;
-    cam.fov = next ? 32 : 30;
+    cam.fov = next ? 34 : 30;
     cam.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, next ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, next ? 3 : 1.5));
     renderer.setSize(w, h, false);
     applyCam();
     render();
@@ -106,7 +156,7 @@ export function mountWorkshop(stage) {
   const pointers = new Map();
   let active = null;
   let pinch = 0;
-  canvas.style.touchAction = "pan-y";
+  canvas.style.touchAction = "none";
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -116,8 +166,8 @@ export function mountWorkshop(stage) {
       active = null;
       return;
     }
-    active = { id: e.pointerId, x: e.clientX, y: e.clientY, az, pol, type: e.pointerType, locked: e.pointerType === "mouse" };
-    if (e.pointerType === "mouse") canvas.setPointerCapture(e.pointerId);
+    active = { id: e.pointerId, x: e.clientX, y: e.clientY, az, pol };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -125,7 +175,7 @@ export function mountWorkshop(stage) {
     if (pointers.size >= 2 && pinch) {
       const pts = [...pointers.values()];
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-      radius = clamp(radius * (pinch / d), 22, 230);
+      radius = clamp(radius * (pinch / d), 18, 980);
       pinch = d;
       dragged = true;
       applyCam();
@@ -133,19 +183,6 @@ export function mountWorkshop(stage) {
       return;
     }
     if (!active || e.pointerId !== active.id) return;
-    const dx = e.clientX - active.x;
-    const dy = e.clientY - active.y;
-    if (!active.locked) {
-      if (Math.hypot(dx, dy) < 8) return;
-      if (Math.abs(dx) < Math.abs(dy)) { active = null; return; }
-      active.locked = true;
-      active.x = e.clientX;
-      active.y = e.clientY;
-      active.az = az;
-      active.pol = pol;
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      return;
-    }
     const mx = e.clientX - active.x;
     const my = e.clientY - active.y;
     az = active.az - mx * 0.0052;
