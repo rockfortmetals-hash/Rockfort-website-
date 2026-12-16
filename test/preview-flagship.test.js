@@ -77,9 +77,10 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /on-site brush plating repair/i);
   assert.doesNotMatch(preview.replace(/<head[\s\S]*<\/head>/i, ""), /selective brush plating|brush plating/i);
   assert.match(preview, /sonak\.rockfortmetals\.workers\.dev\/quote/);
-  assert.match(preview, /tel:\+60333410644/);
-  assert.match(preview, /03-3341 0644/);
-  assert.match(preview, /https:\/\/wa\.me\/60163513233/);
+  assert.match(preview, /https:\/\/wa\.me\/601174141489/);
+  assert.doesNotMatch(preview, /tel:\+60333410644/);
+  assert.doesNotMatch(preview, /03-3341 0644/);
+  assert.doesNotMatch(preview, /60163513233/);
   assert.match(preview, /shaft-journal-rebuilt-after\.webp/);
   assert.match(preview, /pump-housing-machined-after\.webp/);
   assert.match(script, /shaft-journal-worn-before\.webp/);
