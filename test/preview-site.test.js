@@ -39,6 +39,19 @@ test("light sample pages stay hidden and share the sample navigation", () => {
   const galleryCss = readFileSync(join(root, "css/preview-site.css"), "utf8");
   assert.match(galleryCss, /grid-template-areas:\s*"before arrow after"/);
   assert.match(galleryCss, /flex-wrap:\s*wrap/);
+  assert.match(galleryCss, /\.project-grid-2 figure \{\s*margin:\s*0;\s*\}/);
+  assert.match(
+    galleryCss,
+    /\.project-grid-2 \.photo-btn img \{\s*width:\s*100%;\s*height:\s*auto;\s*aspect-ratio:\s*auto;\s*object-fit:\s*contain;\s*\}/
+  );
+  const previewGallery = readFileSync(join(root, "preview-gallery.html"), "utf8");
+  assert.match(previewGallery, /noindex,\s*nofollow/);
+  assert.match(previewGallery, /id="combined-repairs"/);
+  assert.match(previewGallery, /rare-bearing-fabrication-before-after\.webp/);
+  assert.match(previewGallery, /coupling-flange-repair-before-after\.webp/);
+  const liveGallery = readFileSync(join(root, "gallery.html"), "utf8");
+  assert.match(liveGallery, /css\/style\.css/);
+  assert.doesNotMatch(liveGallery, /preview-site\.css/);
 });
 
 function previewHtmlFiles(dir = root, out = []) {
