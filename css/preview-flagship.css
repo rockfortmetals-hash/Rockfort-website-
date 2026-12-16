@@ -424,7 +424,7 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
   background: radial-gradient(ellipse at 50% 42%, #fbfaf7 0%, #f3f0ea 58%, #e6e1d8 100%);
   overflow: hidden;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
 }
 .workshop-stage:active { cursor: grabbing; }
@@ -459,8 +459,12 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
   text-align: center;
   pointer-events: none;
 }
-@media (max-width: 640px) {
-  .workshop-stage { height: clamp(360px, 70vh, 560px); }
+@media (max-width: 760px) {
+  .workshop-stage {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    max-height: 520px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
