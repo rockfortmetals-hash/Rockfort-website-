@@ -53,8 +53,8 @@ export function mountWorkshop(stage) {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   function setHome(isNarrow) {
-    const pos = isNarrow ? new THREE.Vector3(16, 158, 118) : new THREE.Vector3(72, 62, 102);
-    const tgt = isNarrow ? new THREE.Vector3(-1, 0, -14) : new THREE.Vector3(-2, 0, -10);
+    const pos = isNarrow ? new THREE.Vector3(54, 48, 92) : new THREE.Vector3(72, 62, 102);
+    const tgt = isNarrow ? new THREE.Vector3(-1, 1, 12) : new THREE.Vector3(-2, 0, -10);
     target.copy(tgt);
     const d = pos.clone().sub(tgt);
     radius = d.length();
@@ -95,7 +95,7 @@ export function mountWorkshop(stage) {
     framed = true;
     narrow = next;
     cam.aspect = w / h;
-    cam.fov = next ? 40 : 30;
+    cam.fov = next ? 32 : 30;
     cam.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, next ? 1.25 : 1.5));
     renderer.setSize(w, h, false);

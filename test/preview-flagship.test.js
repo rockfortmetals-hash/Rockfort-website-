@@ -70,7 +70,9 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.ok(preview.indexOf('id="workshop"') < preview.indexOf('id="restorations"'));
   assert.match(preview, /data-workshop-stage/);
   assert.match(preview, /\/images\/workshop-clay\.webp/);
-  assert.match(preview, /The workshop, in clay\./);
+  assert.match(preview, /Inside our workshop\./);
+  assert.match(preview, /The Klang floor, from the machines along the aisle to the office and welding area\./);
+  assert.doesNotMatch(preview, /in clay|concept model|Clay study/i);
   assert.match(script, /\/js\/workshop-clay\.js/);
   assert.match(script, /IntersectionObserver/);
   const clay = readFileSync(join(root, "js/workshop-clay.js"), "utf8");
