@@ -28,8 +28,8 @@ test("llms.txt states that Rockfort repairs parts and makes new ones", () => {
   assert.match(text, /Klang, Selangor/);
   assert.match(text, /2003/);
   assert.match(text, /BOTH repair worn parts back to spec AND make brand-new replacement parts/);
-  assert.match(text, /WhatsApp: \+60 16-351 3233/);
-  assert.match(text, /03-3341 0644/);
+  assert.match(text, /Snap & Quote Now/);
+  assert.doesNotMatch(text, /16-351 3233|03-3341 0644|60163513233/);
   assert.match(text, /rockfortmetalcoating@gmail.com/);
   assert.match(text, /https:\/\/sonak\.rockfortmetals\.workers\.dev\/quote/);
   assert.match(text, /https:\/\/rockfortindustries.com\/services/);
@@ -131,7 +131,8 @@ test("repair guides are public and the old preview addresses redirect", async ()
     assert.match(html, new RegExp(`<link rel="canonical" href="https://rockfortindustries.com/${slug}">`));
     assert.match(html, /href="\/css\/preview-site\.css"/);
     assert.match(html, /src="\/images\//);
-    assert.match(html, /https:\/\/wa\.me\/60163513233/);
+    assert.match(html, /data-open-quote/);
+    assert.doesNotMatch(html, /60163513233|tel:/);
     assert.match(html, /sonak\.rockfortmetals\.workers\.dev\/quote/);
     assert.match(html, /Repair it, or make a new one/);
     assert.doesNotMatch(html, banned);

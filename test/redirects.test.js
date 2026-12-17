@@ -168,10 +168,12 @@ test("homepage names Rockfort Metal Coating Klang and does not add a phone or so
   assert.deepEqual(data.openingHoursSpecification[1].dayOfWeek, ["Saturday"]);
   assert.equal(data.openingHoursSpecification[1].opens, "08:00");
   assert.equal(data.openingHoursSpecification[1].closes, "14:00");
-  assert.equal(data.telephone, "+603-3341 0644");
-  assert.match(html, /href="tel:\+60333410644"/);
-  assert.match(html, /href="https:\/\/wa\.me\/60163513233"/);
-  assert.doesNotMatch(html, /wa\.me\/60333410644/);
+  assert.equal(Object.hasOwn(data, "telephone"), false);
+  assert.doesNotMatch(html, /tel:/);
+  assert.doesNotMatch(html, /60163513233|03-3341|16-351 3233/);
+  assert.match(html, /data-open-quote/);
+  assert.match(html, /Snap &amp; Quote Now/);
+  assert.doesNotMatch(html, /WhatsApp Workshop/);
   assert.ok(data.areaServed.some((place) => place.name === "Malaysia"));
   assert.ok(data.areaServed.some((place) => place.name === "Selangor"));
   assert.ok(data.areaServed.some((place) => place.name === "Kuala Lumpur"));

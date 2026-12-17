@@ -20,6 +20,7 @@ const TELEPHONE_KEY = new RegExp(
 );
 const ASSET_VERSION = "20261211";
 const CHAT_TAG = `<script src="/js/front-desk.js?v=${ASSET_VERSION}" defer></script>`;
+const QUOTE_TAG = `<link rel="stylesheet" href="/css/quote-form.css">\n  <script src="/js/quote-form.js" defer></script>`;
 
 export function prepareHtml(html) {
   let next = String(html || "");
@@ -34,8 +35,13 @@ export function prepareHtml(html) {
   next = next.replace(/(^|[\s>])Tel:\s*(?:\|\s*)?/gi, "$1");
   next = next.replace(/\(\s*Kana\s*\)/gi, "");
   const chatOff = /<meta\b[^>]*name=["']rockfort-chat["'][^>]*content=["']off["']/i.test(next);
-  if (!chatOff && !next.includes("/js/front-desk.js") && /<\/body>/i.test(next)) {
-    next = next.replace(/<\/body>/i, `  ${CHAT_TAG}\n</body>`);
+  if (!chatOff && /<\/body>/i.test(next)) {
+    if (!next.includes("/js/quote-form.js")) {
+      next = next.replace(/<\/body>/i, `  ${QUOTE_TAG}\n</body>`);
+    }
+    if (!next.includes("/js/front-desk.js")) {
+      next = next.replace(/<\/body>/i, `  ${CHAT_TAG}\n</body>`);
+    }
   }
   if (!chatOff) {
     next = next.replace(/\/js\/front-desk\.js(?:\?v=\d+)?/g, `/js/front-desk.js?v=${ASSET_VERSION}`);

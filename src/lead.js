@@ -92,7 +92,8 @@ function extension(type) {
 function isTestLead(lead, transcript) {
   const parts = [lead.name, lead.company, lead.problem, lead.notes, lead.phone, lead.email];
   for (const message of transcript || []) parts.push(message && message.content);
-  return /\[TEST\]/i.test(parts.join("\n"));
+  const blob = parts.join("\n");
+  return /\[TEST\]/i.test(blob) || /^TEST\b/i.test(String(lead.name || "").trim());
 }
 
 export function buildLeadEmail({ to, from, lead, transcript, page, language, receivedAt }) {

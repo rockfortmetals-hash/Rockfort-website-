@@ -83,10 +83,9 @@ test("hidden preview pages contact Sonak on WhatsApp and show no phone number", 
     assert.doesNotMatch(visible, /601174141489|60163513233|03-3341|16-351|11-7414|\+60/, path);
   }
   const liveContact = readFileSync(join(root, "contact.html"), "utf8");
-  assert.match(liveContact, /03-3341 0644/);
-  assert.match(liveContact, /https:\/\/wa\.me\/60163513233/);
-  assert.doesNotMatch(liveContact, /601174141489/);
+  assert.match(liveContact, /data-open-quote/);
+  assert.doesNotMatch(liveContact, /03-3341|60163513233|601174141489|tel:/);
   const liveHome = readFileSync(join(root, "index.html"), "utf8");
-  assert.match(liveHome, /https:\/\/wa\.me\/60163513233/);
-  assert.doesNotMatch(liveHome, /601174141489/);
+  assert.match(liveHome, /data-open-quote/);
+  assert.doesNotMatch(liveHome, /60163513233|03-3341|tel:|WhatsApp Workshop/);
 });
