@@ -235,16 +235,6 @@ function validMalaysianMobile(value) {
   return /^01\d{8,9}$/.test(local);
 }
 
-function quoteTestBypass(request, env, name) {
-  const secret = String(env.QUOTE_TEST_SECRET || "").trim();
-  const header = String(request.headers.get("x-quote-test") || "");
-  if (!secret || !header || header.length !== secret.length) return false;
-  if (!/^TEST\b/i.test(String(name || "").trim())) return false;
-  let diff = 0;
-  for (let i = 0; i < secret.length; i += 1) diff |= header.charCodeAt(i) ^ secret.charCodeAt(i);
-  return diff === 0;
-}
-
 async function handleQuote(request, env) {
   if (!originAllowed(request)) return json({ error: "This form only accepts messages from the website." }, 403);
   if (!(await rateLimit(request, env))) {
@@ -263,15 +253,13 @@ async function handleQuote(request, env) {
   } catch {
     return json({ error: "The form could not be read." }, 400);
   }
-  const name = clipField(body.name, 80);
-  if (!quoteTestBypass(request, env, name)) {
-    const turnstile = await verifyTurnstile(request, env, body.turnstileToken);
-    if (!turnstile.ok) {
-      const failure = { error: turnstile.error };
-      if (turnstile.reason) failure.reason = turnstile.reason;
-      return json(failure, turnstile.status);
-    }
+  const turnstile = await verifyTurnstile(request, env, body.turnstileToken);
+  if (!turnstile.ok) {
+    const failure = { error: turnstile.error };
+    if (turnstile.reason) failure.reason = turnstile.reason;
+    return json(failure, turnstile.status);
   }
+  const name = clipField(body.name, 80);
   const company = clipField(body.company, 80);
   const phone = clipField(body.phone, 24);
   const partType = PART_TYPES.includes(body.partType) ? body.partType : "";
