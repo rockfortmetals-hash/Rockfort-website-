@@ -38,7 +38,9 @@ test("a one-screen quote is delivered on the same lead path and marked as a test
 
   const preview = await worker.fetch(new Request("http://127.0.0.1/api/dev/lead-preview"), env);
   const saved = await preview.json();
-  assert.match(saved.email.subject, /^\[TEST\] Quote request: Pump/);
+  assert.match(saved.email.subject, /^\[TEST\] Quote request: Pump — Worn casing face\. TEST - please ignore\.$/);
+  assert.doesNotMatch(saved.email.subject, /not provided|— —/);
+  assert.doesNotMatch(saved.email.text, /Company:|Email:|not provided/);
   assert.match(saved.email.text, /TEST - please ignore/);
   assert.match(saved.email.text, /Worn casing face/);
   assert.match(saved.email.text, /Bring to the workshop — Klang/);

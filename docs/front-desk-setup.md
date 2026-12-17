@@ -42,7 +42,6 @@ Type: Repair
 Company: Delta Pumps Sdn Bhd
 Name: Amir
 Phone: 012-345 6789
-Email: not provided
 Problem: Worn pump shaft, need metal spray
 Photos: 1 attached
 ```

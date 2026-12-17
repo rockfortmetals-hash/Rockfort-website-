@@ -148,7 +148,8 @@ test("a quote collects the job type, then the problem, name, and contact", () =>
   assert.match(email.text, /Company: Delta Pumps Sdn Bhd/);
   assert.match(email.text, /Name: Amir/);
   assert.match(email.text, /Phone: 012-345 6789/);
-  assert.match(email.text, /Email: not provided/);
+  assert.doesNotMatch(email.text, /Email:/);
+  assert.doesNotMatch(email.text, /not provided/);
   assert.match(email.text, /Problem: Worn pump shaft/);
   assert.match(email.text, /Location: Port Klang/);
   assert.match(email.text, /Urgency: shutdown this Friday/);
