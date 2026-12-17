@@ -28,7 +28,8 @@ test("the about page is public and uses the light workshop design", () => {
   assert.match(about, /href="\/preview-gallery"/);
   assert.match(about, /href="\/preview-guides"/);
   assert.match(about, /href="\/preview-contact"/);
-  assert.match(robots, /Disallow:\s*\/preview-about/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
   assert.match(about, /rockfort-chat" content="off"/);
   assert.match(about, /rel="canonical" href="https:\/\/rockfortindustries\.com\/about"/);
   assert.match(about, /"@type": "AboutPage"/);
@@ -100,17 +101,19 @@ test("the about page is public and uses the light workshop design", () => {
   assert.doesNotMatch(blob, banned);
   assert.equal(prepareHtml(about).includes("front-desk.js"), false);
   assert.equal(home.includes("about-light"), false);
-  assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
   assert.equal(readFileSync(join(root, "sitemap.xml"), "utf8").includes("preview-about"), false);
 });
 
-test("the public about page is the version from before the redesign", () => {
+test("the public about page uses the preview design on the live URL", () => {
   const about = readFileSync(join(root, "about.html"), "utf8");
-  assert.match(about, /<h1>About Rockfort Metal Coating<\/h1>/);
-  assert.match(about, /Our Vision/);
-  assert.match(about, /css\/style\.css/);
+  assert.match(about, /<title>About Rockfort Metal Coating Sdn Bhd \| Klang, Selangor<\/title>/);
+  assert.match(about, /Rockfort Metal Coating, in Klang since 2003\./);
+  assert.match(about, /css\/about\.css/);
+  assert.match(about, /https:\/\/wa\.me\/60163513233/);
+  assert.match(about, /data-open-chat/);
   assert.doesNotMatch(about, /noindex/);
   assert.doesNotMatch(about, /preview-flagship/);
-  assert.doesNotMatch(about, /From precision shafts/);
-  assert.doesNotMatch(about, /Request for Quote/);
+  assert.doesNotMatch(about, /601174141489/);
 });

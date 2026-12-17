@@ -51,6 +51,6 @@ test("the Antropi sample is hidden and leaves the live site navigation alone", (
   assert.equal(home.includes("preview-antropi"), false);
   assert.equal(twin.includes("preview-antropi"), false);
   assert.equal(sitemap.includes("preview-antropi"), false);
-  assert.match(robots, /Disallow:\s*\/preview-antropi/);
-  assert.match(robots, /Disallow:\s*\/preview-3d/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
 });

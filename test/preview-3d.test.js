@@ -16,7 +16,7 @@ test("the 3D sample is one noindex page and leaves the live homepage alone", () 
   assert.match(preview, /id="rf-loader"/);
   assert.match(preview, /hero-fallback/);
   assert.match(preview, /350\+/);
-  assert.match(home, /<div class="stat">300\+<\/div>/);
+  assert.match(home, /<strong>350\+<\/strong>/);
   assert.match(preview, /20\+/);
   assert.match(preview, /Klang/);
   assert.match(preview, /id="rf-stage"/);

@@ -19,11 +19,12 @@ test("light sample pages stay hidden and share the sample navigation", () => {
   const robots = readFileSync(join(root, "robots.txt"), "utf8");
   const home = readFileSync(join(root, "index.html"), "utf8");
   const about = readFileSync(join(root, "about.html"), "utf8");
-  assert.match(robots, /Disallow:\s*\/preview-/);
-  assert.match(home, /css\/style\.css/);
-  assert.doesNotMatch(home, /preview-site\.css|noindex/);
-  assert.match(about, /css\/style\.css/);
-  assert.doesNotMatch(about, /preview-services/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
+  assert.match(home, /css\/preview-flagship\.css/);
+  assert.doesNotMatch(home, /noindex/);
+  assert.match(about, /css\/about\.css/);
+  assert.doesNotMatch(about, /href="\/preview-/);
   for (const name of pages) {
     const html = readFileSync(join(root, name), "utf8");
     assert.match(html, /noindex,\s*nofollow/, name);
@@ -50,8 +51,8 @@ test("light sample pages stay hidden and share the sample navigation", () => {
   assert.match(previewGallery, /rare-bearing-fabrication-before-after\.webp/);
   assert.match(previewGallery, /coupling-flange-repair-before-after\.webp/);
   const liveGallery = readFileSync(join(root, "gallery.html"), "utf8");
-  assert.match(liveGallery, /css\/style\.css/);
-  assert.doesNotMatch(liveGallery, /preview-site\.css/);
+  assert.match(liveGallery, /css\/preview-site\.css/);
+  assert.doesNotMatch(liveGallery, /noindex/);
 });
 
 function previewHtmlFiles(dir = root, out = []) {
