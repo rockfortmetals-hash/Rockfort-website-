@@ -59,7 +59,10 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /Before &amp; After/);
   assert.match(preview, /Worn parts, restored\./);
   assert.match(preview, /Our Promise/);
-  assert.match(preview, /<strong>300\+<\/strong>/);
+  assert.match(preview, /<strong>350\+<\/strong>/);
+  assert.match(preview, /350\+ clients served/);
+  assert.doesNotMatch(preview, /300\+ clients served/);
+  assert.match(home, /<div class="stat">300\+<\/div>/);
   assert.match(preview, /Hastelloy/);
   assert.doesNotMatch(preview, /<img\b[^>]*alt=""/);
   assert.match(preview, /id="how"/);
