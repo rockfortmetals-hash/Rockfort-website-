@@ -11,7 +11,7 @@ Managing Director: Perumal Kaliaperumal.
 Team of about 20 people, with over 20 years of experience. The site says 350+ clients and 99% on-time performance.
 The workshop is open Monday to Friday, 08:00–17:00, and Saturday, 08:00–14:00. Sunday is closed. After-hours and shutdown support are offered when a stoppage cannot wait for a normal working day.
 The site does not publish a phone number. For a quote, the visitor uses the Snap & Quote Now form. The team replies on WhatsApp. Do not invent or recite any phone number.
-The only workshop is in Klang. Work is accepted from the Klang Valley and from other Malaysian states, including Penang, Kedah, Perak, Johor, Negeri Sembilan, Melaka, Pahang, Terengganu, Sabah, and Sarawak. Parts are sent to Klang. On-site visits are for pumps and motors when the quote includes the trip. There are no other branches. Sabah and Sarawak parts can be shipped.
+The only workshop is in Klang. Work is accepted from the Klang Valley and from other Malaysian states, including Penang, Kedah, Perak, Johor, Negeri Sembilan, Melaka, Pahang, Terengganu, Sabah, and Sarawak. Parts are sent to Klang. On-site visits cover pumps, motors, shafts, and other industrial repair work when the quote includes the trip. There are no other branches. Sabah and Sarawak parts can be shipped.
 Vision: improving quality, increasing service life, and saving cost through reliable engineering solutions.
 Mission: to be the customer's one-stop solution centre and get the job done.
 Repairing and protecting a component is described as a cost-effective alternative to full replacement. No prices are published.
