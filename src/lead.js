@@ -96,10 +96,17 @@ function isTestLead(lead, transcript) {
   return /\[TEST\]/i.test(blob) || /^TEST\b/i.test(String(lead.name || "").trim());
 }
 
+function filled(value) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (!text || text === "—" || /^not provided$/i.test(text)) return "";
+  return text;
+}
+
 export function buildLeadEmail({ to, from, lead, transcript, page, language, receivedAt }) {
   const photos = Array.isArray(lead.photos) ? lead.photos : [];
-  const emailLine = lead.email ? lead.email : "not provided";
-  const phoneLine = lead.phone ? lead.phone : "not provided";
+  const company = filled(lead.company);
+  const phone = filled(lead.phone);
+  const emailAddress = filled(lead.email);
   const lines = [
     "New quote request — Rockfort Metal Coating",
     `Received: ${receivedAt}`,
@@ -108,12 +115,12 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
     "",
     "READY TO QUOTE",
     `Type: ${lead.jobType || "—"}`,
-    `Company: ${lead.company || "—"}`,
-    `Name: ${lead.name || "—"}`,
-    `Phone: ${phoneLine}`,
-    `Email: ${emailLine}`,
-    `Problem: ${lead.problem || "—"}`,
   ];
+  if (company) lines.push(`Company: ${company}`);
+  lines.push(`Name: ${lead.name || "—"}`);
+  if (phone) lines.push(`Phone: ${phone}`);
+  if (emailAddress) lines.push(`Email: ${emailAddress}`);
+  lines.push(`Problem: ${lead.problem || "—"}`);
   if (lead.location) lines.push(`Location: ${lead.location}`);
   if (lead.urgency) lines.push(`Urgency: ${lead.urgency}`);
   lines.push(`Photos: ${photos.length ? `${photos.length} attached` : "none"}`);
@@ -128,24 +135,29 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
   const text = lines.join("\n");
   const jobType = oneLine(String(lead.jobType || "").replace(/\[TEST\]/gi, " ")) || "Job";
   const problem = oneLine(String(lead.problem || "").replace(/\[TEST\]/gi, " ")) || "job not described";
-  const company = oneLine(String(lead.company || "").replace(/\[TEST\]/gi, " ")) || "company not named";
+  const companySubject = oneLine(company.replace(/\[TEST\]/gi, " "));
   const testPrefix = isTestLead(lead, transcript) ? "[TEST] " : "";
-  const html = [
+  const subjectParts = [jobType, problem];
+  if (companySubject) subjectParts.push(companySubject);
+  const htmlParts = [
     "<!DOCTYPE html><html><body>",
     "<p><strong>READY TO QUOTE</strong></p>",
     `<p><strong>Type:</strong> ${escapeHtml(lead.jobType || "—")}</p>`,
-    `<p><strong>Company:</strong> ${escapeHtml(lead.company || "—")}</p>`,
-    `<p><strong>Name:</strong> ${escapeHtml(lead.name || "—")}</p>`,
-    `<p><strong>Phone:</strong> ${escapeHtml(phoneLine)}</p>`,
-    `<p><strong>Email:</strong> ${escapeHtml(emailLine)}</p>`,
-    `<p><strong>Problem:</strong> ${escapeHtml(lead.problem || "—")}</p>`,
-    lead.location ? `<p><strong>Location:</strong> ${escapeHtml(lead.location)}</p>` : "",
-    lead.urgency ? `<p><strong>Urgency:</strong> ${escapeHtml(lead.urgency)}</p>` : "",
+  ];
+  if (company) htmlParts.push(`<p><strong>Company:</strong> ${escapeHtml(company)}</p>`);
+  htmlParts.push(`<p><strong>Name:</strong> ${escapeHtml(lead.name || "—")}</p>`);
+  if (phone) htmlParts.push(`<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>`);
+  if (emailAddress) htmlParts.push(`<p><strong>Email:</strong> ${escapeHtml(emailAddress)}</p>`);
+  htmlParts.push(`<p><strong>Problem:</strong> ${escapeHtml(lead.problem || "—")}</p>`);
+  if (lead.location) htmlParts.push(`<p><strong>Location:</strong> ${escapeHtml(lead.location)}</p>`);
+  if (lead.urgency) htmlParts.push(`<p><strong>Urgency:</strong> ${escapeHtml(lead.urgency)}</p>`);
+  htmlParts.push(
     `<p><strong>Photos:</strong> ${photos.length ? `${photos.length} attached` : "none"}</p>`,
     "<pre>",
     escapeHtml(text),
     "</pre></body></html>",
-  ].join("");
+  );
+  const html = htmlParts.join("");
   const attachments = photos.map((photo, index) => ({
     content: photo.base64,
     filename: `part-${index + 1}.${extension(photo.type)}`,
@@ -156,7 +168,7 @@ export function buildLeadEmail({ to, from, lead, transcript, page, language, rec
     to,
     from,
     replyTo: "connect@rockfortindustries.com",
-    subject: `${testPrefix}Quote request: ${jobType} — ${problem} — ${company}`,
+    subject: `${testPrefix}Quote request: ${subjectParts.join(" — ")}`,
     text,
     html,
     attachments,

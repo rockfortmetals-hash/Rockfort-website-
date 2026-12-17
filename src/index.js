@@ -277,7 +277,7 @@ async function handleQuote(request, env) {
   const location = place ? `${where} — ${place}` : where;
   const lead = {
     name,
-    company: company || "not provided",
+    company,
     phone,
     email: "",
     jobType: partType,
