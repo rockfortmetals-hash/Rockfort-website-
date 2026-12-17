@@ -29,29 +29,45 @@
 }
   </script>
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/preview-site.css">
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="logo"><img src="/images/logo.webp" alt="Rockfort Metal Coating logo" width="86" height="48">Rockfort Metal Coating</div>
-      <nav aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/services">Services</a>
-        <a href="/gallery">Gallery</a>
-        <a href="/contact">Contact</a>
-      </nav>
-    </div>
-    <nav class="service-menu" aria-label="Services">
-      <a href="/thermal-spray-selangor">Thermal spray</a>
-      <a href="/machining-klang">Machining</a>
-      <a href="/dynamic-balancing-klang">Balancing</a>
-      <a href="/welding-klang">Welding</a>
-      <a href="/fabrication-klang">Fabrication</a>
-      <a href="/on-site-pump-motor-malaysia">On-site</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/images/logo.webp" alt="Rockfort Metal Coating logo" width="58" height="32" loading="eager" fetchpriority="high">
+      <span>Rockfort</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/services">Services</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/guides">Guides</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
     </nav>
-  </header>
+    <div class="nav-end">
+      <a class="nav-phone" href="https://wa.me/60163513233" rel="noopener">WhatsApp</a>
+      <a class="btn btn-sm" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Request for Quote</a>
+    </div>
+  </div>
+</header>
+<nav class="subnav" aria-label="Services">
+  <div class="wrap">
+    <a href="/thermal-spray-selangor">Thermal spray</a>
+    <a href="/machining-klang">Machining</a>
+    <a href="/dynamic-balancing-klang">Balancing</a>
+    <a href="/welding-klang">Welding</a>
+    <a href="/fabrication-klang">Fabrication</a>
+    <a href="/on-site-pump-motor-malaysia">On-site</a>
+    <a href="/service-areas">Areas</a>
+  </div>
+</nav>
+<main>
+
 
   <section class="page-header landing-header">
     <div class="container">
@@ -64,9 +80,9 @@
     </div>
   </section>
 
-  <section class="service-detail landing">
-    <div class="container">
-      <ul>
+  <section>
+    <div class="wrap">
+      <ul class="link-cards">
         <li><a href="/guides/pump-shaft">Worn pump shaft: repair or replace</a></li>
         <li><a href="/guides/housing-bore">Worn housing bore: repair or replace</a></li>
         <li><a href="/guides/rotor-balancing">Impeller or rotor vibration: repair or replace</a></li>
@@ -83,20 +99,36 @@
     </div>
   </section>
 
-  <footer>
-    <div class="container">
-      <p>Rockfort Metal Coating Sdn Bhd | Klang, Selangor</p>
-      <nav class="footer-links" aria-label="Service pages">
+  
+</main>
+<section class="close">
+  <div class="wrap close-inner">
+    <h2>Ready to restore your component?</h2>
+    <div class="actions">
+      <a class="btn" href="https://sonak.rockfortmetals.workers.dev/quote" target="_blank" rel="noopener">Request for Quote</a>
+      <a class="btn btn-ghost" href="https://wa.me/60163513233" rel="noopener">WhatsApp Rockfort</a>
+    </div>
+  </div>
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div>
+        <a class="brand" href="/">
+          <img src="/images/logo.webp" alt="Rockfort Metal Coating logo" width="58" height="32" loading="lazy" decoding="async">
+          <span>Rockfort</span>
+        </a>
+        <p>No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor · Est. 2003</p>
+      </div>
+      <nav aria-label="Primary">
+        <a href="/">Home</a>
         <a href="/services">Services</a>
-        <a href="/guides">Repair or replace</a>
+        <a href="/gallery">Gallery</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
     </div>
   </footer>
-  <div class="call-bar">
-    <a href="tel:+60333410644">Call</a>
-    <a href="https://wa.me/60163513233" rel="noopener">WhatsApp</a>
-  </div>
+</section>
   <script src="/js/front-desk.js" defer></script>
 </body>
 </html>

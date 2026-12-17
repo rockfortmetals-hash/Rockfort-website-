@@ -13,6 +13,13 @@ async function statusOf(path) {
 
 test("old pages and trailing slashes redirect with 301", async () => {
   const cases = [
+    ["/preview-flagship", "/"],
+    ["/preview-flagship/", "/"],
+    ["/preview-gallery", "/gallery"],
+    ["/preview-about", "/about"],
+    ["/preview-services", "/services"],
+    ["/preview-machining-klang", "/machining-klang"],
+    ["/preview-3d", "/"],
     ["/about-us", "/about"],
     ["/about-us/", "/about"],
     ["/projects", "/gallery"],
@@ -106,8 +113,7 @@ test("public pages link to clean URLs and canonicals match the sitemap", () => {
   assert.ok(locs.length >= 25);
   const expected = new Map(locs.map(([, loc, lastmod]) => {
     const url = new URL(loc);
-    const isGuide = url.pathname === "/guides" || url.pathname.startsWith("/guides/");
-    assert.equal(lastmod, isGuide ? "2026-12-15" : "2026-12-14");
+    assert.equal(lastmod, "2026-12-17");
     assert.equal(url.origin, "https://rockfortindustries.com");
     assert.equal(url.pathname.endsWith("/"), url.pathname === "/");
     return [url.pathname === "/" ? "index.html" : `${url.pathname.slice(1)}.html`, loc];
@@ -137,8 +143,9 @@ test("public pages link to clean URLs and canonicals match the sitemap", () => {
       assert.doesNotMatch(href, /\.html(?:$|[?#])/i, `${preview} ${href}`);
     }
   }
-  assert.match(readFileSync(join(root, "robots.txt"), "utf8"), /Disallow:\s*\/preview-flagship/);
-  assert.match(readFileSync(join(root, "robots.txt"), "utf8"), /Disallow:\s*\/preview-about/);
+  const robots = readFileSync(join(root, "robots.txt"), "utf8");
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
 });
 
 test("homepage names Rockfort Metal Coating Klang and does not add a phone or social links", () => {

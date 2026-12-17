@@ -62,7 +62,7 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(preview, /<strong>350\+<\/strong>/);
   assert.match(preview, /350\+ clients served/);
   assert.doesNotMatch(preview, /300\+ clients served/);
-  assert.match(home, /<div class="stat">300\+<\/div>/);
+  assert.match(home, /<strong>350\+<\/strong>/);
   assert.match(preview, /Hastelloy/);
   assert.doesNotMatch(preview, /<img\b[^>]*alt=""/);
   assert.match(preview, /id="how"/);
@@ -83,7 +83,7 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.doesNotMatch(clay, /\/floor\/api|\/api\/track|thumbUrl|localStorage/);
   assert.doesNotMatch(clay, /\bRF[- ]?\d/);
   assert.doesNotMatch(clay, /customer|plaque|pallet/i);
-  assert.equal(home.includes("workshop-clay"), false);
+  assert.match(home, /workshop-clay/);
   assert.equal(readFileSync(join(root, "about.html"), "utf8").includes("workshop-clay"), false);
   assert.equal(readFileSync(join(root, "preview-about.html"), "utf8").includes("workshop-clay"), false);
   assert.match(preview, /id="industries"/);
@@ -140,12 +140,14 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   assert.match(previewGallery, /gallery-pump-casing-before\.webp/);
   assert.match(previewMachining, /Pump casing, before and after/);
   assert.match(previewMachining, /gallery-pump-casing-before\.webp/);
-  for (const file of ["index.html", "gallery.html", "about.html", "services.html", "contact.html"]) {
+  assert.match(home, /gallery-pump-casing-before/);
+  assert.match(liveGallery, /gallery-pump-casing-before/);
+  for (const file of ["about.html", "services.html", "contact.html"]) {
     assert.equal(readFileSync(join(root, file), "utf8").includes("gallery-pump-casing-before"), false, file);
   }
   for (const token of ["gallery-sample-worn", "gallery-fabrication-", "gallery-flange-", "gallery-housing-", "gallery-ring-", "gallery-drum-", "gallery-pump-casing", "Sample and custom fabrication", "Before - process - after"]) {
-    assert.equal(home.includes(token), false, token);
-    assert.equal(liveGallery.includes(token), false, token);
+    assert.match(home, new RegExp(token));
+    assert.match(liveGallery, new RegExp(token));
   }
   assert.doesNotMatch(preview, /gallery-dynamic-balancing-setup\.webp/);
   assert.doesNotMatch(preview, /Thermal spray on a shaft/);
@@ -192,9 +194,10 @@ test("the flagship preview is a hidden light-mode quote platform", () => {
   );
   assert.doesNotMatch(blob, banned);
   assert.equal(prepareHtml(preview).includes("front-desk.js"), false);
-  assert.equal(home.includes("preview-flagship"), false);
+  assert.doesNotMatch(home, /href="\/preview-/);
   assert.equal(twin.includes("preview-flagship"), false);
   assert.equal(antropi.includes("preview-flagship"), false);
   assert.equal(sitemap.includes("preview-flagship"), false);
-  assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
 });

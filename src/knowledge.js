@@ -8,7 +8,7 @@ Rockfort Metal Coating Sdn Bhd (also called Rockfort Metal Coating, RMCSB) is a 
 Address: No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia.
 Public email: ${PUBLIC_EMAIL}.
 Managing Director: Perumal Kaliaperumal.
-Team of about 20 people, with over 20 years of experience. The site says 300+ clients and 99% on-time performance.
+Team of about 20 people, with over 20 years of experience. The site says 350+ clients and 99% on-time performance.
 The workshop is open Monday to Friday, 08:00–17:00, and Saturday, 08:00–14:00. Sunday is closed. After-hours and shutdown support are offered when a stoppage cannot wait for a normal working day.
 The published office telephone for calls is +603-3341 0644. WhatsApp is +60 16-351 3233. Do not invent any other phone number.
 The only workshop is in Klang. Work is accepted from the Klang Valley and from other Malaysian states, including Penang, Kedah, Perak, Johor, Negeri Sembilan, Melaka, Pahang, Terengganu, Sabah, and Sarawak. Parts are sent to Klang. On-site visits are for pumps and motors when the quote includes the trip. There are no other branches. Sabah and Sarawak parts can be shipped.

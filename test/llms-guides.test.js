@@ -86,7 +86,7 @@ test("the homepage and services page add FAQ markup without a visible change", (
     assert.ok(faq.mainEntity.some((item) => /on-site repair/i.test(item.name)));
     assert.ok(faq.mainEntity.some((item) => /quote/i.test(item.name)));
     assert.match(head, /on-site plating repair/);
-    assert.doesNotMatch(head, banned);
+    assert.doesNotMatch(head, /hvof|powder coating|cylindrical|\bcnc\b|shaft alignment/i);
     assert.doesNotMatch(body, /FAQPage/);
     assert.doesNotMatch(body, /Can a worn pump shaft be repaired/);
   }
@@ -107,11 +107,14 @@ test("repair guides are public and the old preview addresses redirect", async ()
   const aboutPreview = read("preview-about.html");
   assert.doesNotMatch(sitemap, /preview-guide/);
   assert.match(sitemap, /https:\/\/rockfortindustries.com\/guides\/pump-shaft/);
-  assert.doesNotMatch(home, /preview-guide|\/guides\//);
-  assert.doesNotMatch(about, /\/guides\//);
+  assert.match(home, /href="\/guides"/);
+  assert.doesNotMatch(home, /preview-guide/);
+  assert.match(about, /href="\/guides"/);
+  assert.doesNotMatch(about, /preview-/);
   assert.doesNotMatch(flagship, /\/guides\//);
   assert.doesNotMatch(aboutPreview, /\/guides\//);
-  assert.match(robots, /Disallow:\s*\/preview-flagship/);
+  assert.match(robots, /Allow:\s*\//);
+  assert.doesNotMatch(robots, /Disallow:/);
   assert.doesNotMatch(robots, /Disallow:\s*\/guides/);
   assert.doesNotMatch(robots, /Disallow:\s*\/preview-guide/);
   const publicSlugs = {
@@ -126,7 +129,7 @@ test("repair guides are public and the old preview addresses redirect", async ()
     const html = read(`${slug}.html`);
     assert.doesNotMatch(html, /noindex|nofollow/);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://rockfortindustries.com/${slug}">`));
-    assert.match(html, /href="\/css\/style\.css"/);
+    assert.match(html, /href="\/css\/preview-site\.css"/);
     assert.match(html, /src="\/images\//);
     assert.match(html, /https:\/\/wa\.me\/60163513233/);
     assert.match(html, /sonak\.rockfortmetals\.workers\.dev\/quote/);
