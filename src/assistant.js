@@ -102,7 +102,7 @@ const TOPICS = [
   {
     id: "location",
     test: /where are you|your address|alamat|lokasi bengkel|where is the workshop/i,
-    en: `The only workshop is Rockfort Metal Coating Sdn Bhd, No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. The office line is +603-3341 0644. The public email is ${PUBLIC_EMAIL}. There are no other branches.`,
+    en: `The only workshop is Rockfort Metal Coating Sdn Bhd, No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. The public email is ${PUBLIC_EMAIL}. For a quote, use Snap & Quote Now on the website. There are no other branches.`,
     ms: `Bengkel Rockfort Metal Coating Sdn Bhd ada di No.11, Kawasan Perindustrian Sungai Rasau, Jalan 39/16, Off Connaught Bridge, 41300 Klang, Selangor, Malaysia. E-mel awam ialah ${PUBLIC_EMAIL}.`,
   },
   {

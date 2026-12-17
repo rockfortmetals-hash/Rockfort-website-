@@ -218,6 +218,93 @@ async function deliver(email, env, request) {
   }
 }
 
+const PART_TYPES = [
+  "Shaft",
+  "Pump",
+  "Motor",
+  "Gearbox housing",
+  "Roller / drum",
+  "Fan / blower",
+  "Fabrication",
+  "Other",
+];
+
+function validMalaysianMobile(value) {
+  const digits = String(value || "").replace(/[^\d]/g, "");
+  const local = digits.startsWith("60") ? `0${digits.slice(2)}` : digits;
+  return /^01\d{8,9}$/.test(local);
+}
+
+async function handleQuote(request, env) {
+  if (!originAllowed(request)) return json({ error: "This form only accepts messages from the website." }, 403);
+  if (!(await rateLimit(request, env))) {
+    return json({ error: "Too many requests. Please wait a minute, or email connect@rockfortindustries.com." }, 429);
+  }
+  let raw = "";
+  try {
+    raw = await request.text();
+  } catch {
+    return json({ error: "The form could not be read." }, 400);
+  }
+  if (raw.length > MAX_BODY) return json({ error: "That request is too large." }, 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "The form could not be read." }, 400);
+  }
+  const turnstile = await verifyTurnstile(request, env, body.turnstileToken);
+  if (!turnstile.ok) {
+    const failure = { error: turnstile.error };
+    if (turnstile.reason) failure.reason = turnstile.reason;
+    return json(failure, turnstile.status);
+  }
+  const name = clipField(body.name, 80);
+  const company = clipField(body.company, 80);
+  const phone = clipField(body.phone, 24);
+  const partType = PART_TYPES.includes(body.partType) ? body.partType : "";
+  const problem = clipField(body.problem, 600);
+  const size = clipField(body.size, 80);
+  const place = clipField(body.place, 80);
+  const where = body.where === "On site" || body.where === "Bring to the workshop" ? body.where : "";
+  if (!name) return json({ error: "Add your name." }, 400);
+  if (!validMalaysianMobile(phone)) return json({ error: "Add a Malaysian WhatsApp number." }, 400);
+  if (!partType) return json({ error: "Choose the part or equipment." }, 400);
+  if (!problem) return json({ error: "Say what's wrong or what's needed." }, 400);
+  if (!where) return json({ error: "Say whether this is on site or at the workshop." }, 400);
+  const photos = normalizePhotos(body.photos);
+  if (photos.error) return json({ error: photos.error }, 400);
+  const location = place ? `${where} — ${place}` : where;
+  const lead = {
+    name,
+    company: company || "not provided",
+    phone,
+    email: "",
+    jobType: partType,
+    problem,
+    location,
+    urgency: "",
+    notes: size ? `Size or quantity: ${size}` : "",
+    photos: photos.photos,
+  };
+  const email = buildLeadEmail({
+    to: env.LEAD_EMAIL || "",
+    from: env.LEAD_FROM || "",
+    lead,
+    transcript: [{ role: "user", content: `${partType}. ${problem}` }],
+    page: cleanPage(body.page),
+    language: "en",
+    receivedAt: new Date().toISOString(),
+  });
+  const sent = await deliver(email, env, request);
+  if (!sent.ok) return json({ error: "The request could not be sent. Please try again, or email connect@rockfortindustries.com." }, 502);
+  return json({ ok: true, delivered: true });
+}
+
+function clipField(value, max) {
+  return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
 async function handleChat(request, env) {
   if (!originAllowed(request)) return json({ error: "This chat only accepts messages from the website." }, 403);
   if (!(await rateLimit(request, env))) {
@@ -430,6 +517,7 @@ async function handleRequest(request, env) {
       return json({ email: lastCaptured });
     }
     if (url.pathname === "/api/chat" && request.method === "POST") return handleChat(request, env);
+    if (url.pathname === "/api/quote" && request.method === "POST") return handleQuote(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     if (request.method === "GET" || request.method === "HEAD") {
       const target = canonicalRedirect(url);

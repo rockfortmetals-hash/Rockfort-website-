@@ -111,9 +111,9 @@ test("the public about page uses the preview design on the live URL", () => {
   assert.match(about, /<title>About Rockfort Metal Coating Sdn Bhd \| Klang, Selangor<\/title>/);
   assert.match(about, /Rockfort Metal Coating, in Klang since 2003\./);
   assert.match(about, /css\/about\.css/);
-  assert.match(about, /https:\/\/wa\.me\/60163513233\?text=Hi%20Rockfort%2C%20I%27d%20like%20a%20quote\.%20I%27ll%20send%20photos%20of%20the%20part\./);
-  assert.match(about, /target="_blank" rel="noopener"/);
+  assert.match(about, /data-open-quote/);
   assert.match(about, /front-desk\.js/);
+  assert.doesNotMatch(about, /60163513233|601174141489|03-3341|tel:/);
   assert.doesNotMatch(about, /noindex/);
   assert.doesNotMatch(about, /preview-flagship/);
   assert.doesNotMatch(about, /601174141489/);
