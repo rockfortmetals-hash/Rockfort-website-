@@ -14,7 +14,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); }
 body {
   margin: 0;
   background: #fff;
@@ -78,13 +78,12 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
   position: sticky;
   top: 0;
   z-index: 30;
-  height: var(--nav-h);
   background: rgba(255, 255, 255, 0.92);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(16px);
 }
 .nav-inner {
-  height: 100%;
+  min-height: var(--nav-h);
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -197,17 +196,24 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 .foot nav a { color: #e2e8f0; font-size: 15px; }
 .foot nav a:hover { color: #fff; }
 @media (max-width: 980px) {
-  :root { --nav-h: 108px; }
-  .nav { height: auto; }
-  .nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; height: auto; gap: 8px 12px; padding-top: 12px; padding-bottom: 12px; }
+  :root { --nav-h: 120px; }
+  .nav { position: fixed; top: 0; left: 0; right: 0; height: auto; backdrop-filter: none; background: #fff; }
+  body { padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px)); }
+  .nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; height: auto; min-height: var(--nav-h); gap: 8px 12px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: 12px; }
   .nav-end { grid-column: 2; grid-row: 1; }
   .nav-phone { display: none; }
-  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; min-width: 0; overflow: visible; }
+  .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: nowrap; gap: 16px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav-links::-webkit-scrollbar { display: none; }
   .hero-grid, .story, .caps, .metrics, .faq { grid-template-columns: 1fr; }
   .industries { grid-template-columns: 1fr 1fr; }
   .metrics div, .metrics div + div { padding: 18px 0; border-left: 0; border-top: 1px solid var(--line); }
   .metrics div:first-child { border-top: 0; }
   .hero-photo img { height: 280px; }
+}
+@media (max-width: 400px) {
+  .brand { letter-spacing: 0.02em; font-size: 13px; gap: 6px; min-width: 0; }
+  .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav .btn-sm { padding: 8px 12px; font-size: 13px; }
 }
 @media (max-width: 640px) {
   .actions { flex-direction: column; align-items: stretch; }
