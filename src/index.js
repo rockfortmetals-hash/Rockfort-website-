@@ -387,6 +387,10 @@ function permanentRedirect(location) {
 const LEGACY_PATHS = {
   "/about-us": "/about",
   "/projects": "/gallery",
+  "/the-art-of-welding-iron-and-aluminium-creating-strong-and-reliable-structures": "/welding-klang",
+  "/the-art-of-welding-iron-and-aluminium-exploring-metal-works-and-techniques": "/welding-klang",
+  "/category/metal-works": "/services",
+  "/2021": "/",
   "/preview-3d": "/",
   "/preview-about": "/about",
   "/preview-antropi": "/",
@@ -433,6 +437,11 @@ function extensionlessPath(pathname) {
   if (path.length > 1) path = path.replace(/\/+$/, "");
   if (/\.html$/i.test(path)) path = path.slice(0, -5);
   if (path === "" || path.toLowerCase() === "/index") path = "/";
+  // Old WordPress category and date archives.
+  if (!Object.hasOwn(LEGACY_PATHS, path)) {
+    if (/^\/category\/.+/.test(path)) return "/services";
+    if (/^\/20\d{2}(?:\/.*)?$/.test(path)) return "/";
+  }
   return LEGACY_PATHS[path] || path;
 }
 
