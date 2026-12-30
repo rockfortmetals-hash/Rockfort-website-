@@ -43,6 +43,34 @@ test("old pages and trailing slashes redirect with 301", async () => {
   assert.notEqual(home.status, 301);
 });
 
+test("old WordPress posts and archives redirect once with 301", async () => {
+  const cases = [
+    ["/the-art-of-welding-iron-and-aluminium-creating-strong-and-reliable-structures", "/welding-klang"],
+    ["/the-art-of-welding-iron-and-aluminium-exploring-metal-works-and-techniques", "/welding-klang"],
+    ["/category/metal-works", "/services"],
+    ["/category/uncategorized", "/services"],
+    ["/category/metal-works/page/2", "/services"],
+    ["/2021", "/"],
+    ["/2020", "/"],
+    ["/2021/05", "/"],
+    ["/2021/05/old-post", "/"],
+  ];
+  for (const [path, location] of cases) {
+    for (const suffix of ["", "/"]) {
+      assert.deepEqual(await statusOf(path + suffix), { status: 301, location }, path + suffix);
+    }
+    assert.deepEqual(await statusOf(path + "?ref=old"), { status: 301, location: location + "?ref=old" });
+  }
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path = new URL(loc).pathname;
+    assert.notEqual((await statusOf(path)).status, 301, path);
+  }
+  for (const path of ["/20210", "/2021-guide", "/categories", "/unknown-old-page"]) {
+    assert.notEqual((await statusOf(path)).status, 301, path);
+  }
+});
+
 test("html addresses redirect once with 301 to the clean URL", async () => {
   const cases = [
     ["/index.html", "/"],
